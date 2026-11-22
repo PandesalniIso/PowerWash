@@ -1,0 +1,25 @@
+# Local credentials; keep the example template
+.env
+.env.*
+!.env.example
+/config/database.php
+/LOCAL_ACCOUNTS.md
+
+# Generated files; keep browser-access protection
+/storage/*
+!/storage/.htaccess
+/uploads/*
+!/uploads/.htaccess
+
+# Local backups and temporary files
+/backups/
+*.zip
+*.log
+*.tmp
+*.bak
+
+# Personal editor and Windows settings
+/.vscode/
+/.idea/
+Thumbs.db
+Desktop.ini

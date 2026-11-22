@@ -1,0 +1,808 @@
+/* ==========================================================
+PowerWash - Login styles (Super Admin + Staff)
+Shared by index.html (Staff) and super-admin.html
+========================================================== */
+/* ---------- Design tokens ---------- */
+:root {
+  --navy: #0c1d4b;
+  --navy-dark: #082b59;
+  --blue: #0876f9;
+  --cyan: #39e0d0;
+  --ink: #123452;
+  --muted: #8294a1;
+  --line: #dce6e9;
+  --white: #fff;
+}
+
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 0;
+  display: block;
+  background: #f0f3f7;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+}
+
+.app {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* ---------- Top line + role switch ---------- */
+.topline {
+  margin: 0 0 12px 2px;
+  color: #687b8b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.role-switch {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.role-switch a {
+  color: #496174;
+  background: #e4eaf0;
+  padding: 9px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.role-switch a.active {
+  color: white;
+  background: var(--navy-dark);
+}
+
+/* ---------- Login shell ---------- */
+.login-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 58% 42%;
+  overflow: hidden;
+  background: white;
+}
+
+/* ---------- Brand panel (left) ---------- */
+.brand-panel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 44px 30px;
+  color: white;
+  background: var(--navy);
+}
+
+.brand-panel::before,
+.brand-panel::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(1px);
+}
+
+.brand-panel::before {
+  width: 340px;
+  height: 340px;
+  top: -105px;
+  right: -105px;
+  background: #2448c0;
+  box-shadow: 0 0 10px rgba(36, 72, 192, .3);
+}
+
+.brand-panel::after {
+  width: 330px;
+  height: 330px;
+  bottom: -225px;
+  left: 24%;
+  background: var(--blue);
+  box-shadow: 0 0 20px rgba(8, 118, 249, .25);
+}
+
+/* Logo - circle crop */
+.brand-logo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  background: transparent;
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+.brand-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 510px;
+  margin: auto 0;
+  padding: 35px 0;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 7px 12px;
+  color: #9cebe7;
+  background: rgba(15, 135, 192, .18);
+  border: 1px solid rgba(74, 196, 225, .35);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0 0 18px;
+  max-width: 540px;
+  font-size: clamp(34px, 3.5vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -.04em;
+}
+
+.brand-copy p {
+  max-width: 430px;
+  margin: 0;
+  color: #bdcbe0;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 25px;
+  margin-top: 26px;
+  color: #e1eaf8;
+  font-size: 12px;
+}
+
+.features span::before {
+  content: "✓";
+  margin-right: 8px;
+  color: var(--cyan);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.brand-footer {
+  position: relative;
+  z-index: 1;
+  color: #879bbc;
+  font-size: 10px;
+  letter-spacing: .16em;
+}
+
+.brand-footer span {
+  color: var(--cyan);
+}
+
+/* ---------- Form panel (right) ---------- */
+.form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 55px clamp(28px, 4vw, 58px);
+  background: #fff;
+}
+
+.form-inner {
+  width: 100%;
+  max-width: 390px;
+}
+
+.portal-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 34px;
+}
+
+/* Logo beside the PowerWash name - circle crop */
+.portal-logo {
+  display: block;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+.portal-brand strong {
+  color: var(--ink);
+  font-size: 22px;
+  letter-spacing: -.04em;
+}
+
+.portal-brand strong span {
+  color: #0879c8;
+}
+
+.portal-subtitle {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+h2 {
+  margin: 0 0 5px;
+  color: #123452;
+  font-size: 29px;
+  letter-spacing: -.04em;
+}
+
+.intro {
+  margin: 0 0 30px;
+  color: #8b9ba6;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---------- Form fields ---------- */
+.field {
+  margin-bottom: 22px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: #6e8796;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap .symbol {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  color: #7b98a6;
+  font-size: 16px;
+}
+
+input[type="email"],
+input[type="password"],
+input[type="text"] {
+  width: 100%;
+  min-height: 45px;
+  padding: 12px 14px 12px 39px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+  color: #35546a;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+input:focus {
+  border-color: #1598c5;
+  box-shadow: 0 0 0 3px rgba(21, 152, 197, .12);
+}
+
+.password-input {
+  padding-right: 58px !important;
+}
+
+.show-password {
+  position: absolute;
+  top: 0;
+  right: 7px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 5px;
+  color: #277a91;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- Options row ---------- */
+.form-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -2px 0 23px;
+  font-size: 11px;
+}
+
+.remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #3d5667;
+  cursor: pointer;
+}
+
+.remember input {
+  accent-color: #0879c8;
+  width: 16px;
+  height: 16px;
+}
+
+.form-options a,
+.invite a {
+  color: #287d91;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+/* ---------- Forgot password view ---------- */
+.form-inner[hidden] {
+  display: none;
+}
+
+.back-link {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: 12px;
+}
+
+.back-link a {
+  color: #287d91;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+/* ---------- Sign in button ---------- */
+.sign-in {
+  width: 100%;
+  min-height: 47px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--navy-dark);
+  color: white;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .15s, background .15s;
+}
+
+.sign-in:hover {
+  background: #0b417b;
+  transform: translateY(-1px);
+}
+
+.invite {
+  margin: 22px 0 0;
+  color: #8496a2;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ---------- Notice message ---------- */
+.notice {
+  margin-top: 14px;
+  padding: 10px 12px;
+  display: none;
+  border-radius: 7px;
+  background: #eefaf8;
+  color: #176e69;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.notice.show {
+  display: block;
+}
+
+/* ---------- Backend states (errors, success, loading) ----------
+Added for backend integration. The default look of the page is unchanged. */
+/* Notice colors: .notice (default) = info, plus error and success versions */
+.notice.error {
+  background: #fdeeee;
+  color: #a12626;
+}
+
+.notice.success {
+  background: #eefaf8;
+  color: #176e69;
+}
+
+/* Error text under an input (empty = takes no space) */
+.field-error {
+  margin: 6px 0 0;
+  color: #b42323;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+/* Red border on an input with an error */
+input.has-error {
+  border-color: #d64545;
+}
+
+input.has-error:focus {
+  border-color: #d64545;
+  box-shadow: 0 0 0 3px rgba(214, 69, 69, .12);
+}
+
+/* Sign In button while the request is being sent */
+.sign-in:disabled {
+  opacity: .7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.sign-in:disabled:hover {
+  background: var(--navy-dark);
+  transform: none;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 760px) {
+  .login-shell {
+    grid-template-columns: 1fr;
+    min-height: 100vh;
+  }
+
+  .brand-panel {
+    min-height: 300px;
+    padding: 22px 25px;
+  }
+
+  .brand-logo {
+    width: 64px;
+    height: 64px;
+  }
+
+  .brand-copy {
+    margin: 35px 0 20px;
+    padding: 0;
+  }
+
+  .brand-copy h1 {
+    font-size: 32px;
+  }
+
+  .brand-copy p {
+    font-size: 13px;
+  }
+
+  .features {
+    margin-top: 17px;
+  }
+
+  .brand-footer {
+    margin-top: 10px;
+  }
+
+  .form-panel {
+    padding: 36px 25px 42px;
+  }
+
+  .portal-brand {
+    margin-bottom: 27px;
+  }
+
+  h2 {
+    font-size: 27px;
+  }
+
+}
+
+/* ==========================================================
+UNIFIED LOGIN: one page, Staff -> Super Admin in-place switch.
+These additions do not alter original panel dimensions or text sizes.
+========================================================== */
+.role-switch button {
+  appearance: none;
+  border: 0;
+  color: #496174;
+  background: #e4eaf0;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+
+.role-switch button:hover:not(:disabled) {
+  background: #d7e3ed;
+}
+
+.role-switch button.active,
+.role-switch button.active:hover:not(:disabled) {
+  color: white;
+  background: var(--navy-dark);
+}
+
+.role-switch button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.role-switch button:disabled {
+  cursor: progress;
+  opacity: .75;
+}
+
+.role-switch button:focus-visible {
+  outline: 2px solid #0876f9;
+  outline-offset: 3px;
+}
+
+.portal-change {
+  animation: portalFadeIn .23s ease both;
+}
+
+@keyframes portalFadeIn {
+  from {
+    opacity: .55;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+}
+
+.sign-in.is-loading::after {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-left: 9px;
+  vertical-align: -2px;
+  border: 2px solid rgba(255, 255, 255, .38);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: pwSpin .7s linear infinite;
+}
+
+@keyframes pwSpin {
+  to {
+    transform: rotate(360deg);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .portal-change,
+  .sign-in.is-loading::after {
+    animation: none !important;
+  }
+
+  .role-switch button {
+    transition: none;
+  }
+
+}
+
+/* Password recovery keeps a screen-reader label without adding visible field labels. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Hide the portal eyebrow on the shared password-recovery screen. */
+.brand-panel .eyebrow[hidden] {
+  display: none;
+}
+
+.pw-external-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+/* Match header and content gutters without changing the established card layouts. */
+.pw-system main.pw-content {
+  padding: 18px var(--pw-gutter) 32px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.pw-system>.app.pw-pos-shell {
+  max-width: 1600px;
+  padding: 18px var(--pw-gutter) 32px;
+  margin: 0 auto;
+}
+
+@media (max-width: 700px) {
+  .pw-system main.pw-content {
+    padding-top: 12px;
+    padding-bottom: 24px;
+  }
+
+}
+
+.pw-system {
+  overflow-y: auto;
+  min-height: 100dvh;
+}
+
+.pw-system>div.page {
+  height: auto;
+  min-height: calc(100dvh - 72px);
+}
+
+#inviteProof {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+#inviteProof[hidden],
+#inviteSendCode[hidden] {
+  display: none;
+}
+
+#inviteSendCode,
+#inviteSkipPhone {
+  background: transparent;
+  border: 0;
+  color: #154d85;
+  cursor: pointer;
+  padding: 8px 0;
+  text-align: left;
+}
+
+#inviteCode {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #bccfe1;
+  border-radius: 8px;
+}
+
+.brand-copy p {
+  font-size: 13px;
+  text-wrap: pretty;
+}
+
+.back-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.back-link .back-arrow {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* Shared action meaning, locked controls, and external SVG contrast. */
+input:disabled,
+textarea:disabled,
+select:disabled,
+input[readonly],
+textarea[readonly] {
+  pointer-events: none;
+  cursor: default;
+}
+
+.pw-external-icon {
+  filter: brightness(.65);
+}
+
+.pw-sidebar-close img,
+.profile__close img,
+:is(.btn-dark, .btn-blue, .btn--primary, .btn--blue, .im-btn-primary, .al-primary)>img {
+  filter: brightness(0) invert(1);
+}
+
+.pw-nav-link.active .pw-nav-icon {
+  filter: brightness(0) invert(1);
+}
+
+.pw-action-danger {
+  color: #fff;
+  background: #b42335;
+  border: 1px solid #b42335;
+}
+
+.pw-action-danger:hover:not(:disabled) {
+  color: #fff;
+  background: #951b2a;
+  border-color: #951b2a;
+}
+
+.pw-action-archive {
+  color: #56677d;
+  background: #fff;
+  border: 1px solid #cbd6e4;
+  border-radius: 7px;
+}
+
+.pw-action-archive:hover:not(:disabled) {
+  color: #31465f;
+  background: #f4f7fb;
+  border-color: #9caec2;
+}
+
+:is(.link-btn, .im-action-menu button, .th-record-archive-btn)[data-action="restore"],
+.stock-row-actions [data-stock-action="restore"] {
+  color: #0874bd;
+}
+
+.im-action-menu [data-action="archive"] {
+  color: #56677d;
+}
+
+.im-action-menu [data-action="delete"],
+#deleteAccount,
+.stock-row-actions [data-stock-action="delete"] {
+  color: #b42335;
+}
+
+.pw-action-danger:focus-visible,
+.pw-action-archive:focus-visible {
+  outline: 2px solid #216daf;
+  outline-offset: 3px;
+}
+
+/* Keep both portals anchored to the same form geometry. */
+#loginView {
+  min-height: 535px;
+}
+
+#loginIntro {
+  min-height: 2.8em;
+}
+
+#staffInvite {
+  min-height: 3.2em;
+  text-wrap: pretty;
+}
+
+/* Consistent tooltip hierarchy. */
+:is(.chart-tooltip, .sa-graph-tooltip, .bundle-tooltip, .stock-warning-tip, .chart-tip, .tooltip) {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+:is(.chart-tooltip, .sa-graph-tooltip, .bundle-tooltip, .stock-warning-tip, .chart-tip, .tooltip) strong {
+  font-weight: 700;
+}
+
+:is(.chart-tooltip, .sa-graph-tooltip, .bundle-tooltip, .stock-warning-tip, .chart-tip, .tooltip) :is(span, div, b) {
+  font-weight: 400;
+}
+
+.pw-tooltip-basis {
+  font-size: 11px;
+  color: #61738d;
+  margin-top: 5px;
+}
