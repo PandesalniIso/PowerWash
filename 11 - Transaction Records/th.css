@@ -3026,7 +3026,9 @@ body.pw-sidebar-open {
   text-decoration: none;
 }
 
-.pw-sidebar-nav {
+.pw-sidebar-nav::-webkit-scrollbar { display: none; }
+.pw-sidebar-nav::-webkit-scrollbar { display: none; }
+.pw-sidebar-nav { scrollbar-width: none; -ms-overflow-style: none; scrollbar-width: none; -ms-overflow-style: none;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
