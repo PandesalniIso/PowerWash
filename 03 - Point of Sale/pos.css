@@ -4668,3 +4668,44 @@ textarea[readonly] {
   font-size: 12px;
   color: #617c98;
 }
+
+/* ==========================================================================
+   Power Wash v5.2 - Dropdown consistency fix: Point of Sale (checkmark)
+   Same checkmark as the other modules (blue tick at the right of the row).
+   ========================================================================== */
+body.pw-system[data-pw-page="pos"] .wm-pos-branch-menu [role="option"][aria-selected="true"]::after {
+  content: "\2713";
+  flex: none;
+  color: #168fdb;
+}
+
+/* ==========================================================================
+   Power Wash v5.2 - Dropdown consistency fix: Point of Sale (dropdown triggers)
+   Scoped to this page's dropdown triggers only. Presentation only:
+   no transform (no bounce), one subtle blue highlight, no extra outline.
+   ========================================================================== */
+body.pw-system[data-pw-page="pos"] .wm-pos-branch-trigger {
+  transform: none;
+  outline: none;
+  box-shadow: none;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+body.pw-system[data-pw-page="pos"] .wm-pos-branch-trigger:hover:not(:disabled) {
+  transform: none;
+  border-color: #a9c7e7;
+  background-color: #f8fbff;
+  box-shadow: none;
+}
+
+body.pw-system[data-pw-page="pos"] .wm-pos-branch-trigger:active:not(:disabled) {
+  transform: none;
+}
+
+body.pw-system[data-pw-page="pos"] .wm-pos-branch-trigger:is(:focus-visible, [aria-expanded="true"]):not(:disabled) {
+  transform: none;
+  outline: none;
+  border-color: #3aaefc;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px #3aaefc18;
+}

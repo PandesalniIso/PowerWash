@@ -4457,3 +4457,54 @@ body.pw-system[data-pw-page="stock"] :is(#branchDropdown, #categoryDropdown, #so
   background-color: #fff;
   box-shadow: 0 0 0 3px #3aaefc18;
 }
+
+
+/* ==========================================================================
+   Power Wash v5.2.1 - Dropdown consistency: Stock Management (checkmark)
+   The selected-option checkmark was navy; other modules use the same blue
+   as the Transaction Records / Branch Activity "✓". Colour only.
+   ========================================================================== */
+body.pw-system[data-pw-page="stock"] .dropdown-option.selected > svg:last-child {
+  color: #0795df;
+}
+
+
+/* ==========================================================================
+   Power Wash v5.2.2 - Dropdown consistency: Stock Management + Adjustment History
+   (branch, category, sort menus). Replaces the v5.2.1 colour-only rule: the
+   selected option now shows the same "\2713" glyph and blue (#0795df) used by
+   Transaction Records, Branch Activity and Reports. Stock Management and
+   Adjustment History share this stylesheet. Presentation only, no markup or
+   script change; the old trailing check icon is hidden, not removed.
+   ========================================================================== */
+body.pw-system:is([data-pw-page="stock"], [data-pw-page="history"]) .dropdown-option.selected > svg:last-child {
+  display: none;
+}
+
+body.pw-system:is([data-pw-page="stock"], [data-pw-page="history"]) .dropdown-option.selected::after {
+  content: "\2713";
+  color: #0795df;
+  font-size: inherit;
+  font-weight: 800;
+  line-height: 1;
+  flex: none;
+}
+
+
+/* ==========================================================================
+   Power Wash v5.2.3 - Dropdown consistency: Stock Management (outline stays)
+   The v5.2 rule above sets "box-shadow: none" with an #id selector, which
+   out-ranked the page's own ".dropdown.open .dropdown-trigger" ring, so the
+   blue outline vanished as soon as the menu opened (and on click/hover).
+   The open menu now keeps the same border + 3px ring as the other modules,
+   and it stays while the trigger is hovered. Presentation only.
+   ========================================================================== */
+body.pw-system[data-pw-page="stock"] :is(#branchDropdown, #categoryDropdown, #sortDropdown).open > .dropdown-trigger,
+body.pw-system[data-pw-page="stock"] :is(#branchDropdown, #categoryDropdown, #sortDropdown).open > .dropdown-trigger:hover:not(:disabled),
+body.pw-system[data-pw-page="stock"] :is(#branchDropdown, #categoryDropdown, #sortDropdown).open > .dropdown-trigger:active:not(:disabled) {
+  transform: none;
+  outline: none;
+  border-color: #3aaefc;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px #3aaefc18;
+}

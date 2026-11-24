@@ -3388,3 +3388,13 @@ body.pw-system[data-pw-page="reports"] .report-filter .date-field.invalid.is-ope
 body.pw-system[data-pw-page="reports"] .report-filter .date-field.invalid:has(> .report-date-trigger:focus-visible) {
   box-shadow: 0 0 0 3px rgba(217, 58, 74, .13);
 }
+
+/* ==========================================================================
+   Power Wash v5.2 - Dropdown consistency fix: Reports (branch checkmark)
+   Same checkmark as the other modules (blue tick at the right of the row).
+   ========================================================================== */
+body.pw-system[data-pw-page="reports"] #branchMenu [role="option"][aria-selected="true"]::after {
+  content: "\2713";
+  flex: none;
+  color: #168fdb;
+}

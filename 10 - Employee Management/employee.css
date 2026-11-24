@@ -3871,3 +3871,13 @@ body.pw-system .employee-search {
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
 }
+
+/* ==========================================================================
+   Power Wash v5.2 - Dropdown consistency fix: Employee Management
+   'Archived Accounts' hover now matches the 'Archived Items' button in
+   Stock Management (soft grey-blue fill, border unchanged).
+   ========================================================================== */
+#viewArchives.btn--outline:hover {
+  border-color: var(--line);
+  background: var(--bg);
+}

@@ -3094,3 +3094,21 @@ body.pw-system[data-pw-page="branches"] :is(#branchDropdown, #dateDropdown) > .s
   background-color: #fff;
   box-shadow: 0 0 0 3px #3aaefc18;
 }
+
+/* ==========================================================================
+   Power Wash v5.2 - Dropdown consistency fix: Branch Activity (selected row)
+   The shared option rule was painting the selected row transparent (this
+   menu has no aria-selected), so the chosen branch lost its highlight.
+   Same selected look as the other modules.
+   ========================================================================== */
+body.pw-system[data-pw-page="branches"] #branchMenu li.is-selected {
+  background: #e0f1ff;
+  color: #0c325d;
+  font-weight: 650;
+}
+
+body.pw-system[data-pw-page="branches"] #branchMenu li.is-selected::after {
+  content: "\2713";
+  flex: none;
+  color: #168fdb;
+}

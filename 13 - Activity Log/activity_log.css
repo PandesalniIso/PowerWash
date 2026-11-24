@@ -4124,3 +4124,34 @@ body.pw-system #clearDateButton:hover {
 .al-detail-actions>[data-close-modal] {
   margin-left: auto;
 }
+
+/* ==========================================================================
+   Power Wash v5.2 - Dropdown consistency fix: Activity Log (branch + date triggers)
+   Scoped to this page's dropdown triggers only. Presentation only:
+   no transform (no bounce), one subtle blue highlight, no extra outline.
+   ========================================================================== */
+body.activity-log-page.pw-system :is(#alBranchTrigger, #alDateTrigger) {
+  transform: none;
+  outline: none;
+  box-shadow: none;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+body.activity-log-page.pw-system :is(#alBranchTrigger, #alDateTrigger):hover:not(:disabled) {
+  transform: none;
+  border-color: #a9c7e7;
+  background-color: #f8fbff;
+  box-shadow: none;
+}
+
+body.activity-log-page.pw-system :is(#alBranchTrigger, #alDateTrigger):active:not(:disabled) {
+  transform: none;
+}
+
+body.activity-log-page.pw-system :is(#alBranchTrigger, #alDateTrigger):is(:focus-visible, [aria-expanded="true"]):not(:disabled) {
+  transform: none;
+  outline: none;
+  border-color: #3aaefc;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px #3aaefc18;
+}
