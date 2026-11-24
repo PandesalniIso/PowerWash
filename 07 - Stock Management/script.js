@@ -1197,6 +1197,9 @@ SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
     });
     select.innerHTML = html;
     select.value = selectedValue === undefined || selectedValue === null ? "" : String(selectedValue);
+    if (select._pwPicker) {
+      select._pwPicker.sync();
+    }
   }
   /* Converts database rows {id, name} into dropdown options {value, label}. */
   function toOptions(rows) {
@@ -3037,3 +3040,235 @@ document.addEventListener('pointerover', event => {
 });
 
 document.addEventListener('focusin',event=>{const chip=event.target.closest('.stock-warning');if(chip)delete chip.dataset.tipDismissed;});
+
+window.PW_sharedSelect = function(config) {
+  const get = value => typeof value === "string" ? document.getElementById(value) : value;
+  const select = get(config.select),
+    root = get(config.root),
+    trigger = get(config.trigger);
+  const label = get(config.label),
+    menu = get(config.menu);
+  if (!select || !root || !trigger || !label || !menu)
+    return null;
+  root.classList.add("pw-select-root");
+  trigger.classList.add("pw-select-trigger");
+  menu.classList.add("pw-select-popup");
+  menu.setAttribute("role", "listbox");
+
+  function choices() {
+    return Array.from(menu.querySelectorAll("[role=\"option\"]"));
+  }
+
+  function close(focus = false) {
+    menu.hidden = true;
+    root.classList.remove("is-open");
+    trigger.setAttribute("aria-expanded", "false");
+    if (focus)
+      trigger.focus({
+        preventScroll: true
+      });
+  }
+
+  function sync() {
+    label.textContent = select.selectedOptions[0]?.textContent.trim() || config.placeholder || "Select";
+    menu.replaceChildren();
+    for (const option of Array.from(select.options)) {
+      if (option.disabled || option.hidden || !option.value && config.skipEmpty !== false)
+        continue;
+      const item = document.createElement("li");
+      item.setAttribute("role", "option");
+      item.tabIndex = -1;
+      item.dataset.value = option.value;
+      item.textContent = option.textContent.trim();
+      item.setAttribute("aria-selected", String(select.value === option.value));
+      item.classList.toggle("is-selected", select.value === option.value);
+      menu.appendChild(item);
+    }
+  }
+
+  function position() {
+    const rect = trigger.getBoundingClientRect(),
+      parent = root.getBoundingClientRect();
+    menu.style.width = "max-content";
+    menu.style.minWidth = rect.width + "px";
+    menu.style.maxWidth = Math.min(320, window.innerWidth - 24) + "px";
+    const width = Math.min(Math.max(rect.width, menu.getBoundingClientRect().width), window.innerWidth - 24);
+    const below = window.innerHeight - rect.bottom - 12,
+      above = rect.top - 12;
+    const opensBelow = below >= Math.min(220, menu.scrollHeight) || below >= above;
+    menu.style.width = width + "px";
+    menu.style.maxHeight = Math.max(96, Math.min(280, opensBelow ? below : above)) + "px";
+    menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) - parent.left + "px";
+    menu.style.right = "auto";
+    menu.style.top = opensBelow ? rect.bottom - parent.top + 6 + "px" : "auto";
+    menu.style.bottom = opensBelow ? "auto" : parent.bottom - rect.top + 6 + "px";
+  }
+
+  function open(focus = false, last = false) {
+    if (trigger.disabled || select.disabled)
+      return;
+    document.dispatchEvent(new CustomEvent("pw:picker-open", {
+      detail: menu
+    }));
+    config.beforeOpen?.();
+    sync();
+    menu.hidden = false;
+    root.classList.add("is-open");
+    trigger.setAttribute("aria-expanded", "true");
+    position();
+    if (focus) {
+      const items = choices();
+      (last ? items.at(-1) : items.find(item => item.dataset.value === select.value) || items[0])?.focus();
+    }
+  }
+
+  function choose(item) {
+    if (!item || trigger.disabled || select.disabled)
+      return;
+    select.value = item.dataset.value;
+    select.dispatchEvent(new Event("change", {
+      bubbles: true
+    }));
+    sync();
+    close(true);
+  }
+  trigger.addEventListener("click", () => menu.hidden ? open() : close());
+  trigger.addEventListener("keydown", event => {
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      open(true, event.key === "ArrowUp" || event.key === "End");
+      if (event.key === "Home")
+        choices()[0]?.focus();
+    } else if (event.key === "Escape")
+      close(true);
+  });
+  menu.addEventListener("click", event => choose(event.target.closest("[role=\"option\"]")));
+  menu.addEventListener("keydown", event => {
+    const items = choices(),
+      index = items.indexOf(document.activeElement);
+    if (!items.length)
+      return;
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      items[next]?.focus();
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      choose(document.activeElement.closest("[role=\"option\"]"));
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+    } else if (event.key === "Tab")
+      close();
+  });
+  select.addEventListener("change", sync);
+  document.addEventListener("pointerdown", event => {
+    if (!root.contains(event.target))
+      close();
+  });
+  document.addEventListener("pw:picker-open", event => {
+    if (event.detail !== menu)
+      close();
+  });
+  window.addEventListener("resize", () => {
+    if (!menu.hidden)
+      position();
+  });
+  sync();
+  close();
+  return {
+    sync,
+    open,
+    close
+  };
+};
+
+/* ===== Custom dropdowns para sa Category, Unit at Reason (Add, Edit, Adjust) ===== */
+(function() {
+  const ids = ["addCategory", "addUnit", "editCategory", "editUnit", "adjustReason"];
+  const placeholders = {
+    addCategory: "Select category",
+    addUnit: "Select unit",
+    editCategory: "Select category",
+    editUnit: "Select unit",
+    adjustReason: "Select reason"
+  };
+
+  /* Sariling CSS ng dropdown, para gumana kahit naka-cache ang style.css */
+  function injectStyles() {
+    if (document.getElementById("pwPickerStyles")) return;
+    const style = document.createElement("style");
+    style.id = "pwPickerStyles";
+    style.textContent = [
+      ".control.pw-select-root{position:relative}",
+      ".control.pw-select-root>select{display:none!important}",
+      ".control.pw-select-root>.select-btn{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:38px;height:38px;padding:0 12px;border:1px solid #d9e4f2;border-radius:8px;background:#fff;color:#0b2a5b;font:inherit;font-size:12px;font-weight:600;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s}",
+      ".control.pw-select-root>.select-btn .pw-select-label{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}",
+      ".control.pw-select-root.is-open>.select-btn,.control.pw-select-root>.select-btn:focus-visible{outline:none;border-color:#3aa0f3;box-shadow:0 0 0 3px rgba(58,160,243,.18)}",
+      ".control.invalid>.select-btn{border-color:#e5484d}",
+      ".control.pw-select-root .pw-control-caret{flex:0 0 6px;width:6px;height:6px;margin:0 2px 0 auto;border:0;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;background:transparent;transform:rotate(45deg) translateY(-2px);transition:transform .2s ease}",
+      ".control.pw-select-root.is-open .pw-control-caret{transform:rotate(225deg) translate(-1px,-1px)}",
+      ".control.pw-select-root>.pw-select-popup{position:absolute;z-index:1200;box-sizing:border-box;margin:0;padding:5px;list-style:none;overflow-y:auto;background:#fff;border:1px solid #d9e4f2;border-radius:10px;box-shadow:0 10px 24px rgba(18,52,82,.18)}",
+      ".control.pw-select-root>.pw-select-popup[hidden]{display:none}",
+      ".control.pw-select-root>.pw-select-popup:not([hidden]){animation:pwPickerIn .16s ease-out}",
+      "@keyframes pwPickerIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}",
+      ".control.pw-select-root>.pw-select-popup [role=option]{display:flex;align-items:center;min-height:32px;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:600;color:#14395f;cursor:pointer;outline:none}",
+      ".control.pw-select-root>.pw-select-popup [role=option]:hover,.control.pw-select-root>.pw-select-popup [role=option]:focus{background:#eaf3ff}",
+      ".control.pw-select-root>.pw-select-popup [aria-selected=true]{background:#dcebff;color:#0b2a5b}"
+    ].join("\n");
+    document.head.appendChild(style);
+  }
+
+  function build(id) {
+    const select = document.getElementById(id);
+    if (!select || select._pwPicker) return;
+    const root = select.closest(".control");
+    if (!root) return;
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "select-btn";
+    trigger.id = id + "Trigger";
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+
+    const label = document.createElement("span");
+    label.id = id + "Label";
+    label.className = "pw-select-label";
+
+    const caret = document.createElement("span");
+    caret.className = "pw-control-caret";
+    caret.setAttribute("aria-hidden", "true");
+
+    trigger.append(label, caret);
+
+    const menu = document.createElement("ul");
+    menu.id = id + "Menu";
+    menu.className = "menu";
+    menu.hidden = true;
+
+    select.hidden = true;
+    root.append(trigger, menu);
+
+    select._pwPicker = window.PW_sharedSelect({
+      select: select,
+      root: root,
+      trigger: trigger,
+      label: label,
+      menu: menu,
+      placeholder: placeholders[id]
+    });
+  }
+
+  function init() {
+    injectStyles();
+    ids.forEach(build);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

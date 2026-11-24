@@ -4426,3 +4426,103 @@ body.pw-system .pw-stock-edit:hover:not(:disabled),
 .stock-warning[data-tip-dismissed] .stock-warning-tip {
   display: none;
 }
+/* ===== Custom dropdowns (Stock Management) ===== */
+.pw-select-root {
+  position: relative;
+}
+
+/* Itago ang totoong select para hindi lumabas ang native list */
+.pw-select-root > select[hidden] {
+  display: none !important;
+}
+
+/* Popup list */
+.pw-select-popup {
+  position: absolute;
+  z-index: 1000;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #d5e3f3;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(11, 42, 91, 0.16);
+}
+.pw-select-popup:not([hidden]) {
+  animation: pwSelectIn 0.16s ease-out;
+}
+@keyframes pwSelectIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.pw-select-popup [role="option"] {
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #0b2a5b;
+  cursor: pointer;
+  outline: none;
+}
+.pw-select-popup [role="option"]:hover,
+.pw-select-popup [role="option"]:focus {
+  background: #eaf3ff;
+}
+.pw-select-popup [role="option"].is-selected {
+  background: #dcebff;
+  font-weight: 600;
+}
+
+/* Arrow animation */
+.pw-control-caret {
+  transition: rotate 0.2s ease;
+}
+.pw-select-root.is-open .pw-control-caret {
+  rotate: 180deg;
+}
+.pw-select-root.is-open .select-btn {
+  border-color: #3aa0f3;
+  box-shadow: 0 0 0 3px rgba(58, 160, 243, 0.18);
+}
+
+/* ===== Custom dropdown fix: Category / Unit / Reason ===== */
+.control.pw-select-root > .select-btn {
+  width: 100%;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s, box-shadow .2s;
+}
+.control.pw-select-root > .select-btn .pw-select-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.control.pw-select-root > .select-btn:focus-visible {
+  outline: none;
+  border-color: var(--sky);
+  box-shadow: 0 0 0 3px rgba(58, 174, 252, .18);
+}
+.control.invalid > .select-btn {
+  border-color: var(--danger);
+}
+/* Arrow: iisang animation lang (galing sa aria-expanded), walang doble-ikot */
+.pw-control-caret {
+  transition: transform .2s ease;
+}
+.pw-select-root.is-open .pw-control-caret {
+  rotate: 0deg;
+}
+.control.pw-select-root > .pw-select-popup {
+  z-index: 1200;
+}
