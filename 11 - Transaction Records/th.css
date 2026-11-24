@@ -4606,3 +4606,34 @@ body.transactions-page .th-table-footer {
 #thOtherListScreen nav[hidden] {
   display: none;
 }
+
+/* ==========================================================================
+   Power Wash v5.2 - Dropdown consistency fix: Transaction Records (branch + date)
+   Scoped to this page's dropdown triggers only. Presentation only:
+   no transform (no bounce), one subtle blue highlight, no extra outline.
+   ========================================================================== */
+body.transactions-page.pw-system :is(#thBranchTrigger, #thDateTrigger) {
+  transform: none;
+  outline: none;
+  box-shadow: none;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+body.transactions-page.pw-system :is(#thBranchTrigger, #thDateTrigger):hover:not(:disabled) {
+  transform: none;
+  border-color: #a9c7e7;
+  background-color: #f8fbff;
+  box-shadow: none;
+}
+
+body.transactions-page.pw-system :is(#thBranchTrigger, #thDateTrigger):active:not(:disabled) {
+  transform: none;
+}
+
+body.transactions-page.pw-system :is(#thBranchTrigger, #thDateTrigger):is(:focus-visible, [aria-expanded="true"]):not(:disabled) {
+  transform: none;
+  outline: none;
+  border-color: #3aaefc;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px #3aaefc18;
+}

@@ -3280,3 +3280,111 @@ body.is-loading .report-filter :is(.report-date-trigger, [aria-haspopup="listbox
   color: #61738d;
   margin-top: 5px;
 }
+
+/* ==========================================================================
+   Power Wash v5.2 - Dropdown consistency fix: Reports (branch)
+   Scoped to this page's dropdown triggers only. Presentation only:
+   no transform (no bounce), one subtle blue highlight, no extra outline.
+   ========================================================================== */
+body.pw-system[data-pw-page="reports"] #branchTrigger {
+  transform: none;
+  outline: none;
+  box-shadow: none;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+body.pw-system[data-pw-page="reports"] #branchTrigger:hover:not(:disabled) {
+  transform: none;
+  border-color: #a9c7e7;
+  background-color: #f8fbff;
+  box-shadow: none;
+}
+
+body.pw-system[data-pw-page="reports"] #branchTrigger:active:not(:disabled) {
+  transform: none;
+}
+
+body.pw-system[data-pw-page="reports"] #branchTrigger:is(:focus-visible, [aria-expanded="true"]):not(:disabled) {
+  transform: none;
+  outline: none;
+  border-color: #3aaefc;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px #3aaefc18;
+}
+
+/* Reports: keep the existing 'Choose a branch' validation look. */
+body.pw-system[data-pw-page="reports"] #branchPicker.invalid #branchTrigger,
+body.pw-system[data-pw-page="reports"] #branchPicker.invalid #branchTrigger:hover:not(:disabled),
+body.pw-system[data-pw-page="reports"] #branchPicker.invalid #branchTrigger:is(:focus-visible, [aria-expanded="true"]):not(:disabled) {
+  border-color: var(--danger);
+}
+
+body.pw-system[data-pw-page="reports"] #branchPicker.invalid #branchTrigger:is(:focus-visible, [aria-expanded="true"]):not(:disabled) {
+  box-shadow: 0 0 0 3px rgba(217, 58, 74, .13);
+}
+
+/* ==========================================================================
+   Power Wash v5.2 - Dropdown consistency fix: Reports (From / To dates)
+   The .date-field wrapper is the ONE visible box (JS validation toggles
+   .invalid / .is-open on it). The button inside is flattened so the
+   shared dropdown styling no longer draws a second box.
+   ========================================================================== */
+body.pw-system[data-pw-page="reports"] .report-filter .date-field {
+  height: var(--pw-control-height);
+  min-height: var(--pw-control-height);
+  padding: 0;
+  border: 1px solid #d9e4f2;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: none;
+  transform: none;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+body.pw-system[data-pw-page="reports"] .report-filter .date-field > .report-date-trigger,
+body.pw-system[data-pw-page="reports"] .report-filter .date-field > .report-date-trigger:hover:not(:disabled),
+body.pw-system[data-pw-page="reports"] .report-filter .date-field > .report-date-trigger:active:not(:disabled),
+body.pw-system[data-pw-page="reports"] .report-filter .date-field > .report-date-trigger:is(:focus-visible, [aria-expanded="true"]):not(:disabled) {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  transform: none;
+}
+
+body.pw-system[data-pw-page="reports"] .report-filter .date-field:hover {
+  border-color: #a9c7e7;
+  background: #f8fbff;
+}
+
+body.pw-system[data-pw-page="reports"] .report-filter .date-field.is-open {
+  border-color: #3aaefc;
+  background: #fff;
+  box-shadow: 0 0 0 3px #3aaefc18;
+}
+
+body.pw-system[data-pw-page="reports"] .report-filter .date-field:has(> .report-date-trigger:focus-visible) {
+  border-color: #3aaefc;
+  background: #fff;
+  box-shadow: 0 0 0 3px #3aaefc18;
+}
+
+/* Reports: keep the existing date validation look. */
+body.pw-system[data-pw-page="reports"] .report-filter .date-field.invalid,
+body.pw-system[data-pw-page="reports"] .report-filter .date-field.invalid:hover,
+body.pw-system[data-pw-page="reports"] .report-filter .date-field.invalid.is-open,
+body.pw-system[data-pw-page="reports"] .report-filter .date-field.invalid:has(> .report-date-trigger:focus-visible) {
+  border-color: var(--danger);
+}
+
+body.pw-system[data-pw-page="reports"] .report-filter .date-field.invalid.is-open {
+  box-shadow: 0 0 0 3px rgba(217, 58, 74, .13);
+}
+
+body.pw-system[data-pw-page="reports"] .report-filter .date-field.invalid:has(> .report-date-trigger:focus-visible) {
+  box-shadow: 0 0 0 3px rgba(217, 58, 74, .13);
+}
