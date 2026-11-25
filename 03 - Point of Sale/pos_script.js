@@ -51,13 +51,15 @@ window.PW_sharedSelect = function(config) {
     menu.style.width = "max-content";
     menu.style.minWidth = rect.width + "px";
     menu.style.maxWidth = Math.min(320, window.innerWidth - 24) + "px";
-    const width = Math.min(Math.max(rect.width, menu.getBoundingClientRect().width), window.innerWidth - 24);
+    const width = Math.min(Math.max(rect.width, menu.getBoundingClientRect().width), window.innerWidth -
+    24);
     const below = window.innerHeight - rect.bottom - 12,
       above = rect.top - 12;
     const opensBelow = below >= Math.min(220, menu.scrollHeight) || below >= above;
     menu.style.width = width + "px";
     menu.style.maxHeight = Math.max(96, Math.min(280, opensBelow ? below : above)) + "px";
-    menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) - parent.left + "px";
+    menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) - parent.left +
+    "px";
     menu.style.right = "auto";
     menu.style.top = opensBelow ? rect.bottom - parent.top + 6 + "px" : "auto";
     menu.style.bottom = opensBelow ? "auto" : parent.bottom - rect.top + 6 + "px";
@@ -178,7 +180,8 @@ function loadBranchCatalog(branch) {
     if (item.archived || !item.enabled || !item.branches.includes(branch))
       continue;
     const settings = item.branchSettings?.[branch];
-    const kind = item.category === "Bundle" ? item.bundleKind || (["bundle-full", "item-6"].includes(item.id) ?
+    const kind = item.category === "Bundle" ? item.bundleKind || (["bundle-full", "item-6"].includes(item
+      .id) ?
       "Full Service" : "Self Service") : "";
     groups[item.category]?.push({
       id: String(item.id),
@@ -193,6 +196,7 @@ function loadBranchCatalog(branch) {
       desc: item.description || "",
       icon: PW.itemImage(item, branch) || item.name.charAt(0),
       kind,
+      requireReturnMethod: Boolean(item.requireReturnMethod),
       pricing: item.pricing,
       price: Number(settings?.price ?? item.branchPrices?.[branch] ?? item.price ?? 0),
       cat: item.subcategory === "Additional Services" ? "Add. Services" : item.subcategory,
@@ -217,7 +221,8 @@ function bundleTypes(item) {
 
 function laundryMethod(name, bundleItem = null) {
   const item = bundleItem || pendingBundle && product(pendingBundle.id);
-  const type = catalog.laundryTypes.find(row => row.name === name && (!row.bundleId || String(row.bundleId) ===
+  const type = catalog.laundryTypes.find(row => row.name === name && (!row.bundleId || String(row
+    .bundleId) ===
     String(
       item?.id)));
   return item?.pricing?.[type?.id]?.method || type?.defaultMethod || "load";
@@ -296,7 +301,8 @@ function typePrice(kind, details = {}) {
   const types = bundleTypes(item);
   const type = types.find(row => row.name === details.laundry) || types[0];
   const rule = item?.pricing?.[type?.id]?.byBranch?.[state.branch];
-  const base = Number(typeof rule === "object" && rule ? rule[details.comfort || "Single"] : rule ?? item?.price ??
+  const base = Number(typeof rule === "object" && rule ? rule[details.comfort || "Single"] : rule ?? item
+    ?.price ??
     0);
   return base;
 }
@@ -385,7 +391,7 @@ function returnLabel() {
 function requiresReturnMethod() {
   return Object.entries(state.cart).some(([id, quantity]) => {
     const item = product(id);
-    return Number(quantity) > 0 && item?.kind === "Full Service";
+    return Number(quantity) > 0 && Boolean(item?.requireReturnMethod);
   });
 }
 // Check whether the order contains ONLY add-ons.
@@ -402,7 +408,8 @@ function isAddOnsOnly() {
 // Get the quantity of a product in the cart.
 function qty(id) {
   if (PRODUCTS.Bundle.some(item => item.id === id)) {
-    return Object.entries(state.cart).filter(([key]) => key.startsWith(id + "__")).reduce((sum, [, count]) => sum +
+    return Object.entries(state.cart).filter(([key]) => key.startsWith(id + "__")).reduce((sum, [, count]) =>
+      sum +
       count, 0);
   }
   return state.cart[id] || 0;
@@ -430,7 +437,8 @@ function reservedStock(stockId) {
       const details = state.bundleDetails[key] || {};
       for (const field of ["detergent", "conditioner"]) {
         const supply = details[field] && product(details[field]);
-        if (supply && String(supply.stockLink) === String(stockId)) used += quantity * (supply.stockQuantity || 1);
+        if (supply && String(supply.stockLink) === String(stockId)) used += quantity * (supply
+          .stockQuantity || 1);
       }
     }
   }
@@ -438,14 +446,16 @@ function reservedStock(stockId) {
 }
 
 function linkedStock(item) {
-  return item.stockLink ? PW.stockReferences().find(stock => String(stock.id) === String(item.stockLink) && stock
+  return item.stockLink ? PW.stockReferences().find(stock => String(stock.id) === String(item.stockLink) &&
+    stock
     .branch === state.branch) : null;
 }
 
 function isAddBlocked(item) {
   if (item.stockLink) {
     const stock = linkedStock(item);
-    if (!stock || Number(stock.quantity) - reservedStock(item.stockLink) + .000001 < (item.stockQuantity || 1))
+    if (!stock || Number(stock.quantity) - reservedStock(item.stockLink) + .000001 < (item.stockQuantity ||
+      1))
       return true;
   }
   // Prevent selecting bundles when Wash/Dry is already added.
@@ -465,7 +475,8 @@ function bundleDescription(id) {
   const details = state.bundleDetails[id];
   if (!details)
     return "";
-  const names = [details.laundry + (sizeBased(details.laundry, product(id)) ? ` (${ details.comfort })` : "")];
+  const names = [details.laundry + (sizeBased(details.laundry, product(id)) ? ` (${ details.comfort })` :
+  "")];
   if (details.weight && !sizeBased(details.laundry, product(id))) {
     names.push(`${ details.weight } kg`);
   }
@@ -476,7 +487,8 @@ function bundleDescription(id) {
 // Display a product icon or image.
 function productIcon(item) {
   const value = item.icon || item.name.charAt(0);
-  const isImage = /^data:image\/(png|jpeg|webp);base64,/i.test(value) || /\.(png|jpe?g|webp|svg|gif)(?:[?#].*)?$/i
+  const isImage = /^data:image\/(png|jpeg|webp);base64,/i.test(value) ||
+    /\.(png|jpe?g|webp|svg|gif)(?:[?#].*)?$/i
     .test(
       value);
   if (isImage) {
@@ -585,7 +597,8 @@ function renderTabs() {
   } else {
     $("subtabs").innerHTML = "";
   }
-  const visibleProducts = PRODUCTS[state.tab].filter(item => state.tab !== "Add-Ons" || item.cat === state.subtab);
+  const visibleProducts = PRODUCTS[state.tab].filter(item => state.tab !== "Add-Ons" || item.cat === state
+    .subtab);
   $("items").className = state.tab === "Add-Ons" ? "items three" : "items";
   $("items").innerHTML = visibleProducts.map(productCard).join("");
   $("catalogNote").textContent = state.tab === "Bundle" ?
@@ -618,8 +631,10 @@ function groupSummary(entries) {
   return [...groups.values()].map(group => {
     if (!group.name) return group.entries.map(([id, c]) => summaryRow(id, c)).join('');
     const count = group.entries.reduce((s, [id, c]) => s + Number(c), 0);
-    return `<section class="pw-bundle-group"><b>${count} × ${esc(group.name)}</b>` + group.entries.map(([id,
-        c]) =>
+    return `<section class="pw-bundle-group"><b>${count} × ${esc(group.name)}</b>` + group.entries.map(([
+        id,
+        c
+      ]) =>
       `<div class="pw-config-entry">${summaryRow(id,c)}</div>`).join('') + '</section>';
   }).join('');
 }
@@ -919,24 +934,30 @@ function posMakeEnhancedSelect(id, labelText) {
   const native = $(id);
   if (!native || native.dataset.posEnhanced)
     return;
-  const wrapper = document.createElement("div");
-  wrapper.className = "wm-pos-select-wrap";
-  native.parentNode.insertBefore(wrapper, native);
-  wrapper.appendChild(native);
+  let wrapper = native.closest('.wm-pos-select-wrap');
+  if (!wrapper) {
+    wrapper = document.createElement('div');
+    wrapper.className = 'wm-pos-select-wrap';
+    native.parentNode.insertBefore(wrapper, native);
+    wrapper.appendChild(native);
+  }
   native.dataset.posEnhanced = "true";
+  native.hidden = true;
   native.tabIndex = -1;
   native.setAttribute("aria-hidden", "true");
-  const trigger = document.createElement("button");
-  trigger.type = "button";
-  trigger.className = "wm-pos-branch-trigger wm-pos-select-trigger";
+  let trigger = wrapper.querySelector('.wm-pos-select-trigger');
+  if (!trigger) {
+    trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "wm-pos-branch-trigger wm-pos-select-trigger";
+    trigger.innerHTML =
+      '<span class="wm-pos-select-value"></span><span class="wm-pos-branch-caret" aria-hidden="true"></span>';
+    wrapper.appendChild(trigger);
+  }
   trigger.setAttribute("aria-label", labelText);
   trigger.setAttribute("aria-haspopup", "listbox");
   trigger.setAttribute("aria-expanded", "false");
   trigger.setAttribute("aria-controls", `posMenu-${ id }`);
-  // Text and caret only; the Branch picker keeps its existing icon.
-  trigger.innerHTML =
-    `<span class="wm-pos-select-value"></span><span class="wm-pos-branch-caret" aria-hidden="true"></span>`;
-  wrapper.appendChild(trigger);
   const menu = document.createElement("ul");
   menu.id = `posMenu-${ id }`;
   menu.className = "wm-pos-branch-menu wm-pos-select-popover";
@@ -1161,6 +1182,10 @@ function setBranch(branch) {
     }
   }
   state.branch = branch;
+  ++customerGeneration;
+  clearTimeout(customerTimer);
+  $("results").classList.add("hidden");
+  $("searchCustomer").value = "";
   loadBranchCatalog(branch);
   state.cart = {};
   state.bundleDetails = {};
@@ -1229,6 +1254,7 @@ function openConfirm() {
   $("paymentError").textContent = "";
   renderPayment();
   $("confirmModal").classList.remove("hidden");
+  checkoutStep(1);
 }
 // Update payment methods, status and change.
 // Update payment status, method, final total and change.
@@ -1283,7 +1309,7 @@ function updateReturnFields() {
   }
   // Keep the custom trigger in sync with validation and the native select.
   posSyncEnhancedSelect("returnMethod");
-  $("returnMethodHint").textContent = required ? "Required for Full Service" : "Optional";
+  $("returnMethodHint").textContent = required ? "Required for this bundle" : "Optional";
   $("returnDeliveryFields").classList.toggle("hidden", addOnsOnly || choice !== "delivery");
   $("returnOtherFields").classList.toggle("hidden", addOnsOnly || choice !== "other");
   let fee = 0;
@@ -1313,7 +1339,7 @@ function validateReturn() {
   const choice = $("returnMethod").value;
   // Full Service must have a Return Method.
   if (requiresReturnMethod() && !choice) {
-    return "Please select a Return Method for Full Service.";
+    return "Please select a Return Method for this bundle.";
   }
   // Other orders can have no Return Method.
   if (!choice) {
@@ -1450,7 +1476,8 @@ function receipt() {
             <span>${ value }</span>
         </div>
     `;
-  const receiptItems = Object.entries(state.cart).filter(([, count]) => Number(count) > 0).map(([id, count]) => {
+  const receiptItems = savedTransaction?.lines || Object.entries(state.cart).filter(([, count]) => Number(
+    count) > 0).map(([id, count]) => {
     const item = product(id),
       details = state.bundleDetails[id] || {};
     return {
@@ -1463,18 +1490,21 @@ function receipt() {
       conditionerName: details.conditioner ? product(details.conditioner)?.name : ""
     };
   });
-  const items = PW.orderGroups(receiptItems).map(group => receiptLine('<b>' + esc(group.quantity + ' × ' + group
+  const items = PW.orderGroups(receiptItems).map(group => receiptLine('<b>' + esc(group.quantity + ' × ' +
+      group
       .name) +
     '</b>', money(group.total)) + PW.orderDetails(group)).join('');
-  $("receiptHeadInfo").textContent = `${ state.branch } Branch · ${ new Date().toLocaleString("en-PH") }`;
+  $("receiptHeadInfo").textContent =
+    `${savedTransaction?.branch || state.branch} Branch · ${savedTransaction ? new Date(savedTransaction.createdAt).toLocaleString("en-PH") : new Date().toLocaleString("en-PH")}`;
   let paymentDetails = "";
-  if (state.status === "Paid") {
-    const received = Number($("received").value);
-    const change = state.method === "GCash" ? 0 : Math.max(0, received - finalTotal());
+  if ((savedTransaction?.status || state.status.toLowerCase()) === "paid") {
+    const received = Number(savedTransaction?.amountReceived ?? $("received").value);
+    const change = (savedTransaction?.paymentMethod || state.method) === "GCash" ? 0 : Math.max(0, received -
+      (savedTransaction?.amount ?? finalTotal()));
     paymentDetails = `
-      ${ receiptLine("Payment Method", esc(state.method)) }
+      ${ receiptLine("Payment Method", esc(savedTransaction?.paymentMethod || state.method)) }
 
-      ${ state.method === "GCash" ? receiptLine("GCash Ref.", esc($("gcashReference").value.trim())) : "" }
+      ${ (savedTransaction?.paymentMethod || state.method) === "GCash" ? receiptLine("GCash Ref.", esc(savedTransaction?.gcashReference || $("gcashReference").value.trim())) : "" }
 
       ${ receiptLine("Received", money(received)) }
       ${ receiptLine("Change", money(change)) }
@@ -1482,8 +1512,8 @@ function receipt() {
   }
   $("receiptBody").innerHTML = `
         ${ receiptLine("Order No.", esc($("orderNo").textContent)) }
-        ${ receiptLine("Customer", esc(state.customer?.name || "Walk-in")) }
-        ${ receiptLine("Cashier", esc(PW_USER.name)) }
+        ${ receiptLine("Customer", esc(savedTransaction?.customer || state.customer?.name || "Walk-in")) }
+        ${ receiptLine("Cashier", esc(savedTransaction?.cashier || PW_USER.name)) }
 
         <div class="separator"></div>
 
@@ -1497,151 +1527,338 @@ ${ state.return.method ? receiptLine("Return Method: " + esc(returnLabel()), ret
 
         <div class="rline amount">
             <span>TOTAL</span>
-            <span>${ money(finalTotal()) }</span>
+            <span>${ money(savedTransaction?.amount ?? finalTotal()) }</span>
         </div>
 
         <div class="separator"></div>
 
-        ${ paymentDetails }
+        ${ paymentDetails || receiptLine("Payment Status", "Unpaid") }
 
         <div class="wm-receipt-thankyou">
             Thank you for choosing POWERWASH!
         </div>
     `;
 }
-// Validate payment and complete the current order.
-// The server commits the order, stock movements and actor together. A repeated
-// Idempotency-Key returns the original receipt if the first response was lost.
+// A checkout keeps one durable request key through retries and page refreshes.
 let orderKey = crypto.randomUUID();
-let submittedOrder = "";
 let receiptDraft = null;
+let savedTransaction = null;
+let checkoutStage = 1;
+let checkoutUncertain = false;
+let recoveredCheckout = null;
+let posNewOrderTransitioning = false;
+const checkoutStorageKey = 'powerwash-checkout-v6:' + location.pathname + ':' + PW_USER.id;
 
 function orderLines() {
   return Object.entries(state.cart).filter(([, count]) => count > 0).map(([key, count]) => {
     const item = product(key);
-    const details = state.bundleDetails[key] || {};
+    if (!item) throw new Error('An item is unavailable. Return to the POS and review the cart.');
     return {
       itemId: item.id,
       name: item.name,
       quantity: count,
       price: price(item, key),
-      ...details,
-      detergent: item.kind === "Full Service" ? details.detergent || "" : "",
-      conditioner: item.kind === "Full Service" ? details.conditioner || "" : ""
+      ...(state.bundleDetails[key] || {}),
+      detergent: item.kind === 'Full Service' ? state.bundleDetails[key]?.detergent || '' : '',
+      conditioner: item.kind === 'Full Service' ? state.bundleDetails[key]?.conditioner || '' : ''
     };
   });
 }
-async function completeOrder() {
-  $("paymentError").textContent = "";
-  // Validate return method.
-  const returnProblem = validateReturn();
-  if (returnProblem) {
-    $("paymentError").textContent = returnProblem;
-    return;
-  }
-  // Require a GCash reference for GCash payments.
-  if (state.status === "Paid" && state.method === "GCash" && !$("gcashReference").value.trim()) {
-    $("paymentError").textContent = "Enter the GCash reference number.";
-    return;
-  }
-  // GCash payments use the exact final total.
-  if (state.status === "Paid" && state.method === "GCash") {
-    $("received").value = PW.amountInput(finalTotal());
-  }
-  const received = Number($("received").value);
-  if (state.status === "Paid") {
-    if (!Number.isFinite(received) || $("received").value === "" || received < finalTotal()) {
-      $("paymentError").textContent = "Amount received must be at least the order total.";
-      return;
-    }
-  }
-  if (posProcessingOrder)
-    return;
-  posProcessingOrder = true;
-  const finish = $("finishOrder");
-  const originalLabel = finish.textContent;
-  finish.disabled = true;
-  finish.classList.add("wm-pos-btn-busy");
-  finish.textContent = "Completing\u2026";
-  try {
-    const lines = orderLines();
-    if (!state.branch || !lines.length)
-      throw new Error("Choose a branch and add an item.");
-    const input = {
-      branch: state.branch,
-      customer: state.customer,
-      lines,
-      collection: state.collection,
-      return: state.return,
-      payment: {
-        status: state.status,
-        method: state.method,
-        received,
-        reference: $("gcashReference").value.trim()
-      },
-      expectedTotal: finalTotal()
-    };
-    const fingerprint = JSON.stringify(input);
-    if (submittedOrder && submittedOrder !== fingerprint)
-      orderKey = crypto.randomUUID();
-    submittedOrder = fingerprint;
-    receiptDraft = input;
-    // This is an editable preview. New Order performs the one final save.
-    receipt();
-    $("confirmModal").classList.add("hidden");
-    $("receiptModal").classList.remove("hidden");
-    $("receiptScroll").scrollTop = 0;
-    $("receiptError").textContent = "";
-  } catch (error) {
-    $("paymentError").textContent = error.message;
-  } finally {
-    finish.textContent = originalLabel;
-    finish.disabled = false;
-    finish.classList.remove("wm-pos-btn-busy");
-    posProcessingOrder = false;
-  }
-}
-// New Order: display success, then reload to the clean collection-method step.
-let posNewOrderTransitioning = false;
 
 function refreshOrderNumber() {
-  $("orderNo").textContent = "New order";
+  $('orderNo').textContent = 'New order';
 }
-async function startNext() {
-  if (posNewOrderTransitioning || !receiptDraft || state.complete)
-    return;
-  posNewOrderTransitioning = true;
-  const button = $("nextOrder");
-  button.disabled = true;
-  $("backToPayment").disabled = true;
-  $("receiptError").textContent = "";
-  try {
-    const tx = (await PW.request("POST", "pos/orders", receiptDraft, {
-      "Idempotency-Key": orderKey
-    })).transaction;
-    if (!tx?.order)
-      throw new Error("The order response did not include a receipt number.");
-    $("orderNo").textContent = tx.order;
-    state.complete = true;
-    receipt();
-  } catch (error) {
-    $("receiptError").textContent = error.message + " Your order is still available here.";
-    button.disabled = false;
-    $("backToPayment").disabled = false;
-    posNewOrderTransitioning = false;
-    return;
-  }
-  // Prevent double clicks and leave the completed receipt intact while transitioning.
-  $("nextOrder").disabled = true;
-  $("receiptModal").inert = true;
-  const overlay = $("posNewOrderSuccess");
-  overlay.classList.remove("hidden");
-  $("posNewOrderSuccessCard").focus({
+
+function clearPendingCheckout() {
+  sessionStorage.removeItem(checkoutStorageKey);
+  receiptDraft = null;
+  orderKey = crypto.randomUUID();
+}
+
+function persistCheckout(phase = 'review') {
+  const value = phase === 'saved' ? {
+    key: orderKey,
+    phase
+  } : {
+    key: orderKey,
+    phase,
+    input: receiptDraft,
+    snapshot: {
+      cart: state.cart,
+      bundleDetails: state.bundleDetails,
+      bundleSequence: state.bundleSequence
+    }
+  };
+  sessionStorage.setItem(checkoutStorageKey, JSON.stringify(value));
+}
+
+function checkoutStep(step) {
+  checkoutStage = step;
+  $('checkoutPayment').classList.toggle('hidden', step !== 1);
+  $('checkoutReview').classList.toggle('hidden', step !== 2);
+  $('receiptModal').classList.toggle('hidden', step !== 3);
+  $('checkoutActions').classList.toggle('hidden', step === 3);
+  $('checkoutBack').hidden = step !== 2;
+  $('finishOrder').textContent = step === 1 ? 'Continue' : checkoutUncertain ? 'Check Status' :
+    'Confirm Order';
+  $('cancelConfirm').hidden = checkoutUncertain;
+  $('checkoutBack').hidden = step !== 2 || checkoutUncertain;
+  document.querySelectorAll('[data-checkout-step]').forEach(el => {
+    const current = Number(el.dataset.checkoutStep) === step;
+    el.classList.toggle('active', current);
+    el.classList.toggle('done', Number(el.dataset.checkoutStep) < step);
+    if (current) el.setAttribute('aria-current', 'step');
+    else el.removeAttribute('aria-current');
+  });
+  $('checkoutHeading').focus({
     preventScroll: true
   });
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.setTimeout(() => window.location.reload(), reducedMotion ? 450 : 1450);
 }
+
+function checkoutInput() {
+  const problem = validateReturn();
+  if (problem) throw new Error(problem);
+  if (state.status === 'Paid' && state.method === 'GCash') {
+    if (!$('gcashReference').value.trim()) throw new Error('Enter the GCash reference number.');
+    $('received').value = PW.amountInput(finalTotal());
+  }
+  const received = Number($('received').value);
+  if (state.status === 'Paid' && (!Number.isFinite(received) || !$('received').value || received <
+    finalTotal()))
+    throw new Error('Amount received must cover the order total.');
+  const lines = orderLines();
+  if (!state.branch || !state.customer || !lines.length) throw new Error(
+  'Choose a customer and add an item.');
+  return {
+    branch: state.branch,
+    customer: state.customer,
+    lines,
+    collection: state.collection,
+    return: state.return,
+    payment: {
+      status: state.status,
+      method: state.method,
+      received,
+      reference: $('gcashReference').value.trim()
+    },
+    expectedTotal: finalTotal()
+  };
+}
+
+function renderReview() {
+  receipt();
+  const lines = document.createElement('div');
+  lines.innerHTML = $('receiptBody').innerHTML;
+  [...lines.querySelectorAll('.rline')].slice(0, 3).forEach(row => row.remove());
+  lines.querySelector('.separator')?.remove();
+  $('reviewSummary').innerHTML =
+    `<div class="wm-review-customer"><strong>${esc(state.customer.name)}</strong><span>${esc(state.customer.phone || '')}</span><span>${esc(state.customer.email || '')}</span><span>${esc(state.customer.address || '')}</span></div>` +
+    lines.innerHTML;
+}
+
+function showSavedReceipt(tx, animate = false) {
+  if (!tx?.order) throw new Error(
+    'The saved receipt could not be retrieved. Check the checkout status again.');
+  savedTransaction = tx;
+  document.body.classList.add("pw-checkout-saved");
+  state.complete = true;
+  checkoutUncertain = false;
+  state.branch = tx.branch;
+  state.collection = {
+    method: tx.collectionMethod,
+    detail: tx.collectionDetail || '',
+    fee: tx.collectionFee
+  };
+  state.return = {
+    method: tx.returnMethod,
+    detail: tx.returnDetail || '',
+    fee: tx.returnFee
+  };
+  $('orderNo').textContent = tx.order;
+  $('confirmModal').classList.remove('hidden');
+  $('collectionModal').classList.add('hidden');
+  receipt();
+  $('receiptError').textContent = '';
+  try {
+    persistCheckout('saved');
+  } catch {
+    $('receiptError').textContent = 'Order saved. Keep the receipt number before leaving this page.';
+  }
+  receiptDraft = null;
+  const reveal = () => {
+    $('posNewOrderSuccess').classList.add('hidden');
+    $('confirmModal').inert = false;
+    checkoutStep(3);
+    $('printReceipt').focus();
+  };
+  if (animate) {
+    $('confirmModal').inert = true;
+    $('posNewOrderSuccess').classList.remove('hidden');
+    $('posNewOrderSuccessCard').focus();
+    setTimeout(reveal, matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 1000);
+  } else reveal();
+}
+async function checkPendingCheckout() {
+  const result = await PW.request('GET', 'pos/checkouts/' + encodeURIComponent(orderKey));
+  if (result.state === 'saved') {
+    showSavedReceipt(result.transaction);
+    return 'saved';
+  }
+  if (result.state === 'deleted') {
+    checkoutUncertain = true;
+    $('reviewError').textContent =
+      `Order ${result.order} was saved and subsequently deleted from archived records. This checkout cannot be submitted again.`;
+    $('finishOrder').textContent = 'New Order';
+    return 'deleted';
+  }
+  checkoutUncertain = result.state !== 'not_saved';
+  return result.state;
+}
+async function completeOrder() {
+  if (posProcessingOrder || state.complete) return;
+  posProcessingOrder = true;
+  $('finishOrder').disabled = $('checkoutBack').disabled = $('cancelConfirm').disabled = true;
+  const errorId = checkoutStage === 1 ? 'paymentError' : 'reviewError';
+  $(errorId).textContent = '';
+  try {
+    if (checkoutStage === 1) {
+      const input = checkoutInput();
+      const reviewed = await PW.request('POST', 'pos/orders/review', input);
+      state.customer = {
+        ...state.customer,
+        ...reviewed.customer
+      };
+      if (receiptDraft && JSON.stringify(receiptDraft) !== JSON.stringify(input)) orderKey = crypto
+        .randomUUID();
+      receiptDraft = input;
+      persistCheckout();
+      renderReview();
+      checkoutStep(2);
+    } else {
+      const wasUncertain = checkoutUncertain;
+      const status = await checkPendingCheckout();
+      if (status === 'saved') return;
+      if (status === 'deleted') {
+        if (confirm('This saved order was deleted. Start a separate new order?')) {
+          clearPendingCheckout();
+          state.complete = true;
+          location.reload();
+        }
+        return;
+      }
+      if (status !== 'not_saved') throw new Error(
+        'The result is still unknown. Check Status before submitting again.');
+      checkoutUncertain = false;
+      if (wasUncertain) {
+        if (recoveredCheckout?.input && recoveredCheckout?.snapshot) restoreCheckoutDraft(
+        recoveredCheckout);
+        if (!receiptDraft) throw new Error('Return to Payment and review the order again.');
+        await PW.request('POST', 'pos/orders/review', receiptDraft);
+        $('reviewError').textContent =
+          'This checkout has not been saved. Review the details and confirm when ready.';
+        checkoutStep(2);
+        return;
+      }
+      if (!receiptDraft) throw new Error('Return to Payment and review the order again.');
+      // Revalidate prices, availability and stock immediately before confirmation.
+      await PW.request('POST', 'pos/orders/review', receiptDraft);
+      persistCheckout('saving');
+      checkoutUncertain = true;
+      const result = await PW.request('POST', 'pos/orders', receiptDraft, {
+        'Idempotency-Key': orderKey
+      });
+      showSavedReceipt(result.transaction, true);
+    }
+  } catch (error) {
+    $(errorId).textContent = error.message + (checkoutUncertain ?
+      ' Check Status to retrieve the result safely.' : ' Your order information is retained.');
+    if (checkoutStage === 2) checkoutStep(2);
+  } finally {
+    posProcessingOrder = false;
+    $('finishOrder').disabled = $('checkoutBack').disabled = $('cancelConfirm').disabled = false;
+  }
+}
+
+function cancelCheckout() {
+  if (posProcessingOrder || checkoutUncertain || state.complete) return;
+  const close = () => {
+    clearPendingCheckout();
+    $('confirmModal').classList.add('hidden');
+  };
+  if (receiptDraft) showPosDiscard({
+    message: 'Return to the POS and discard this checkout review? Your cart remains available.',
+    onDiscard: close,
+    owner: $('confirmModal')
+  });
+  else close();
+}
+
+function restoreCheckoutDraft(pending) {
+  const input = pending.input;
+  state.branch = input.branch;
+  state.collection = input.collection;
+  state.collectionChosen = true;
+  state.return = input.return;
+  state.customer = input.customer;
+  state.status = input.payment.status;
+  state.method = input.payment.method;
+  state.cart = pending.snapshot.cart;
+  state.bundleDetails = pending.snapshot.bundleDetails;
+  state.bundleSequence = pending.snapshot.bundleSequence;
+  loadBranchCatalog(state.branch);
+  $('branch').value = state.branch;
+  $('branchNotice').classList.add('hidden');
+  $('pos').classList.remove('no-branch');
+  $('infoBranch').textContent = state.branch;
+  posBranchSync();
+  render();
+  $('returnMethod').value = input.return.method || '';
+  $('returnOtherText').value = input.return.detail || '';
+  $('returnDeliveryFee').value = $('returnOtherFee').value = input.return.fee || 0;
+  $('received').value = input.payment.received || '';
+  $('gcashReference').value = input.payment.reference || '';
+  updateReturnFields();
+  renderReview();
+}
+async function recoverCheckout() {
+  let pending;
+  try {
+    pending = JSON.parse(sessionStorage.getItem(checkoutStorageKey) || 'null');
+  } catch {
+    return;
+  }
+  if (!pending?.key) return;
+  recoveredCheckout = pending;
+  orderKey = pending.key;
+  receiptDraft = pending.input || null;
+  checkoutUncertain = true;
+  $('collectionModal').classList.add('hidden');
+  $('confirmModal').classList.remove('hidden');
+  checkoutStep(2);
+  $('reviewError').textContent = 'Checking your previous checkout…';
+  $('finishOrder').disabled = true;
+  try {
+    const status = await checkPendingCheckout();
+    if (status === 'saved' || status === 'deleted') return;
+    if (pending.input && pending.snapshot) restoreCheckoutDraft(pending);
+    if (status !== 'not_saved') throw new Error('The save result is still unknown. Check Status again.');
+    if (!receiptDraft) throw new Error('No pending order details were found.');
+    await PW.request('POST', 'pos/orders/review', receiptDraft);
+    $('reviewError').textContent = 'Checkout restored. Review the details before confirming.';
+  } catch (error) {
+    $('reviewError').textContent = error.message + ' Your pending checkout has been kept.';
+  } finally {
+    if (!state.complete) checkoutStep(2);
+    $('finishOrder').disabled = false;
+  }
+}
+async function startNext() {
+  if (!state.complete || posNewOrderTransitioning) return;
+  posNewOrderTransitioning = true;
+  clearPendingCheckout();
+  location.reload();
+}
+
 // ==============================================
 // 9. CUSTOMER MANAGEMENT
 // ==============================================
@@ -1660,6 +1877,7 @@ $("cancelCustomer").onclick = () => {
 $("saveCustomer").onclick = async () => {
   const name = $("cName").value.trim();
   const phone = $("cPhone").value.trim();
+  const email = $("cEmail").value.trim();
   const address = $("cAddress").value.trim();
   if (!name) {
     $("customerError").textContent = "Please enter the customer's full name.";
@@ -1681,6 +1899,7 @@ $("saveCustomer").onclick = async () => {
     const input = {
       name,
       phone,
+      email,
       address
     };
     const saved = await PW.request("POST", "pos/customers", input);
@@ -1698,12 +1917,14 @@ $("saveCustomer").onclick = async () => {
   }
   $("cName").value = "";
   $("cPhone").value = "";
+  $("cEmail").value = "";
   $("cAddress").value = "";
   $("customerForm").classList.add("hidden");
   $("customerNormal").classList.remove("hidden");
   $("customerError").textContent = "";
   renderSummary();
-  posToast($("customerForm").dataset.existing === "true" ? "Existing customer selected" : "Customer added");
+  posToast($("customerForm").dataset.existing === "true" ?
+    "Existing customer selected; saved contact details kept." : "Customer added");
 };
 // Search registered customers.
 let customerGeneration = 0;
@@ -1713,12 +1934,14 @@ $("searchCustomer").addEventListener("input", event => {
   clearTimeout(customerTimer);
   $("results").classList.add("hidden");
   const query = event.target.value.trim().toLowerCase();
+  const searchBranch = state.branch;
   customerTimer = setTimeout(async () => {
     try {
       const matches = query ? (await PW.request("GET", "pos/customers?" + new URLSearchParams({
-        q: query
+        q: query,
+        branch: searchBranch
       }))).customers : [];
-      if (generation !== customerGeneration) return;
+      if (generation !== customerGeneration || searchBranch !== state.branch) return;
       state.customers = matches;
       $("results").classList.toggle("hidden", matches.length === 0);
       $("results").innerHTML = matches.map(customer => {
@@ -1726,6 +1949,7 @@ $("searchCustomer").addEventListener("input", event => {
         return `
         <button data-cindex="${ index }">
           ${ esc(customer.name) } · ${ esc(customer.phone) }
+          ${ customer.latestBranch ? `<small>${ esc(customer.latestBranch) }</small>` : "" }
         </button>
       `;
       }).join("");
@@ -1778,9 +2002,10 @@ function dose(stock) {
 
 function supplyOptions(type) {
   const categories = PW.page.supplyCategories?.[type] || [];
-  const stocks = PW.stockReferences().filter(stock => stock.branch === state.branch && categories.includes(Number(
-    stock
-    .category_id)) && dose(stock) > 0 && stock.quantity - reservedStock(stock.id) >= dose(stock));
+  const stocks = PW.stockReferences().filter(stock => stock.branch === state.branch && categories.includes(
+    Number(
+      stock
+      .category_id)) && dose(stock) > 0 && stock.quantity - reservedStock(stock.id) >= dose(stock));
   if (product(pendingBundle.id)?.kind === "Full Service") {
     return stocks.map(stock => ({
       id: "stock:" + stock.id,
@@ -1811,7 +2036,7 @@ function renderSupplyList(type) {
   }
   const query = $(searchId).value.trim().toLowerCase();
   const matches = options.filter(item => PW.matches(query, item.name)).sort((a, b) => PW.searchRank(query, a
-    .name) - PW
+      .name) - PW
     .searchRank(query, b.name) || a.name.localeCompare(b.name));
   const choices = [{
       id: "",
@@ -1854,15 +2079,18 @@ function updateBundleFields() {
   const laundry = $("bundleLaundry").value;
   const isComforter = sizeBased(laundry);
   $("bundleComfortWrap").classList.toggle("hidden", !isComforter);
-  $("bundleWeightWrap").classList.toggle("hidden", isComforter || laundryMethod(laundry) === "load-unlimited");
+  $("bundleWeightWrap").classList.toggle("hidden", isComforter || laundryMethod(laundry) ===
+  "load-unlimited");
   if (isComforter || laundryMethod(laundry) === "load-unlimited") $("bundleWeight").value = "";
   const bundleItem = pendingBundle && product(pendingBundle.id);
-  const selectedType = catalog.laundryTypes.find(t => t.name === laundry && (!t.bundleId || String(t.bundleId) ===
+  const selectedType = catalog.laundryTypes.find(t => t.name === laundry && (!t.bundleId || String(t
+    .bundleId) ===
     String(bundleItem?.id)));
   const previousSize = $("bundleComfort").value;
   $("bundleComfort").innerHTML = (selectedType?.variants || ["Single", "Queen/Double", "King"]).map(v =>
     `<option>${esc(v)}</option>`).join("");
-  if ([...$("bundleComfort").options].some(o => o.value === previousSize)) $("bundleComfort").value = previousSize;
+  if ([...$("bundleComfort").options].some(o => o.value === previousSize)) $("bundleComfort").value =
+    previousSize;
   const type = CONFIG.types.find(([name]) => name === laundry);
   const maxWeight = type?.[1];
   if (!isComforter && maxWeight) {
@@ -2124,8 +2352,11 @@ $("returnMethod").addEventListener("change", updateReturnFields);
 });
 // Open and close confirmation modal.
 $("confirmOpen").onclick = openConfirm;
-$("cancelConfirm").onclick = () => {
-  $("confirmModal").classList.add("hidden");
+$("cancelConfirm").onclick = cancelCheckout;
+$("checkoutBack").onclick = () => {
+  if (posProcessingOrder) return;
+  if (checkoutUncertain) return;
+  checkoutStep(1);
 };
 // Payment status selection.
 document.querySelectorAll("[data-status]").forEach(button => {
@@ -2152,45 +2383,40 @@ document.querySelectorAll("[data-method]").forEach(button => {
 $("received").oninput = renderPayment;
 // Confirm transaction.
 $("finishOrder").onclick = completeOrder;
-// Return to payment confirmation without resetting the entered payment or return method.
-$("backToPayment").onclick = () => {
-  if (posNewOrderTransitioning || state.complete)
-    return;
-  receiptDraft = null;
-  $("receiptModal").classList.add("hidden");
-  $("confirmModal").classList.remove("hidden");
-  renderPayment();
-  $(state.status === "Paid" && state.method === "Cash" ? "received" : "finishOrder").focus();
-};
 // Print receipt.
-$("printReceipt").onclick = () => {
+$("printReceipt").onclick = async () => {
+  if (!state.complete || !savedTransaction) return;
   window.print();
+  try {
+    savedTransaction = (await PW.request("POST", "transactions/" + savedTransaction.order +
+      "/receipt-attempt", {
+        version: savedTransaction.version
+      })).transaction;
+  } catch (error) {
+    $("receiptError").textContent = "Receipt is saved. " + error.message;
+  }
 };
 // Email receipt using the computer's email application.
 $("emailReceipt").onclick = () => {
-  const emailAddress = prompt("Enter receipt email address:");
+  if (!state.complete || !savedTransaction) return;
+  const emailAddress = prompt("Enter receipt email address:", state.customer?.email || "");
   if (!emailAddress) {
     return;
   }
   const subject = `POWERWASH Receipt ${ $("orderNo").textContent }`;
-  const orderLines = Object.entries(state.cart).map(([id, quantity]) => {
-    const item = product(id);
-    const lineTotal = money(quantity * price(item, id));
-    return `${ item.name } x${ quantity } - ${ lineTotal }`;
-  }).join("\n");
   const message = [
-    `POWERWASH ${ state.branch } Branch`,
-    `Order ${ $("orderNo").textContent }`,
-    "",
-    ...state.collection.method !== "none" ? [
-      `Collection: ${ collectionLabel() }${ collectionFee() ? " - " + money(collectionFee()) : "" }`
-    ] : [],
-    orderLines,
-    ...state.return.method ? [`Return: ${ returnLabel() }${ returnFee() ? " - " + money(returnFee()) : "" }`] :
-    [],
-    "",
-    `TOTAL ${ money(finalTotal()) }`,
-    state.status === "Paid" ? `Method: ${ state.method }` : "Payment pending"
+    `POWERWASH ${savedTransaction.branch} Branch`,
+    `Order ${savedTransaction.order}`,
+    `Customer: ${savedTransaction.customer}`,
+    ...PW.orderGroups(savedTransaction.lines).flatMap(group => [
+      `${group.quantity} × ${group.name} · ${money(group.total)}`,
+      ...group.details.map(detail => '  ' + detail.text)
+    ]),
+    `Collection: ${collectionLabel()} · ${money(savedTransaction.collectionFee)}`,
+    ...(savedTransaction.returnMethod ? [
+      `Return: ${returnLabel()} · ${money(savedTransaction.returnFee)}`] : []),
+    `TOTAL ${money(savedTransaction.amount)}`,
+    savedTransaction.status === "paid" ? `Method: ${savedTransaction.paymentMethod}` : "Payment pending"
   ].join("\n");
   location.href = "mailto:" + encodeURIComponent(emailAddress) + "?subject=" + encodeURIComponent(subject) +
     "&body=" + encodeURIComponent(message);
@@ -2324,19 +2550,22 @@ function hasPendingPosInformation() {
   if (customerFormOpen && [
       "cName",
       "cPhone",
+      "cEmail",
       "cAddress"
     ].some(id => $(id).value.trim()))
     return true;
   if (!$("customerNormal").classList.contains("hidden") && $("searchCustomer").value.trim())
     return true;
   const collection = state.collection;
-  if (state.collectionChosen && (collection.method !== "dropoff" || collection.detail || Number(collection.fee) >
+  if (state.collectionChosen && (collection.method !== "dropoff" || collection.detail || Number(collection
+        .fee) >
       0))
     return true;
   if (!$("collectionModal").classList.contains("hidden")) {
     const method = $("collectionMethod").value;
     const detail = method === "other" ? $("collectionOtherText").value.trim() : "";
-    const fee = method === "pickup" ? $("collectionPickupFee").value : method === "other" ? $("collectionOtherFee")
+    const fee = method === "pickup" ? $("collectionPickupFee").value : method === "other" ? $(
+        "collectionOtherFee")
       .value : 0;
     if (method !== collection.method || detail !== (collection.detail || "") || Number(fee || 0) !== Number(
         collection
@@ -2346,7 +2575,8 @@ function hasPendingPosInformation() {
   return false;
 }
 document.addEventListener("click", event => {
-  if (allowPosNavigation || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+  if (allowPosNavigation || event.defaultPrevented || event.button !== 0 || event.metaKey || event
+    .ctrlKey ||
     event
     .shiftKey || event.altKey)
     return;
@@ -2364,6 +2594,8 @@ document.addEventListener("click", event => {
     message: "Your current order has unsaved information. Leave this page and discard it?",
     actionLabel: "Leave page",
     onDiscard: () => {
+      if (checkoutUncertain) return;
+      clearPendingCheckout();
       allowPosNavigation = true;
       link.click();
     }
@@ -2377,6 +2609,7 @@ window.addEventListener("beforeunload", event => {
 });
 // Require Collection Method selection first.
 startCollectionStep();
+recoverCheckout();
 /* Page navigation uses the shared authenticated session. */
 (() => {
   "use strict";
@@ -2413,7 +2646,8 @@ startCollectionStep();
   sidebar.querySelectorAll("a[data-page]").forEach(link => {
     const permitted = PW_USER.allowed.includes(link.dataset.page);
     link.closest("li").hidden = !permitted;
-    if (link.dataset.page === document.body.dataset.pwPage || document.body.dataset.pwPage === "history" &&
+    if (link.dataset.page === document.body.dataset.pwPage || document.body.dataset.pwPage ===
+      "history" &&
       link
       .dataset.page === "stock") {
       link.classList.add("active");
@@ -2429,7 +2663,8 @@ startCollectionStep();
   if (!PW_USER.isManager) {
     const labels = Array.from(sidebar.querySelectorAll(".pw-nav-section-label:not([hidden])"));
     if (labels[0])
-      labels[0].textContent = PW_USER.role === "cashier" ? "Cashier Essentials" : "Stock Manager Essentials";
+      labels[0].textContent = PW_USER.role === "cashier" ? "Cashier Essentials" :
+      "Stock Manager Essentials";
     labels.slice(1).forEach(label => {
       label.hidden = true;
     });
@@ -2443,7 +2678,8 @@ startCollectionStep();
     const name = detail.name || PW_USER.name;
     document.getElementById("sidebarUserName").textContent = name;
     document.getElementById("sidebarUserRole").textContent = detail.role || PW_USER.label;
-    document.getElementById("sidebarUserInitials").textContent = detail.initials || name.split(" ").map(part =>
+    document.getElementById("sidebarUserInitials").textContent = detail.initials || name.split(" ").map(
+      part =>
       part[
         0]).slice(0, 2).join("");
   }
@@ -2459,7 +2695,8 @@ startCollectionStep();
     }
     if (event.key !== "Tab")
       return;
-    const controls = Array.from(sidebar.querySelectorAll("a[href], button")).filter(el => el.getClientRects()
+    const controls = Array.from(sidebar.querySelectorAll("a[href], button")).filter(el => el
+      .getClientRects()
       .length && !el.disabled);
     const first = controls[0],
       last = controls[controls.length - 1];

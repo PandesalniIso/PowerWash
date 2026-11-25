@@ -23,9 +23,9 @@ function dashboard_skeleton(string $kind): void {
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | POWERWASH</title>
+    <title>Dashboard - Powerwash</title>
     <link rel="icon" href="../Assets/powerwash-logo.png">
-    <link rel="stylesheet" href="dashboard.css?v=52">
+    <link rel="stylesheet" href="dashboard.css?v=6.4">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body data-dashboard-role="<?= in_array($pageContext['user']['role'], ['Owner','Admin'], true) ? 'admin' : strtolower(str_replace(' ', '_', $pageContext['user']['role'])) ?>" data-pw-page="dashboard" class="pw-system">
@@ -323,7 +323,7 @@ function dashboard_skeleton(string $kind): void {
                   <b>New Order</b>
                   <small>Start a new POS order</small>
                 </span>
-                <span class="arr">→</span>
+                
               </button>
               <button type="button" class="qa" data-action="customer">
                 <span class="qi">
@@ -333,7 +333,7 @@ function dashboard_skeleton(string $kind): void {
                   <b>Add Customer</b>
                   <small>Save a new customer profile</small>
                 </span>
-                <span class="arr">→</span>
+                
               </button>
               <button type="button" class="qa" data-action="find">
                 <span class="qi">
@@ -343,7 +343,7 @@ function dashboard_skeleton(string $kind): void {
                   <b>Find Transaction</b>
                   <small>Search an order or customer</small>
                 </span>
-                <span class="arr">→</span>
+                
               </button>
             </div>
           </section>
@@ -454,7 +454,7 @@ function dashboard_skeleton(string $kind): void {
                 <p>All registered products · <span id="smCurrentBranch">Assigned branch</span>
                 </p>
               </div>
-              <button type="button" class="link" data-action="stock-page">View Stock →</button>
+              <button type="button" class="link" data-action="stock-page">View Stock</button>
             </div>
             <div class="sm-stock-table-wrap">
               <table class="sm-stock-table">
@@ -476,7 +476,7 @@ function dashboard_skeleton(string $kind): void {
                 <h2 id="smPrioritiesTitle">Restock Priorities</h2>
                 <p>Out-of-stock first, then low-stock products</p>
               </div>
-              <button type="button" class="link" data-action="restock" title="Open Restock list in Stock Management">Restock list →</button>
+              <button type="button" class="link" data-action="restock" title="Open Restock list in Stock Management">Restock list</button>
             </div>
             <div class="sm-priorities" id="smPriorities" aria-live="polite"></div>
           </section>
@@ -505,21 +505,21 @@ function dashboard_skeleton(string $kind): void {
                   <img src="../Assets/stock-management/add-item.svg" alt="">
                 </span>
                 <span>Stock Management</span>
-                <span class="sm-action__arrow">→</span>
+                
               </button>
               <button type="button" class="sm-action" data-action="restock">
                 <span class="sm-action__icon" aria-hidden="true">
                   <img src="../Assets/dashboard/new-order.svg" alt="">
                 </span>
                 <span>Restock list</span>
-                <span class="sm-action__arrow">→</span>
+                
               </button>
               <button type="button" class="sm-action" data-action="adjustments">
                 <span class="sm-action__icon" aria-hidden="true">
                   <img src="../Assets/stock-management/adjustment-history.svg" alt="">
                 </span>
                 <span>Adjustment History</span>
-                <span class="sm-action__arrow">→</span>
+                
               </button>
             </div>
           </section>
@@ -529,7 +529,7 @@ function dashboard_skeleton(string $kind): void {
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="chart-tooltip" id="chartTooltip" hidden></div>
-    <script src="../shared/powerwash.js?v=52" data-page-script="dashboard.js?v=52"></script>
+    <script src="../shared/powerwash.js?v=6.4" data-page-script="dashboard.js?v=6.4"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

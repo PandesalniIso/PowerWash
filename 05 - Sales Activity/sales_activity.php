@@ -9,8 +9,8 @@ $pageContext = require_page('sales-activity');
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
-    <title>Sales Activity | POWERWASH</title>
-  <link rel="stylesheet" href="sales_activity.css?v=52">
+    <title>Sales Activity</title>
+  <link rel="stylesheet" href="sales_activity.css?v=6.4">
   <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
 
@@ -401,7 +401,7 @@ $pageContext = require_page('sales-activity');
     </section>
   </main>
   <!-- ONLY ONE JAVASCRIPT FILE -->
-  <script src="../shared/powerwash.js?v=52" data-page-script="sales.js?v=52"></script>
+  <script src="../shared/powerwash.js?v=6.4" data-page-script="sales.js?v=6.4"></script>
   <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
 </body>
 

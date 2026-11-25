@@ -2482,6 +2482,11 @@ body.pw-sidebar-open {
   min-height: 0;
   overflow-y: auto;
   padding-right: 2px;
+  scrollbar-width: none;
+}
+
+.pw-sidebar-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .pw-nav-section-label {
@@ -4123,4 +4128,149 @@ body.pw-system #clearDateButton:hover {
 
 .al-detail-actions>[data-close-modal] {
   margin-left: auto;
+}
+
+/* v6.3 focus ownership and navigation overflow */
+body.pw-system .pw-sidebar-nav {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body.pw-system .pw-sidebar-nav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Inputs have one contiguous focus border. Search wrappers own their ring. */
+body.pw-system :is(input, textarea, select):is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8 !important;
+}
+
+body.pw-system :is(button, a):focus-visible {
+  outline: 2px solid #258ed8;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+body.pw-system .pw-search-field:focus-within {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8;
+}
+
+body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: transparent;
+  box-shadow: none !important;
+}
+
+body.pw-system :is(.pw-select-trigger, .pw-date-trigger, .report-date-trigger,
+  .wm-pos-select-trigger, .emp-choice-trigger, .branch-trigger):focus-visible {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8 !important;
+}
+
+body.pw-system .al-heading-date:focus-within {
+  outline: none;
+  box-shadow: none;
+}
+
+body.pw-system .al-dialog {
+  width: min(520px, calc(26vw + 200px), calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  border-radius: 12px;
+}
+
+body.pw-system #userModal[data-view="history"] .al-dialog {
+  width: min(640px, calc(32vw + 220px), calc(100vw - 32px));
+}
+
+.al-dialog-header,
+.al-dialog-footer {
+  flex-shrink: 0;
+  padding: 14px 18px;
+}
+
+.al-dialog-header {
+  align-items: center;
+}
+
+.al-dialog-scroll {
+  padding: 14px 18px;
+  overscroll-behavior: contain;
+}
+
+.al-dialog-header h2 {
+  font-size: 18px;
+}
+
+.al-dialog-footer {
+  justify-content: space-between;
+}
+
+.al-dialog-footer > [data-close-modal]:first-child {
+  margin-left: auto;
+}
+
+.al-close-button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.al-back-button {
+  margin: 0 0 12px;
+  padding: 0;
+  line-height: 1.5;
+}
+
+.al-meta-grid {
+  gap: 14px 20px;
+  margin: 0 0 16px;
+}
+
+.al-detail-summary {
+  padding: 12px;
+  margin-bottom: 0;
+}
+
+.al-user-modal-title {
+  margin-bottom: 10px;
+}
+
+.al-history-list {
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.al-history-item {
+  padding: 10px 12px;
+}
+
+.al-history-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 12px;
+}
+
+@media (max-width: 460px) {
+  .al-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.al-dialog-footer a.al-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }

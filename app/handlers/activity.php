@@ -6,6 +6,7 @@ function activity_event(array $a, array $typeNames): array {
     $url=null;
     $routes=[
         'transaction'=>['11 - Transaction Records/transac_his.php','order'],
+        'customer'=>['15 - Customer Management/customers.php','customer'],
         'catalog'=>['09 - Item Management/item_management.php','item'],
         'stock'=>['07 - Stock Management/stock-management.php','item'],
         'account'=>['10 - Employee Management/employee.php','account'],
@@ -16,13 +17,14 @@ function activity_event(array $a, array $typeNames): array {
         $target=$ref;
         $exists=match ($a['source_type']) {
             'transaction'=>one('SELECT id FROM orders WHERE order_no=?',[$ref]),
+            'customer'=>one('SELECT id,deleted_at FROM customers WHERE id=?',[(int)$ref]) ?: one('SELECT c.id,c.deleted_at FROM customer_merges m JOIN customers c ON c.id=m.customer_id WHERE m.old_id=?',[(int)$ref]),
             'catalog'=>one('SELECT id FROM catalog_items WHERE id=?',[$ref]),
             'stock'=>one('SELECT id,deleted_at FROM stock_items WHERE id=?',[$ref]),
             'adjustment'=>one('SELECT id FROM stock_adjustments WHERE id=?',[$ref]),
             'account'=>one('SELECT id,role,deleted_at FROM users WHERE id=?',[(int)str_replace('account-','',$ref)])
         };
         $availability = $exists ? 'available' : 'deleted';
-        if ($exists && $a['source_type']==='account' && !empty($exists['deleted_at'])) {
+        if ($exists && in_array($a['source_type'],['account','customer'],true) && !empty($exists['deleted_at'])) {
             $availability = 'deleted';
             $exists = null;
         }
@@ -31,6 +33,7 @@ function activity_event(array $a, array $typeNames): array {
             if ((int)$target===(int)actor()['id']) $path='14 - My Profile/profile.php';
             elseif ($exists['role']==='Owner') { $exists=null; $availability='unavailable'; }
         }
+        if ($exists && $a['source_type']==='customer') $target=$exists['id'];
         if ($exists) $url=base_url().'/'.str_replace(' ','%20',$path).'?'.$key.'='.rawurlencode((string)$target).(!empty($exists['deleted_at'])?'&archived=1':'');
     }
     if ($ref && !isset($routes[$a['source_type']])) {
@@ -93,10 +96,10 @@ function activity_data(): array {
         return ['users'=>$cards,'events'=>[],'total'=>$total,'page'=>$page];
     }
     $total=(int)query("SELECT COUNT(*) $from WHERE $scope",$p)->fetchColumn();
-    $size=$user?20:10;
+    $size=$user?max(1,min(20,(int)($_GET['perPage']??20))):10;
     $page=min($page,max(1,(int)ceil($total/$size)));
     $offset=($page-1)*$size;
     $rows=all("SELECT a.*,b.name branch_name $from WHERE $scope ORDER BY $eventRank,a.occurred_at DESC,a.id DESC LIMIT $size OFFSET $offset",array_merge($p,$eventParams));
     $types=array_column(all('SELECT id,name FROM laundry_types'),'name','id');
-    return ['users'=>array_values($users),'events'=>array_map(fn($r)=>activity_event($r,$types),$rows),'total'=>$total,'page'=>$page];
+    return ['users'=>array_values($users),'events'=>array_map(fn($r)=>activity_event($r,$types),$rows),'total'=>$total,'page'=>$page,'perPage'=>$size];
 }

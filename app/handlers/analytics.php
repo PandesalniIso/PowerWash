@@ -3,7 +3,7 @@ function report_data(?int $bid,string $from,string $to): array {
     check_branch($bid);
     need(preg_match('/^\d{4}-\d{2}-\d{2}$/',$from)&&preg_match('/^\d{4}-\d{2}-\d{2}$/',$to)&&$from<=$to,'Invalid date range.');
     [$s,$p]=branch_scope('o.branch_id');
-    $s.=" AND o.status='paid' AND ((o.paid_at>=? AND o.paid_at<DATE_ADD(?, INTERVAL 1 DAY))
+    $s.=" AND o.status='paid' AND o.archived=0 AND ((o.paid_at>=? AND o.paid_at<DATE_ADD(?, INTERVAL 1 DAY))
         OR (o.paid_at IS NULL AND o.created_at>=? AND o.created_at<DATE_ADD(?, INTERVAL 1 DAY)))";
     array_push($p,$from,$to,$from,$to);
     if($bid){
@@ -47,7 +47,7 @@ function report_data(?int $bid,string $from,string $to): array {
     usort($services,fn($a,$b)=>($b['amount']<=>$a['amount'])?:strcmp($a['name'],$b['name']));
     foreach ($services as &$service) arsort($service['types']);
     unset($service);
-    $customers=all('SELECT o.customer_name name,COUNT(*) orders,SUM(o.total) spent FROM orders o WHERE '.$s.' GROUP BY o.customer_name ORDER BY spent DESC LIMIT 100',$p);
+    $customers=all("SELECT o.customer_id customerId,COALESCE(MAX(c.name),MIN(o.customer_name)) name,COUNT(*) orders,SUM(o.total) spent FROM orders o LEFT JOIN customers c ON c.id=o.customer_id WHERE $s GROUP BY o.customer_id,IF(o.customer_id IS NULL,o.customer_name,'') ORDER BY spent DESC LIMIT 100",$p);
     return ['total'=>$total,'orders'=>$count,'average'=>$count?$total/$count:0,'days'=>$days,'services'=>$services,'customers'=>$customers];
 }
 function sales_data(): array {
@@ -70,7 +70,7 @@ function branch_data(string $date): array {
     $result=[];
     $previous = date('Y-m-d', strtotime($date.' -1 day'));
     $previousSales = array_column(all("SELECT branch_id,SUM(total) amount FROM orders
-        WHERE status='paid' AND ((paid_at>=? AND paid_at<?) OR (paid_at IS NULL AND created_at>=? AND created_at<?))
+        WHERE status='paid' AND archived=0 AND ((paid_at>=? AND paid_at<?) OR (paid_at IS NULL AND created_at>=? AND created_at<?))
         GROUP BY branch_id",[$previous,$date,$previous,$date]), 'amount','branch_id');
     $previousOrders = array_column(all("SELECT branch_id,COUNT(*) amount FROM orders
         WHERE archived=0 AND status<>'refunded' AND created_at>=? AND created_at<? GROUP BY branch_id",[$previous,$date]), 'amount','branch_id');

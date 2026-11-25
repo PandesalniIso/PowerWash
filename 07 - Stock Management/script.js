@@ -2780,29 +2780,6 @@ SECTION 9. HISTORY PAGE
     emptyState.hidden = rows.length > 0;
   }
   /* Page numbers: 1 ... 4 5 6 ... 20 */
-  function getPageNumbers(current, totalPages) {
-    if (totalPages <= 7) {
-      return Array.from({
-        length: totalPages
-      }, function(_, index) {
-        return index + 1;
-      });
-    }
-    const pages = [1];
-    const start = Math.max(2, current - 1);
-    const end = Math.min(totalPages - 1, current + 1);
-    if (start > 2) {
-      pages.push("gap");
-    }
-    for (let page = start; page <= end; page += 1) {
-      pages.push(page);
-    }
-    if (end < totalPages - 1) {
-      pages.push("gap");
-    }
-    pages.push(totalPages);
-    return pages;
-  }
   /* Draws "Showing 1-8 of 24", the Prev / Next buttons and the page numbers. */
   function renderPagination(rowsOnPage) {
     const totalPages = Math.max(1, Math.ceil(state.total / PER_PAGE));
@@ -2816,7 +2793,7 @@ SECTION 9. HISTORY PAGE
     }
     let html = "<button type=\"button\" class=\"page-btn\" data-page=\"" + (state.page - 1) + "\"" + (state.page <=
       1 ? " disabled" : "") + ">\u2039 Prev</button>";
-    getPageNumbers(state.page, totalPages).forEach(function(page) {
+    PW.pageWindow(state.page, totalPages).forEach(function(page) {
       if (page === "gap") {
         html += "<span class=\"page-gap\">\u2026</span>";
       } else {

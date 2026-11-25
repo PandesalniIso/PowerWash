@@ -7,12 +7,12 @@ $pageContext = require_page('branches');
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Branch Activity | POWER WASH</title>
+    <title>Branch Activity</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="icon" href="../Assets/powerwash-logo.png">
-    <link rel="stylesheet" href="branch_activity.css?v=52">
+    <link rel="stylesheet" href="branch_activity.css?v=6.4">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body data-pw-page="branches" class="pw-system">
@@ -218,7 +218,7 @@ $pageContext = require_page('branches');
         </section>
       </main>
     </div>
-    <script src="../shared/powerwash.js?v=52" data-page-script="branch_activity.js?v=52"></script>
+    <script src="../shared/powerwash.js?v=6.4" data-page-script="branch_activity.js?v=6.4"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

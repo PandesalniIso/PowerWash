@@ -2494,6 +2494,11 @@ body.pw-sidebar-open {
   min-height: 0;
   overflow-y: auto;
   padding-right: 2px;
+  scrollbar-width: none;
+}
+
+.pw-sidebar-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .pw-nav-section-label {
@@ -4164,4 +4169,125 @@ textarea[readonly] {
 
 #deleteTypeButton {
   color: #b12424;
+}
+
+/* Bundle return requirement uses the existing form controls and accent. */
+.im-return-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 0;
+  border-top: 1px solid #e1eaf6;
+}
+
+.im-return-setting[hidden] {
+  display: none;
+}
+
+.im-return-setting label {
+  color: #14395f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.im-return-setting p {
+  margin: 5px 0 0;
+  color: #57718e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.im-return-setting input[role="switch"] {
+  appearance: none;
+  flex-shrink: 0;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid #94a8c2;
+  border-radius: 16px;
+  background: #e8eff8;
+  cursor: pointer;
+}
+
+.im-return-setting input[role="switch"]::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #607b99;
+}
+
+.im-return-setting input[role="switch"]:checked {
+  background: #102e60;
+  border-color: #102e60;
+}
+
+.im-return-setting input[role="switch"]:checked::before {
+  transform: translateX(16px);
+  background: #fff;
+}
+
+.im-return-setting input[role="switch"]:focus-visible {
+  outline: 2px solid #1688cf;
+  outline-offset: 3px;
+}
+
+#laundrySettingsButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* v6.3 focus ownership and navigation overflow */
+body.pw-system .pw-sidebar-nav {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body.pw-system .pw-sidebar-nav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Inputs have one contiguous focus border. Search wrappers own their ring. */
+body.pw-system :is(input, textarea, select):is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8 !important;
+}
+
+body.pw-system :is(button, a):focus-visible {
+  outline: 2px solid #258ed8;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+body.pw-system .pw-search-field:focus-within {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8;
+}
+
+body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: transparent;
+  box-shadow: none !important;
+}
+
+body.pw-system :is(.pw-select-trigger, .pw-date-trigger, .report-date-trigger,
+  .wm-pos-select-trigger, .emp-choice-trigger, .branch-trigger):focus-visible {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8 !important;
+}
+
+body.pw-system .im-dialog-wide {
+  width: min(860px, calc(50vw + 160px), calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
 }

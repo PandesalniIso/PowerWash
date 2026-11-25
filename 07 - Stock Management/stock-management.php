@@ -7,7 +7,7 @@ $pageContext = require_page('stock');
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PowerWash | Stock Management</title>
+    <title>Stock Management</title>
     <!--
     CSRF TOKEN (BACKEND TODO)
     Have the server print its CSRF token into the "content" attribute below.
@@ -16,7 +16,7 @@ $pageContext = require_page('stock');
   -->
     <meta name="csrf-token" content="">
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
-    <link rel="stylesheet" href="style.css?v=52">
+    <link rel="stylesheet" href="style.css?v=6.4">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   
@@ -534,7 +534,7 @@ $pageContext = require_page('stock');
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     
-    <script src="../shared/powerwash.js?v=52" data-page-script="script.js?v=52"></script>
+    <script src="../shared/powerwash.js?v=6.4" data-page-script="script.js?v=6.4"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

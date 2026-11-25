@@ -13,6 +13,7 @@
     history: "../07 - Stock Management/adjustment-history.php",
     items: "../09 - Item Management/item_management.php",
     employees: "../10 - Employee Management/employee.php",
+    customers: "../15 - Customer Management/customers.php",
     transactions: "../11 - Transaction Records/transac_his.php",
     branches: "../12 - Branch Activity/branch_activity.php",
     "activity-log": "../13 - Activity Log/activity_log.php",
@@ -211,7 +212,8 @@
   }
 
   function searchText(value) {
-    return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g,
+    return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(
+        /\s+/g,
         " ")
       .trim();
   }
@@ -230,9 +232,11 @@
       if (text === query) return 0;
       if (text.startsWith(query)) return 1000;
       const parts = text.split(/[^\p{L}\p{N}_]+/u);
-      if (words.every(word => parts.some(part => part.startsWith(word)))) return 2000 + Math.max(0, parts
+      if (words.every(word => parts.some(part => part.startsWith(word)))) return 2000 + Math.max(0,
+        parts
         .findIndex(part => part.startsWith(words[0])));
-      if (words.every(word => text.includes(word))) return 3000 + Math.max(0, parts.findIndex(part => part
+      if (words.every(word => text.includes(word))) return 3000 + Math.max(0, parts.findIndex(part =>
+        part
         .includes(words[0])));
       return 4000;
     }));
@@ -334,6 +338,21 @@
       highlighted(detail.text, '') + '</span>').join('');
   }
 
+  function pageWindow(current, total) {
+    const count = Math.max(1, Math.trunc(Number(total) || 1));
+    const active = Math.max(1, Math.min(count, Math.trunc(Number(current) || 1)));
+    const start = Math.max(1, Math.min(active - 1, count - 2));
+    const end = Math.min(count, start + 2);
+    const pages = [...new Set([1, ...Array.from({ length: end - start + 1 },
+      (_, index) => start + index), count])];
+    const result = [];
+    for (const page of pages) {
+      if (result.length && page - result.at(-1) > 1) result.push('gap');
+      result.push(page);
+    }
+    return result;
+  }
+
   function highlighted(value, query) {
     const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({
       '&': '&amp;',
@@ -343,7 +362,8 @@
       "'": '&#39;'
     } [c]));
     const text = String(value ?? '');
-    const words = String(query || '').trim().split(/\s+/).filter(Boolean).sort((a, b) => b.length - a.length);
+    const words = String(query || '').trim().split(/\s+/).filter(Boolean).sort((a, b) => b.length - a
+      .length);
     if (!words.length) return escape(text);
     const pattern = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
     const regex = new RegExp(pattern, 'giu');
@@ -418,15 +438,18 @@
         const input = document.getElementById(inputId),
           target = document.getElementById(targetId);
         if (!input || !target) continue;
-        target.querySelectorAll('mark.pw-search-match').forEach(mark => mark.replaceWith(document.createTextNode(
-          mark
-          .textContent)));
+        target.querySelectorAll('mark.pw-search-match').forEach(mark => mark.replaceWith(document
+          .createTextNode(
+            mark
+            .textContent)));
         target.normalize();
         if (!input.value.trim()) continue;
         const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
         const nodes = [];
         while (walker.nextNode())
-          if (!walker.currentNode.parentElement?.closest('script,style,input,textarea,select')) nodes.push(walker
+          if (!walker.currentNode.parentElement?.closest(
+              'script,style,input,textarea,select,[data-pw-no-highlight],.th-empty-state,.wm-supply-empty,.im-no-match,.al-blank-modal,[class*="-empty"],[class*="-blank"],td[colspan]'
+              )) nodes.push(walker
             .currentNode);
         for (const node of nodes) {
           const html = highlighted(node.textContent, input.value);
@@ -621,6 +644,23 @@
         window.setInterval(heartbeat, 20000);
         document.addEventListener("visibilitychange", heartbeat);
       }
+      if (PW_USER.isManager) {
+        const list = document.querySelector('.pw-nav-link[data-page="transactions"]')?.closest('ul');
+        if (list && !list.querySelector('[data-page="customers"]')) {
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.className = 'pw-nav-link';
+          link.dataset.page = 'customers';
+          link.href = paths.customers;
+          const icon = document.createElement('img');
+          icon.className = 'pw-nav-icon';
+          icon.src = '../Assets/sidebar/employee-management.svg';
+          icon.alt = '';
+          link.append(icon, document.createTextNode('Customer Management'));
+          li.append(link);
+          list.append(li);
+        }
+      }
       lockInputs();
       await new Promise((resolve, reject) => {
         const s = document.createElement("script");
@@ -633,7 +673,8 @@
     } catch (error) {
       document.body.inert = false;
       const main = document.createElement("main");
-      main.style.cssText = "margin:12vh auto;max-width:36rem;padding:24px;font:16px system-ui;color:#102957";
+      main.style.cssText =
+        "margin:12vh auto;max-width:36rem;padding:24px;font:16px system-ui;color:#102957";
       const h = document.createElement("h1");
       h.textContent = "Unable to open this page";
       const p = document.createElement("p");
@@ -674,6 +715,7 @@
     orderGroups,
     orderDetails,
     highlighted,
+    pageWindow,
     stockReferences: () => data.stockItems || [],
     phoneChallenge: token => request("POST", token ? "auth/invitations/phone-code" :
       "profile/phone-verification/request", token ? {

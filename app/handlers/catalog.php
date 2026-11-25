@@ -3,6 +3,7 @@ function catalog_read(): array {
     $items=[];
     foreach(all('SELECT * FROM catalog_items') as $r) {
         $i=decode($r['config_json']);
+        $i['requireReturnMethod']=(bool)($i['requireReturnMethod']??(($i['bundleKind']??(in_array($r['id'],['bundle-full','item-6'],true)?'Full Service':'Self Service'))==='Full Service'));
         $i=array_replace($i,['id'=>$r['id'],'name'=>$r['name'],'category'=>$r['category'],'subcategory'=>$r['subcategory']??'','price'=>$r['price']===null?null:(float)$r['price'],'description'=>$r['description'],'image'=>$r['image']??'','enabled'=>(bool)$r['enabled'],'archived'=>(bool)$r['archived']]);
         $items[]=$i;
     }
@@ -30,6 +31,9 @@ function catalog_route(string $method,array $body): array {
         $ids[$id]=true;
         need(in_array($i['category']??'', ['Service','Bundle','Add-Ons'],true),'Invalid item category.');
         need(text($i['name']??'')!=='','Item name is required.');
+        if($i['category']==='Bundle') {
+            $i['requireReturnMethod']=(bool)($i['requireReturnMethod']??$oldItems[$id]['requireReturnMethod']??false);
+        }
         if ($i['category']!=='Bundle') num($i['price']??null,'price');
         if (isset($oldItems[$id]) && $oldItems[$id]==$i) continue;
         if (isset($oldItems[$id]) && !empty($i['enabled']) && empty($oldItems[$id]['enabled'])) {
@@ -63,7 +67,7 @@ function catalog_route(string $method,array $body): array {
             query('INSERT INTO catalog_branches VALUES(?,?,?,?,?)',[$id,$bid,$price,$stockId?:null,$qty]);
         }
         $previous=$oldItems[$id]??null;
-        $changes=changes_between($previous,$i,['name'=>'Name','image'=>'Photo','price'=>'Price','description'=>'Description','enabled'=>'Enabled','archived'=>'Archived','branches'=>'Branches','branchPrices'=>'Branch prices','branchSettings'=>'Branch settings','pricing'=>'Laundry pricing'],array_column($c['laundryTypes'],'name','id'));
+        $changes=changes_between($previous,$i,['name'=>'Name','image'=>'Photo','price'=>'Price','description'=>'Description','enabled'=>'Enabled','archived'=>'Archived','branches'=>'Branches','branchPrices'=>'Branch prices','branchSettings'=>'Branch settings','pricing'=>'Laundry pricing','requireReturnMethod'=>'Require return method'],array_column($c['laundryTypes'],'name','id'));
         if (!$previous || $changes) audit(!$previous?'Created catalog item':(!empty($i['archived'])&&!$previous['archived']?'Archived catalog item':(!$i['archived']&&$previous['archived']?'Restored catalog item':'Updated catalog item')),'Catalog','catalog',$id,null,$i['name'],$previous?$changes:[]);
     }
     unset($i);

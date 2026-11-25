@@ -2948,6 +2948,11 @@ body.pw-sidebar-open {
   min-height: 0;
   overflow-y: auto;
   padding-right: 2px;
+  scrollbar-width: none;
+}
+
+.pw-sidebar-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .pw-nav-section-label {
@@ -4667,4 +4672,365 @@ textarea[readonly] {
   margin: 0;
   font-size: 12px;
   color: #617c98;
+}
+
+/* Configuration names lead; included supplies remain supporting information. */
+.pw-load-config--configuration {
+  color: #24486c;
+  font-weight: 600;
+}
+
+.pw-load-config--supplies {
+  color: #57718e;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* One checkout dialog: payment, review, then a saved receipt. */
+#confirmModal .wm-checkout-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(800px, calc(100dvh - 40px));
+  padding: 0;
+  overflow: hidden;
+}
+
+.wm-checkout-header {
+  flex-shrink: 0;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid #dce7f5;
+}
+
+.wm-checkout-header h2 {
+  margin: 0 0 16px;
+  color: #102e60;
+  font-size: 21px;
+}
+
+.wm-checkout-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wm-checkout-steps li {
+  padding: 9px 6px;
+  border-bottom: 2px solid #dce7f5;
+  color: #57718e;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.wm-checkout-steps span {
+  margin-left: 5px;
+}
+
+.wm-checkout-steps li.active {
+  border-color: #1688cf;
+  color: #102e60;
+  font-weight: 700;
+}
+
+.wm-checkout-steps li.done {
+  border-color: #5c83b1;
+  color: #24486c;
+}
+
+.wm-checkout-pane {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 22px;
+}
+
+.wm-checkout-pane h3 {
+  margin: 0 0 14px;
+  color: #102e60;
+  font-size: 16px;
+}
+
+#confirmHeading #confirmOrderNo {
+  display: none;
+}
+
+.wm-checkout-pane .field {
+  margin-top: 14px;
+}
+
+.wm-checkout-pane .field>label,
+.wm-checkout-pane .fields2 label {
+  font-size: 12px;
+  color: #456283;
+}
+
+.wm-checkout-note {
+  margin: 0 0 16px;
+  color: #57718e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.wm-review-customer {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #dce7f5;
+  overflow-wrap: anywhere;
+}
+
+.wm-review-customer span {
+  font-size: 12px;
+  color: #57718e;
+}
+
+#reviewSummary .rline {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 10px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#reviewSummary .rline> :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#reviewSummary .rline> :last-child {
+  flex-shrink: 0;
+}
+
+#reviewSummary .pw-load-config {
+  display: block;
+  margin: 7px 0 7px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#reviewSummary .wm-receipt-thankyou {
+  display: none;
+}
+
+#reviewSummary .amount {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.wm-checkout-actions {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 22px;
+  border-top: 1px solid #dce7f5;
+}
+
+#cancelConfirm {
+  margin-right: auto;
+}
+
+#confirmModal [hidden],
+#confirmModal .hidden {
+  display: none !important;
+}
+
+#confirmModal #receiptModal:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#receiptScroll {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 22px;
+}
+
+#receiptModal .receipt-brand {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+#receiptModal .dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 14px 22px;
+  margin: 0;
+  border-top: 1px solid #dce7f5;
+}
+
+#receiptModal .dialog-buttons .btn {
+  flex: 1;
+  min-width: 90px;
+}
+
+#receiptModal #nextOrder {
+  flex-basis: 100%;
+}
+
+#confirmModal .error {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  #confirmModal .wm-checkout-dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+
+  .wm-checkout-header {
+    padding: 16px;
+  }
+
+  .wm-checkout-pane,
+  #receiptScroll {
+    padding: 16px;
+  }
+
+  .wm-checkout-actions,
+  #receiptModal .dialog-buttons {
+    padding: 12px 16px;
+  }
+
+  .wm-checkout-steps {
+    gap: 5px;
+  }
+
+  .wm-checkout-steps li {
+    font-size: 11px;
+    padding: 8px 2px;
+  }
+
+  .wm-checkout-steps span {
+    margin-left: 2px;
+  }
+}
+
+@media print {
+
+  body:not(.pw-checkout-saved) #receiptModal,
+  body:not(.pw-checkout-saved) #receiptModal * {
+    visibility: hidden !important;
+    display: none !important;
+  }
+
+  body.pw-checkout-saved #confirmModal,
+  body.pw-checkout-saved #confirmModal .wm-checkout-dialog {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+
+  body.pw-checkout-saved .wm-checkout-header,
+  body.pw-checkout-saved #checkoutPayment,
+  body.pw-checkout-saved #checkoutReview,
+  body.pw-checkout-saved #checkoutActions,
+  body.pw-checkout-saved #receiptError {
+    display: none !important;
+  }
+
+  body.pw-checkout-saved #receiptModal {
+    display: block !important;
+    max-width: 380px;
+    margin: 0 auto;
+  }
+
+  body.pw-checkout-saved #receiptScroll {
+    padding: 0 !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+}
+
+/* v6.3 focus ownership and navigation overflow */
+body.pw-system .pw-sidebar-nav {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body.pw-system .pw-sidebar-nav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Inputs have one contiguous focus border. Search wrappers own their ring. */
+body.pw-system :is(input, textarea, select):is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8 !important;
+}
+
+body.pw-system :is(button, a):focus-visible {
+  outline: 2px solid #258ed8;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+body.pw-system .pw-search-field:focus-within {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8;
+}
+
+body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: transparent;
+  box-shadow: none !important;
+}
+
+body.pw-system :is(.pw-select-trigger, .pw-date-trigger, .report-date-trigger,
+  .wm-pos-select-trigger, .emp-choice-trigger, .branch-trigger):focus-visible {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8 !important;
+}
+
+body.pw-system #collectionModal .wm-method-dialog {
+  animation: none;
+  width: min(440px, calc(26vw + 150px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: clamp(16px, 1.3vw, 22px);
+  overflow: auto;
+}
+
+body.pw-system #collectionModal .wm-method-dialog h2 {
+  font-size: 19px;
+  line-height: 1.35;
+  margin-bottom: 12px;
+}
+
+body.pw-system #collectionModal .wm-method-dialog > .sub {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.pw-system #collectionModal .wm-pos-select-trigger {
+  min-height: 38px;
+  font-size: 13px;
+}
+
+body.pw-system #collectionModal .dialog-buttons {
+  margin-top: 16px;
 }

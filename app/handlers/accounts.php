@@ -18,8 +18,9 @@ function employees_route(string $method,array $parts,array $b): array {
         need($method==='POST','Unsupported method.',405);
         if($action==='archive') {
             need($target['status']!=='deactivated','Account already archived.',409);
-            query("UPDATE users SET previous_status=status,status='deactivated' WHERE id=?",[$id]);
+            query("UPDATE users SET previous_status=status,status='deactivated',auth_version=auth_version+1 WHERE id=?",[$id]);
             query('UPDATE auth_tokens SET used_at=NOW() WHERE user_id=? AND used_at IS NULL',[$id]);
+            query('DELETE FROM user_presence WHERE user_id=?',[$id]);
         }
         else {
             need($target['status']==='deactivated','Account is not archived.',409);
@@ -94,6 +95,7 @@ function auth_route(string $method,array $parts,array $b): array {
         query('DELETE FROM user_presence WHERE session_key=? OR seen_at<DATE_SUB(NOW(),INTERVAL 1 DAY)',[hash('sha256',session_id())]);
         session_regenerate_id(true);
         $_SESSION['user_id']=(int)$u['id'];
+        $_SESSION['auth_version']=(int)$u['auth_version'];
         $_SESSION['started']=time();
         $_SESSION['last_interaction']=time();
         $cookie=session_get_cookie_params();
@@ -125,7 +127,9 @@ function auth_route(string $method,array $parts,array $b): array {
         $t=get_token($b['token']??'','reset',true);
         $u=one('SELECT * FROM users WHERE id=?',[$t['user_id']]);
         need($u&&$u['status']==='activated','Account unavailable.');
-        query('UPDATE users SET password_hash=? WHERE id=?',[password_hash($b['password'],PASSWORD_DEFAULT),$u['id']]);
+        query('UPDATE users SET password_hash=?,auth_version=auth_version+1 WHERE id=?',[password_hash($b['password'],PASSWORD_DEFAULT),$u['id']]);
+        query('DELETE FROM user_presence WHERE user_id=?',[$u['id']]);
+        query('UPDATE auth_tokens SET used_at=NOW() WHERE user_id=? AND used_at IS NULL',[$u['id']]);
         audit('Reset account password','Account','account','account-'.$u['id'],$u['branch_id']?(int)$u['branch_id']:null,'',[],$u);
         return ['message'=>'Password changed.'];
     }
@@ -191,7 +195,12 @@ function profile_route(string $method,array $parts,array $b): array {
         need(password_verify($b['currentPassword']??'',$u['password_hash']),'Current password is incorrect.');
         password_check($b['newPassword']??'');
         need($b['newPassword']===($b['confirmPassword']??''),'Passwords do not match.');
-        query('UPDATE users SET password_hash=? WHERE id=?',[password_hash($b['newPassword'],PASSWORD_DEFAULT),$id]);
+        query('UPDATE users SET password_hash=?,auth_version=auth_version+1 WHERE id=?',[password_hash($b['newPassword'],PASSWORD_DEFAULT),$id]);
+        query('DELETE FROM user_presence WHERE user_id=?',[$id]);
+        query('UPDATE auth_tokens SET used_at=NOW() WHERE user_id=? AND used_at IS NULL',[$id]);
+        $_SESSION['auth_version']=(int)one('SELECT auth_version FROM users WHERE id=?',[$id])['auth_version'];
+        session_regenerate_id(true);
+        touch_presence(one('SELECT * FROM users WHERE id=?',[$id]));
         audit('Changed account password','Profile','account','account-'.$id);
         return [];
     }
