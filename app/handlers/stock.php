@@ -26,7 +26,25 @@ function stock_route(string $method,array $parts,array $b): array {
     $action=$parts[3]??'';
     if($area==='lookups') {
         [$s,$p]=branch_scope('id');
-        return ['branches'=>all('SELECT * FROM branches WHERE '.$s,$p),'categories'=>all("SELECT * FROM categories ORDER BY FIELD(name,'Detergent','Fabric Conditioner','Packaging','Drinks','Others'),id"),'units'=>all('SELECT * FROM units'),'reasons'=>[['id'=>1,'name'=>'Restock delivery','type'=>'restock'],['id'=>2,'name'=>'Damage','type'=>'deduction'],['id'=>3,'name'=>'Specific','type'=>'all']],'current_user'=>['id'=>(int)$u['id'],'name'=>full_name($u),'role'=>$u['role']]];
+        $reasons = [
+            ['id' => 1, 'type' => 'restock', 'name' => 'Restock delivery'],
+            ['id' => 4, 'type' => 'restock', 'name' => 'Returned stock'],
+            ['id' => 5, 'type' => 'restock', 'name' => 'Initial stock'],
+            ['id' => 6, 'type' => 'restock', 'name' => 'Correction (add)'],
+            ['id' => 7, 'type' => 'deduction', 'name' => 'Used in laundry'],
+            ['id' => 8, 'type' => 'deduction', 'name' => 'Issued to customers'],
+            ['id' => 2, 'type' => 'deduction', 'name' => 'Damaged item'],
+            ['id' => 9, 'type' => 'deduction', 'name' => 'Expired'],
+            ['id' => 10, 'type' => 'deduction', 'name' => 'Correction (remove)'],
+            ['id' => 3, 'type' => 'all', 'name' => 'Specific'],
+        ];
+        return [
+            'branches' => all('SELECT * FROM branches WHERE '.$s, $p),
+            'categories' => all("SELECT * FROM categories ORDER BY FIELD(name,'Detergent','Fabric Conditioner','Packaging','Drinks','Others'),id"),
+            'units' => all('SELECT * FROM units'),
+            'reasons' => $reasons,
+            'current_user' => ['id' => (int)$u['id'], 'name' => full_name($u), 'role' => $u['role']],
+        ];
     }
     if($area==='adjustments') {
         [$s,$p]=branch_scope('a.branch_id');

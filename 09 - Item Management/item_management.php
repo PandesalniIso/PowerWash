@@ -10,6 +10,7 @@ $pageContext = require_page('items');
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
     <title>Item Management</title>
     <link rel="stylesheet" href="item_management.css?v=6.7">
+    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.8">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body class="item-management-page im-is-loading pw-system" data-pw-page="items">
@@ -428,7 +429,7 @@ $pageContext = require_page('items');
     </div>
     <!-- Nonblocking confirmation messages for changes saved in this browser. -->
     <div class="im-toast" id="imToast" role="status" aria-live="polite" aria-atomic="true"></div>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="item_management.js?v=6.7"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="item_management.js?v=6.8"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

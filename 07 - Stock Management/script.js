@@ -1143,6 +1143,7 @@ SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
   }
   /* Hides a window and returns focus to the button that opened it. */
   function closeModal(backdrop) {
+    backdrop.querySelectorAll("select").forEach(select => select._pwPicker?.close());
     backdrop.hidden = true;
     const stillOpen = document.querySelector(".modal-backdrop:not([hidden])");
     if (!stillOpen) {
@@ -1189,7 +1190,7 @@ SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
   function fillSelect(select, rows, placeholder, selectedValue) {
     let html = "";
     if (placeholder) {
-      html += "<option value=\"\">" + utils.escapeHtml(placeholder) + "</option>";
+      html += "<option value=\"\" hidden disabled>" + utils.escapeHtml(placeholder) + "</option>";
     }
     rows.forEach(function(row) {
       html += "<option value=\"" + utils.escapeHtml(row.value) + "\">" + utils.escapeHtml(row.label) +
@@ -1197,6 +1198,7 @@ SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
     });
     select.innerHTML = html;
     select.value = selectedValue === undefined || selectedValue === null ? "" : String(selectedValue);
+    select._pwPicker?.sync();
   }
   /* Converts database rows {id, name} into dropdown options {value, label}. */
   function toOptions(rows) {
@@ -1670,7 +1672,7 @@ SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
   /* Fills the Reason dropdown with the reasons for Add stock or Remove stock. */
   function refreshReasons() {
     const reasons = lookups.reasons.filter(function(reason) {
-      return reason.type === adjustType;
+      return reason.type === adjustType || reason.type === "all";
     }).map(function(reason) {
       return {
         value: reason.name,
@@ -3014,3 +3016,189 @@ document.addEventListener('pointerover', event => {
 });
 
 document.addEventListener('focusin',event=>{const chip=event.target.closest('.stock-warning');if(chip)delete chip.dataset.tipDismissed;});
+
+function bindStockSelect({ select, root, trigger, label, menu }) {
+  root.classList.add("pw-select-root");
+  trigger.classList.add("pw-select-trigger");
+  menu.classList.add("pw-select-popup");
+  menu.setAttribute("role", "listbox");
+
+  function choices() {
+    return Array.from(menu.querySelectorAll("[role=\"option\"]"));
+  }
+
+  function close(focus = false) {
+    if (menu.matches(":popover-open")) menu.hidePopover();
+    menu.hidden = true;
+    root.classList.remove("is-open");
+    trigger.setAttribute("aria-expanded", "false");
+    if (focus)
+      trigger.focus({
+        preventScroll: true
+      });
+  }
+
+  function sync() {
+    label.textContent = select.selectedOptions[0]?.textContent.trim() || "Select";
+    menu.replaceChildren();
+    for (const option of Array.from(select.options)) {
+      if (option.disabled || option.hidden || !option.value)
+        continue;
+      const item = document.createElement("li");
+      item.setAttribute("role", "option");
+      item.tabIndex = -1;
+      item.dataset.value = option.value;
+      item.textContent = option.textContent.trim();
+      item.setAttribute("aria-selected", String(select.value === option.value));
+      item.classList.toggle("is-selected", select.value === option.value);
+      if (select.value === option.value) {
+        const check = document.createElement("span");
+        check.className = "pw-option-check";
+        check.setAttribute("aria-hidden", "true");
+        check.textContent = "\u2713";
+        item.appendChild(check);
+      }
+      menu.appendChild(item);
+    }
+  }
+
+  function position() {
+    const rect = trigger.getBoundingClientRect();
+    menu.style.width = "max-content";
+    menu.style.minWidth = rect.width + "px";
+    menu.style.maxWidth = Math.min(320, window.innerWidth - 24) + "px";
+    const width = Math.min(Math.max(rect.width, menu.getBoundingClientRect().width), window.innerWidth - 24);
+    const below = window.innerHeight - rect.bottom - 12,
+      above = rect.top - 12;
+    const opensBelow = below >= Math.min(220, menu.scrollHeight) || below >= above;
+    menu.style.width = width + "px";
+    menu.style.maxHeight = Math.max(1, Math.min(280, opensBelow ? below : above)) + "px";
+    menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) + "px";
+    menu.style.right = "auto";
+    menu.style.top = opensBelow ? rect.bottom + 6 + "px" : "auto";
+    menu.style.bottom = opensBelow ? "auto" : window.innerHeight - rect.top + 6 + "px";
+  }
+
+  function open(focus = false, last = false) {
+    if (trigger.disabled || select.disabled)
+      return;
+    document.dispatchEvent(new CustomEvent("pw:picker-open", {
+      detail: menu
+    }));
+    sync();
+    menu.hidden = false;
+    menu.showPopover();
+    root.classList.add("is-open");
+    trigger.setAttribute("aria-expanded", "true");
+    position();
+    if (focus) {
+      const items = choices();
+      (last ? items.at(-1) : items.find(item => item.dataset.value === select.value) || items[0])?.focus();
+    }
+  }
+
+  function choose(item) {
+    if (!item || trigger.disabled || select.disabled)
+      return;
+    close(true);
+    select.value = item.dataset.value;
+    select.dispatchEvent(new Event("change", {
+      bubbles: true
+    }));
+  }
+  trigger.addEventListener("click", () => menu.hidden ? open() : close());
+  trigger.addEventListener("keydown", event => {
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      open(true, event.key === "ArrowUp" || event.key === "End");
+      if (event.key === "Home")
+        choices()[0]?.focus();
+    } else if (event.key === "Escape" && !menu.hidden) {
+      event.stopPropagation();
+      close(true);
+    }
+  });
+  menu.addEventListener("click", event => choose(event.target.closest("[role=\"option\"]")));
+  menu.addEventListener("keydown", event => {
+    const items = choices(),
+      index = items.indexOf(document.activeElement);
+    if (!items.length)
+      return;
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      items[next]?.focus();
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      choose(document.activeElement.closest("[role=\"option\"]"));
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+    } else if (event.key === "Tab")
+      close();
+  });
+  root.addEventListener("focusout", event => {
+    if (!menu.hidden && event.relatedTarget && !root.contains(event.relatedTarget)) {
+      close();
+    }
+  });
+  select.addEventListener("change", sync);
+  document.addEventListener("pointerdown", event => {
+    if (!root.contains(event.target))
+      close();
+  });
+  document.addEventListener("pw:picker-open", event => {
+    if (event.detail !== menu)
+      close();
+  });
+  root.closest(".modal-body")?.addEventListener("scroll", () => {
+    if (!menu.hidden) position();
+  });
+  window.addEventListener("resize", () => {
+    if (!menu.hidden)
+      position();
+  });
+  sync();
+  close();
+  return {
+    sync,
+    open,
+    close
+  };
+}
+
+if (typeof HTMLElement.prototype.showPopover === "function") {
+  const fields = ["addCategory", "addUnit", "editCategory", "editUnit", "adjustReason"];
+  for (const id of fields) {
+    const select = document.getElementById(id);
+    if (!select) continue;
+
+    const root = select.closest(".control");
+    const caption = select.labels[0];
+    const trigger = document.createElement("button");
+    const label = document.createElement("span");
+    const caret = document.createElement("span");
+    const menu = document.createElement("ul");
+
+    trigger.id = id + "Trigger";
+    trigger.type = "button";
+    trigger.className = "select-btn";
+    label.id = id + "Value";
+    label.className = "pw-select-label";
+    caret.className = "pw-control-caret";
+    caret.setAttribute("aria-hidden", "true");
+    menu.id = id + "Menu";
+    menu.setAttribute("popover", "manual");
+    caption.id = id + "Caption";
+    caption.htmlFor = trigger.id;
+    trigger.setAttribute("aria-labelledby", caption.id + " " + label.id);
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-controls", menu.id);
+    menu.setAttribute("aria-labelledby", caption.id);
+    trigger.append(label, caret);
+    root.append(trigger, menu);
+    select.hidden = true;
+    select._pwPicker = bindStockSelect({ select, root, trigger, label, menu });
+  }
+}

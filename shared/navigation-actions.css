@@ -1,0 +1,68 @@
+/* Sidebar typography shared by the authenticated pages. */
+body.pw-system .pw-nav-section-label {
+  color: #6f89b3;
+  font-size: 9px;
+}
+
+body.pw-system :is(.pw-nav-link, .pw-logout-link) {
+  font-size: 12px;
+}
+
+body.pw-system .pw-user-avatar {
+  font-size: 9px;
+}
+
+body.pw-system .pw-user-role {
+  font-size: 10px;
+}
+
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active {
+  background-color: #3aacfd;
+  color: #fff;
+}
+
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) {
+  color: #fff;
+}
+
+body.pw-system .pw-nav-link.active .pw-nav-icon,
+#lowStockAlert #createRestockBtn .pw-external-icon {
+  filter: brightness(0) invert(1);
+}
+
+body.pw-system :is(#saveCollection, #finishOrder),
+#lowStockAlert #createRestockBtn {
+  color: #fff;
+}
+
+/* Match the Stock Management Add item button. */
+body.pw-system :is(#generateBtn, #addItemButton, #addBtn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #082b59;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: none;
+  transform: none;
+  transition: background .15s, border-color .15s, opacity .15s;
+}
+
+body.pw-system :is(#generateBtn, #addItemButton, #addBtn):hover:not(:disabled) {
+  background: #0b417b;
+  box-shadow: none;
+  transform: none;
+}
+
+body.pw-system :is(#generateBtn, #addItemButton, #addBtn):hover img {
+  transform: none;
+}

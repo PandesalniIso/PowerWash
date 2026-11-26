@@ -2598,9 +2598,7 @@ body.pw-sidebar-open {
   text-decoration: none;
 }
 
-.pw-sidebar-nav::-webkit-scrollbar { display: none; }
-.pw-sidebar-nav::-webkit-scrollbar { display: none; }
-.pw-sidebar-nav { scrollbar-width: none; -ms-overflow-style: none; scrollbar-width: none; -ms-overflow-style: none;
+.pw-sidebar-nav {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -4512,4 +4510,49 @@ body.pw-system .pw-nav-link.active .pw-nav-icon {
 .pw-system .pw-product-image[src*="/custom-product-placeholders/"] {
   padding: 4px;
   box-sizing: border-box;
+}
+
+/* Stock forms reuse the page's styled listbox in the browser's top layer. */
+.control.pw-select-root > .select-btn {
+  width: 100%;
+  min-width: 0;
+}
+
+.control.pw-select-root > select[hidden] {
+  display: none;
+}
+
+.control .pw-select-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.control.invalid > .select-btn {
+  border-color: var(--danger);
+}
+
+.control.is-open .pw-control-caret {
+  transform: rotate(225deg);
+}
+
+body.pw-system .control > .pw-select-popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  scrollbar-width: none;
+}
+
+.control > .pw-select-popup::-webkit-scrollbar {
+  display: none;
+}
+
+.pw-select-popup [role="option"]:focus-visible {
+  outline: 2px solid #258ed8;
+  outline-offset: -2px;
+}
+
+.pw-select-popup .pw-option-check {
+  margin-left: 10px;
+  color: #287bc0;
 }

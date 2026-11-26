@@ -369,7 +369,7 @@ window.PW_sharedSelect = function(config) {
     $("addonSubcategories").hidden = currentCategory !== "Add-Ons";
     $("addItemButton").textContent = currentCategory === "Service" ? "+ Add Service" : currentCategory ===
       "Bundle" ?
-      "+ Add Bundle" : "+ Add Add-On";
+      "+ Add Bundle" : "+ Add-Ons";
     document.querySelectorAll("[data-category]").forEach(button => {
       const active = button.dataset.category === currentCategory;
       button.classList.toggle("active", active);

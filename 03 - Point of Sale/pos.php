@@ -10,6 +10,7 @@ $pageContext = require_page('pos');
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
     <title>Point of Sale</title>
     <link rel="stylesheet" href="pos.css?v=6.7">
+    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.8">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body data-pw-page="pos" class="pw-system">

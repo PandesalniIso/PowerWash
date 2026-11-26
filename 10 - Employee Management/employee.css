@@ -1212,12 +1212,11 @@ Gumagamit ng style.css ng Branch Management bilang base.
   background: var(--bg);
   display: grid;
   place-items: center;
-  transition: background .25s var(--ease), transform .3s var(--ease);
+  transition: background .25s var(--ease);
 }
 
 .modal__close:hover {
   background: var(--pill);
-  transform: rotate(90deg);
 }
 
 .modal__body {
@@ -2237,9 +2236,7 @@ body.pw-sidebar-open {
   text-decoration: none;
 }
 
-.pw-sidebar-nav::-webkit-scrollbar { display: none; }
-.pw-sidebar-nav::-webkit-scrollbar { display: none; }
-.pw-sidebar-nav { scrollbar-width: none; -ms-overflow-style: none; scrollbar-width: none; -ms-overflow-style: none;
+.pw-sidebar-nav {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
