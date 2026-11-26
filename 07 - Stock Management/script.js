@@ -3082,6 +3082,13 @@ window.PW_sharedSelect = function(config) {
       item.textContent = option.textContent.trim();
       item.setAttribute("aria-selected", String(select.value === option.value));
       item.classList.toggle("is-selected", select.value === option.value);
+      if (select.value === option.value) {
+        const check = document.createElement("span");
+        check.className = "pw-option-check";
+        check.setAttribute("aria-hidden", "true");
+        check.textContent = "\u2713";
+        item.appendChild(check);
+      }
       menu.appendChild(item);
     }
   }
@@ -3215,7 +3222,7 @@ window.PW_sharedSelect = function(config) {
       "@keyframes pwPickerIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}",
       ".control.pw-select-root>.pw-select-popup [role=option]{display:flex;align-items:center;min-height:32px;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:600;color:#14395f;cursor:pointer;outline:none}",
       ".control.pw-select-root>.pw-select-popup [role=option]:hover,.control.pw-select-root>.pw-select-popup [role=option]:focus{background:#eaf3ff}",
-      ".control.pw-select-root>.pw-select-popup [aria-selected=true]{background:#dcebff;color:#0b2a5b}"
+      ".control.pw-select-root>.pw-select-popup [aria-selected=true]{background:#dcebff;color:#0b2a5b}",".control.pw-select-root>.pw-select-popup [aria-selected=true]{font-weight:700}",".control.pw-select-root>.pw-select-popup .pw-option-check{flex:0 0 auto;margin-left:10px;font-family:\"Segoe UI Symbol\",\"Segoe UI\",Arial,sans-serif;font-size:15px;font-weight:700;line-height:1;color:#2f9bf0}"
     ].join("\n");
     document.head.appendChild(style);
   }
@@ -3257,7 +3264,8 @@ window.PW_sharedSelect = function(config) {
       trigger: trigger,
       label: label,
       menu: menu,
-      placeholder: placeholders[id]
+      placeholder: placeholders[id],
+      skipEmpty: id === "adjustReason" ? false : true
     });
   }
 

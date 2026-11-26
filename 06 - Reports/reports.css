@@ -3280,3 +3280,36 @@ body.is-loading .report-filter :is(.report-date-trigger, [aria-haspopup="listbox
   color: #61738d;
   margin-top: 5px;
 }
+
+/* ===== Same button style as Stock Management "Add item" ===== */
+body.pw-system #generateBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #082b59;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+  transition: background .15s, border-color .15s, opacity .15s;
+}
+body.pw-system #generateBtn:hover:not(:disabled) {
+  background: #0b417b;
+  box-shadow: none;
+  transform: none;
+}
+body.pw-system #generateBtn:active {
+  transform: none;
+}
+body.pw-system #generateBtn:hover img {
+  transform: none;
+}

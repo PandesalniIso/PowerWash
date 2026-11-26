@@ -16,7 +16,7 @@ $pageContext = require_page('stock');
   -->
     <meta name="csrf-token" content="">
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
-    <link rel="stylesheet" href="style.css?v=55">
+    <link rel="stylesheet" href="style.css?v=62">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   
@@ -534,7 +534,7 @@ $pageContext = require_page('stock');
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     
-    <script src="../shared/powerwash.js?v=55" data-page-script="script.js?v=55"></script>
+    <script src="../shared/powerwash.js?v=62" data-page-script="script.js?v=62"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

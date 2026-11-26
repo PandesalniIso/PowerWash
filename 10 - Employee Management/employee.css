@@ -1212,12 +1212,11 @@ Gumagamit ng style.css ng Branch Management bilang base.
   background: var(--bg);
   display: grid;
   place-items: center;
-  transition: background .25s var(--ease), transform .3s var(--ease);
+  transition: background .25s var(--ease);
 }
 
 .modal__close:hover {
   background: var(--pill);
-  transform: rotate(90deg);
 }
 
 .modal__body {
@@ -3870,4 +3869,37 @@ body.pw-system .employee-search {
   height: 1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+}
+
+/* ===== Same button style as Stock Management "Add item" ===== */
+body.pw-system #addBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #082b59;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+  transition: background .15s, border-color .15s, opacity .15s;
+}
+body.pw-system #addBtn:hover:not(:disabled) {
+  background: #0b417b;
+  box-shadow: none;
+  transform: none;
+}
+body.pw-system #addBtn:active {
+  transform: none;
+}
+body.pw-system #addBtn:hover img {
+  transform: none;
 }
