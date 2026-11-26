@@ -241,7 +241,7 @@ SECTION 2. HELPERS
 
   function productImage(item) {
     const fallback = PW.productPlaceholder(item);
-    const url = item.photo_url || fallback;
+    const url = item.photo_url && !PW.isProductPlaceholder(item.photo_url) ? item.photo_url : fallback;
     return "<img class=\"pw-product-image\" src=\"" + escapeHtml(url) + "\" data-fallback=\"" + fallback +
       "\" alt=\"\">";
   }
@@ -1734,7 +1734,7 @@ SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
   /* Opens the Edit item window and fills it with the chosen item. */
   function openEditItem(item) {
     editingItem = item;
-    editPhotoUrl = item.photo_url && !/Assets\/custom-product-placeholders\//i.test(item.photo_url) ? item.photo_url :
+    editPhotoUrl = item.photo_url && !PW.isProductPlaceholder(item.photo_url) ? item.photo_url :
       null;
     editPhotoInput.value = "";
     editPhotoError.textContent = "";

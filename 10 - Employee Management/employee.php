@@ -12,7 +12,7 @@ $pageContext = require_page('employees');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="icon" href="../Assets/powerwash-logo.png">
-    <link rel="stylesheet" href="employee.css?v=6.4">
+    <link rel="stylesheet" href="employee.css?v=6.7">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body data-pw-page="employees" class="pw-system">
@@ -343,7 +343,7 @@ $pageContext = require_page('employees');
     <!-- Shared animated dropdown menu, positioned inside the viewport -->
     <div class="emp-choice-popup" id="empChoicePopup" role="listbox" aria-label="Choose an option" hidden></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="../shared/powerwash.js?v=6.4" data-page-script="employee.js?v=6.4"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="employee.js?v=6.7"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

@@ -9,7 +9,7 @@ $pageContext = require_page('activity-log');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
     <title>Activity Log</title>
-    <link rel="stylesheet" href="activity_log.css?v=6.4">
+    <link rel="stylesheet" href="activity_log.css?v=6.7">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body class="activity-log-page pw-system" data-pw-page="activity-log">
@@ -263,7 +263,7 @@ $pageContext = require_page('activity-log');
         <footer class="al-dialog-footer" id="detailsModalActions"></footer>
       </section>
     </div>
-    <script src="../shared/powerwash.js?v=6.4" data-page-script="activity_log.js?v=6.4"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="activity_log.js?v=6.7"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

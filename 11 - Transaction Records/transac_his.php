@@ -10,7 +10,7 @@ $pageContext = require_page('transactions');
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
     <title>Transaction Records</title>
     <!-- SHARED CSS -->
-    <link rel="stylesheet" href="th.css?v=6.4">
+    <link rel="stylesheet" href="th.css?v=6.7">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body class="transactions-page th-is-loading pw-system" data-pw-page="transactions">
@@ -258,7 +258,7 @@ $pageContext = require_page('transactions');
         <button value="refund" class="th-record-refund-btn">Confirm refund</button>
       </form>
     </dialog>
-    <script src="../shared/powerwash.js?v=6.4" data-page-script="transac_his_script.js?v=6.4"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="transac_his_script.js?v=6.7"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

@@ -9,7 +9,7 @@ $pageContext = require_page('pos');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
     <title>Point of Sale</title>
-    <link rel="stylesheet" href="pos.css?v=6.4">
+    <link rel="stylesheet" href="pos.css?v=6.7">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body data-pw-page="pos" class="pw-system">
@@ -559,7 +559,7 @@ $pageContext = require_page('pos');
     </div>
     
     <div id="posToast" class="wm-pos-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-    <script src="../shared/powerwash.js?v=6.4" data-page-script="pos_script.js?v=6.4"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="pos_script.js?v=6.7"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

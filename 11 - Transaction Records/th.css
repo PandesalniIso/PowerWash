@@ -158,7 +158,7 @@ body.wm-sidebar-open .wm-sidebar-overlay {
 .wm-nav-label {
   margin: 0 10px 8px;
   color: #7698c0;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.5px;
 }
@@ -290,7 +290,7 @@ body.wm-sidebar-open .wm-sidebar-overlay {
   --ice: #eaf5fe;
   --bg: #f4f8fb;
   --line: #dfe7ee;
-  --muted: #7990a8;
+  --muted: #566c84;
   --ink: #142c4c;
   --white: #fff;
   --shadow: 0 8px 28px rgba(23, 53, 88, 0.05);
@@ -371,7 +371,7 @@ label {
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.025em;
-  color: #6f839c;
+  color: #5a6c83;
   margin-bottom: 6px;
 }
 
@@ -501,7 +501,7 @@ TRANSACTION HISTORY PAGE
 
 .th-subtitle {
   margin: 0;
-  color: #7895bb;
+  color: #4c6c96;
   font-size: 14px;
 }
 
@@ -587,7 +587,7 @@ TRANSACTION HISTORY PAGE
 }
 
 .th-search-icon {
-  color: #7895bb;
+  color: #4c6c96;
   font-size: 19px;
 }
 
@@ -603,7 +603,7 @@ TRANSACTION HISTORY PAGE
 }
 
 .th-search-box input::placeholder {
-  color: #7895bb;
+  color: #5377a5;
 }
 
 /* TABLE CARD */
@@ -674,8 +674,8 @@ TRANSACTION HISTORY PAGE
 
 .th-table th {
   padding: 13px 10px;
-  color: #6b8db8;
-  font-size: 10px;
+  color: #496c98;
+  font-size: 11px;
   text-transform: uppercase;
   font-weight: 800;
 }
@@ -724,7 +724,7 @@ TRANSACTION HISTORY PAGE
 .th-empty-state {
   padding: 50px 15px;
   text-align: center;
-  color: #7895bb;
+  color: #4c6c96;
 }
 
 /* TABLE FOOTER */
@@ -737,7 +737,7 @@ TRANSACTION HISTORY PAGE
 }
 
 .th-results-text {
-  color: #7895bb;
+  color: #4c6c96;
   font-size: 12px;
 }
 
@@ -1060,7 +1060,7 @@ TRANSACTION HISTORY - CENTERED FOOTER
   margin: 0;
   text-align: center;
   font-size: 13px;
-  color: #7895bb;
+  color: #4c6c96;
 }
 
 .transactions-page .th-pagination {
@@ -1148,13 +1148,13 @@ body.th-panel-open {
 .th-detail-header p {
   margin: 6px 0 0;
   font-size: 12px;
-  color: #7990a8;
+  color: #566c84;
 }
 
 .th-detail-close {
   border: none;
   background: transparent;
-  color: #7990a8;
+  color: #566c84;
   font-size: 28px;
   cursor: pointer;
   line-height: 1;
@@ -1172,7 +1172,7 @@ body.th-panel-open {
   border: none;
   border-bottom: 3px solid transparent;
   background: transparent;
-  color: #7990a8;
+  color: #566c84;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -1216,7 +1216,7 @@ body.th-panel-open {
 }
 
 .th-detail-row>span:first-child {
-  color: #7990a8;
+  color: #566c84;
 }
 
 .th-detail-row strong {
@@ -1238,7 +1238,7 @@ body.th-panel-open {
 
 .th-detail-stack span,
 .th-detail-service p {
-  color: #7990a8;
+  color: #566c84;
 }
 
 .th-detail-service-title {
@@ -1260,7 +1260,7 @@ body.th-panel-open {
 }
 
 .th-detail-note {
-  color: #7990a8;
+  color: #566c84;
   font-size: 12px;
   line-height: 1.7;
   margin: 12px 0;
@@ -1277,7 +1277,7 @@ body.th-panel-open {
 
 .th-laundry-badge.waiting {
   background: #f1f4f8;
-  color: #64748b;
+  color: #5d6b81;
 }
 
 .th-laundry-badge.washing {
@@ -1397,7 +1397,7 @@ body.th-panel-open {
 /* Actor information in the regular Activity History panel */
 .th-activity-item .th-history-actor {
   display: block;
-  color: #718aa5;
+  color: #546b85;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -1426,7 +1426,7 @@ body.th-panel-open {
 
 .th-activity-item span {
   font-size: 11px;
-  color: #7990a8;
+  color: #566c84;
 }
 
 /* =========================================
@@ -1463,7 +1463,7 @@ LAUNDRY CONFIRMATION POPUP
 }
 
 .th-confirm-order {
-  color: #7990a8;
+  color: #566c84;
   font-size: 12px;
   margin: 8px 0 22px;
 }
@@ -1478,7 +1478,7 @@ LAUNDRY CONFIRMATION POPUP
 }
 
 .th-confirm-change span:first-child {
-  color: #7990a8;
+  color: #566c84;
 }
 
 .th-confirm-change strong {
@@ -1504,7 +1504,7 @@ LAUNDRY CONFIRMATION POPUP
 }
 
 .th-confirm-email small {
-  color: #7990a8;
+  color: #566c84;
   font-size: 11px;
 }
 
@@ -1561,7 +1561,7 @@ TRANSACTION HISTORY — FINAL REFINEMENTS
 /* Locked GCash payment amount */
 .transactions-page .th-detail-form input.readonly {
   background: #f1f4f7;
-  color: #64748b;
+  color: #5d6b81;
   cursor: default;
   box-shadow: none;
 }
@@ -1588,8 +1588,8 @@ TRANSACTION HISTORY — FINAL REFINEMENTS
 }
 
 .th-qr-placeholder small {
-  font-size: 10px;
-  color: #7990a8;
+  font-size: 11px;
+  color: #5f7892;
 }
 
 /* More visible, easier-to-click close button */
@@ -1628,8 +1628,8 @@ TRANSACTION HISTORY — NEW RECORD CONTROLS
 .transactions-page .th-archived-mini {
   display: inline-block;
   margin-left: 6px;
-  color: #6b7c92;
-  font-size: 10px;
+  color: #5d6c7f;
+  font-size: 11px;
   font-weight: 650;
 }
 
@@ -1719,7 +1719,7 @@ TRANSACTION HISTORY — NEW RECORD CONTROLS
 /* Receipt print counter */
 .transactions-page .th-print-note {
   font-size: 11px;
-  color: #7990a8;
+  color: #566c84;
   margin: 7px 0 0;
 }
 
@@ -1834,7 +1834,7 @@ WINDOW HEADER
 .th-other-heading p {
   margin: 0;
   font-size: 12px;
-  color: #7990a8;
+  color: #566c84;
 }
 
 .th-other-close {
@@ -1938,7 +1938,7 @@ SEARCH AND RECORD COUNT
 
 .th-other-controls small {
   font-size: 11px;
-  color: #7990a8;
+  color: #566c84;
 }
 
 /* =========================================
@@ -1986,7 +1986,7 @@ OTHER RECORDS LIST
 .th-other-item-main small,
 .th-other-item-side small {
   font-size: 11px;
-  color: #7990a8;
+  color: #566c84;
 }
 
 .th-other-item-side {
@@ -2001,14 +2001,14 @@ OTHER RECORDS LIST
 
 .th-other-next {
   font-size: 24px;
-  color: #7f9cba;
+  color: #4d6d8e;
 }
 
 .th-other-empty {
   padding: 45px 16px;
   border: 1px dashed #dce8f3;
   border-radius: 10px;
-  color: #7990a8;
+  color: #566c84;
   text-align: center;
   font-size: 12px;
 }
@@ -2046,7 +2046,7 @@ FULL RECORD DETAILS
 
 .th-other-detail-title p {
   margin: 3px 0 0;
-  color: #7990a8;
+  color: #566c84;
   font-size: 12px;
 }
 
@@ -2064,7 +2064,7 @@ REFERENCE DETAILS AND REASONS
 
 .th-other-detail-title .th-other-reason {
   margin: 7px 0 0;
-  color: #58728f;
+  color: #536c87;
   font-size: 11px;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -2127,7 +2127,7 @@ ORDER REFERENCE AND STATUS ALIGNMENT
 .th-other-status-reason {
   display: block;
   max-width: 100%;
-  color: #58728f;
+  color: #536c87;
   font-size: 11px;
   line-height: 1.5;
   text-align: right;
@@ -2184,7 +2184,7 @@ DETAIL SECTIONS
 
 .th-other-detail-row span {
   flex: 0 0 43%;
-  color: #7990a8;
+  color: #566c84;
 }
 
 .th-other-detail-row strong {
@@ -2216,14 +2216,14 @@ RECORD REASONS AND ACTIVITY HISTORY
 
 .th-other-history-item small,
 .th-other-history p {
-  color: #7990a8;
+  color: #566c84;
   font-size: 11px;
 }
 
 /* Person responsible for the activity */
 .th-history-actor {
   display: block;
-  color: #718aa5;
+  color: #546b85;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -2248,7 +2248,7 @@ ARCHIVE / RESTORE ACTIONS
 
 .th-other-detail-actions p {
   margin: 0;
-  color: #7990a8;
+  color: #566c84;
   font-size: 11px;
 }
 
@@ -2546,8 +2546,8 @@ pagination controls above remain authoritative.
 
 .transactions-page .th-cal-weekdays span {
   padding: 6px 0;
-  color: #7890ad;
-  font-size: 10px;
+  color: #546c8a;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -3042,7 +3042,7 @@ body.pw-sidebar-open {
   margin: 14px 0 6px;
   padding: 0 12px;
   color: #6f89b3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -3142,7 +3142,7 @@ body.pw-sidebar-open {
   border-radius: 50%;
   background: var(--pw-white);
   color: #0b5fb3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   flex: 0 0 28px;
 }
@@ -3166,7 +3166,7 @@ body.pw-sidebar-open {
 .pw-user-role {
   margin-top: 1px;
   color: #8fa8cf;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .pw-menu-btn:focus-visible,
@@ -3632,7 +3632,7 @@ body.pw-system :is(.heading, .page-header, .sa-heading-row, .im-heading-row, .th
 }
 
 body.pw-system :is(.page-subtitle, .sa-subtitle, .im-subtitle, .th-subtitle, .al-subtitle, .heading p) {
-  color: #617a96;
+  color: #566c85;
   font-size: var(--pw-control-font);
   line-height: 1.5;
 }
@@ -3806,7 +3806,7 @@ body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
 }
 
 body.pw-system .pw-search-field input::placeholder {
-  color: #73869c;
+  color: #64778d;
   opacity: 1;
 }
 
@@ -3840,7 +3840,7 @@ body.pw-system :is(.th-results-text, .pagination-info, #resultsFooter) {
   max-width: 100%;
   margin: 0;
   padding: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 12px;
   font-weight: 400;
   text-align: left;
@@ -3942,7 +3942,7 @@ body.pw-system :is(.pw-calendar-popup, .sa-calendar, .th-calendar, .al-calendar,
 
 .pw-cal-week {
   margin: 10px 0 6px;
-  color: #73869c;
+  color: #5a6b7f;
   font-size: 11px;
 }
 
@@ -4267,7 +4267,7 @@ body.pw-system .im-photo-copy>strong {
 }
 
 body.pw-system .im-photo-copy>small {
-  color: #617a96;
+  color: #566c85;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -4319,7 +4319,7 @@ body.pw-system #confirmModal .confirm-body h2 {
 
 body.pw-system #confirmModal .confirm-body p {
   margin: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -4689,4 +4689,34 @@ body.pw-system :is(.pw-select-trigger, .pw-date-trigger, .report-date-trigger,
   outline: none !important;
   border-color: #258ed8;
   box-shadow: 0 0 0 1px #258ed8 !important;
+}
+
+/* V6-5 UI/UX: contrast and heading wrap overrides */
+body.pw-system :is(h1, h2, h3) { text-wrap: balance; }
+body.pw-system .pw-nav-section-label { color: #8aa4cc; }
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active .pw-nav-icon { filter: brightness(0); }
+body.pw-system .transactions-page .th-status-tab:not(.active):hover { color: #3f5a7a; }
+/* Other Records: Delete sits beside Restore at the same size instead of a full-width bar. */
+.th-other-detail-actions { justify-content: flex-end; }
+.th-other-detail-actions p { margin-right: auto; }
+.transactions-page .th-other-detail-actions .th-record-refund-btn { width: auto; margin: 0; }
+
+/* Bright-blue controls and selected navigation. */
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save),
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save):is(:hover, :focus-visible) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active {
+  background-color: #3aacfd;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active,
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active .pw-nav-icon {
+  filter: brightness(0);
 }

@@ -213,7 +213,7 @@ async function saveTransaction(transaction, action, payload, before) {
 // =====================================
 let activeStatus = "all";
 let currentPage = 1;
-const rowsPerPage = 8;
+const rowsPerPage = 5;
 // Get the total number of pages.
 function getTotalPages(transactionCount) {
   return Math.max(1, Math.ceil(transactionCount / rowsPerPage));
@@ -1718,6 +1718,7 @@ function renderOtherDetails(t) {
                 Refunding does not restore stock.
             </p>
 
+        ${ t.archived && PW_USER.isManager ? `<button type="button" class="th-record-refund-btn" data-other-action="delete-record">Delete Record</button>` : '' }
         ${ t.archived || t.status !== "refunded" ? `
                     <button
                         type="button"
@@ -1727,7 +1728,7 @@ function renderOtherDetails(t) {
                         ${ t.archived ? "Restore record" : "Archive Record" }
                     </button>
                   ` : "" }
-        ${ t.archived && PW_USER.isManager ? `<button type="button" class="th-record-refund-btn" data-other-action="delete-record">Delete Record</button>` : '' }
+
         </div>
     `;
 }

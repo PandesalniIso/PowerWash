@@ -26,6 +26,31 @@
   margin-bottom: 20px;
 }
 
+.cm-heading h1,
+.cm-modal-heading h2,
+.cm-confirm h2 {
+  text-wrap: balance;
+}
+
+/* The shared subtitle colour is 4.1:1 on this page background; 4.5:1 is the minimum for body-size text. */
+body.pw-system .cm-heading .th-subtitle {
+  color: #4f6986;
+  text-wrap: pretty;
+}
+
+/* The shared rule counts as ID-level specificity (#resultsFooter inside :is()), so match it with an ID. */
+body.pw-system #listSummary {
+  color: #526d89;
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-table .cm-phone,
+.cm-orders .cm-order-date,
+.cm-page-number,
+#orderCount {
+  font-variant-numeric: tabular-nums;
+}
+
 .pw-pagehead-actions .cm-button {
   min-height: 40px;
 }
@@ -200,7 +225,7 @@
 }
 
 .cm-muted {
-  color: #617c98;
+  color: #526d89;
 }
 
 .cm-empty {
@@ -278,7 +303,7 @@
   align-self: center;
   line-height: 1;
   border: 1px solid #c4d5e9;
-  border-radius: 7px;
+  border-radius: 8px;
   background: #eef4fb;
   color: #193758;
   font-size: 24px;
@@ -311,7 +336,7 @@
 .cm-detail-layout {
   flex: 1 1 auto;
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+  grid-template-columns: minmax(20rem, 3fr) minmax(0, 7fr);
   align-content: start;
   overflow: hidden;
 }
@@ -403,7 +428,7 @@
 
 .customer-page .cm-orders th {
   color: #4f6986;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .cm-orders .cm-order-amount,
@@ -522,7 +547,7 @@
   width: 100%;
   padding: 10px;
   border: 1px solid #cddff2;
-  border-radius: 7px;
+  border-radius: 8px;
   background: #fff;
   color: #14395f;
   font: 14px Inter, Arial, sans-serif;
@@ -569,7 +594,7 @@
 .cm-error {
   margin: 12px 20px;
   padding: 10px;
-  border-radius: 7px;
+  border-radius: 8px;
   color: #ad2335;
   background: #fff1f2;
   font-size: 13px;
@@ -733,8 +758,16 @@
   }
 }
 
+/* Tablet: keep the action on the right, as on desktop. The shared th.css stacks it at 850px. */
+@media (min-width: 561px) and (max-width: 850px) {
+  body.pw-system .cm-heading {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
 @media (max-width: 560px) {
-  .cm-heading {
+  body.pw-system .cm-heading {
     flex-direction: column;
     align-items: stretch;
   }
@@ -895,4 +928,87 @@ body.customer-page:has(.cm-dialog[open]) {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Feedback for existing controls. Entrances ease out; nothing bounces. */
+@media (prefers-reduced-motion: no-preference) {
+  .cm-button,
+  .cm-icon-button {
+    transition: background-color .15s ease-out, border-color .15s ease-out, transform .12s ease-out;
+  }
+
+  .cm-button:active:not(:disabled),
+  .cm-icon-button:active:not(:disabled) {
+    transform: scale(.97);
+  }
+
+  .cm-table tr[data-customer],
+  .cm-orders tr[data-order] {
+    transition: background-color .12s ease-out;
+  }
+
+  .cm-dialog[open] {
+    animation: cmDialogIn .18s ease-out;
+  }
+
+  .cm-dialog[open]::backdrop {
+    animation: cmFadeIn .18s ease-out;
+  }
+
+  .customer-page .th-toast {
+    transform: translate(-50%, 8px);
+    transition: opacity .2s ease-out, transform .2s ease-out, visibility 0s linear .2s;
+  }
+
+  .customer-page .th-toast.show {
+    transform: translate(-50%, 0);
+    transition-delay: 0s;
+  }
+}
+
+@keyframes cmDialogIn {
+  from { opacity: 0; transform: translateY(6px) scale(.96); }
+}
+
+@keyframes cmFadeIn {
+  from { opacity: 0; }
+}
+
+/* Wider details dialog so the longest email fits on one line beside the transactions. */
+#customerDetails {
+  --cm-width: min(92vw, 56rem);
+}
+
+/* Content-aware contact column, with bounded width and a flexible transaction area. */
+#customerDetails {
+  --cm-contact-width: 240px;
+  --cm-contact-track: clamp(220px, var(--cm-contact-width), 360px);
+  --cm-width: min(960px, calc(var(--cm-contact-track) + 570px));
+  --cm-inset: 16px;
+}
+#customerDetails .cm-detail-layout {
+  grid-template-columns: var(--cm-contact-track) minmax(0, 1fr);
+}
+#customerDetails .cm-orders th:nth-child(1) { width: 7%; }
+#customerDetails .cm-orders th:nth-child(2) { width: 30%; }
+#customerDetails .cm-orders th:nth-child(3) { width: 27%; }
+#customerDetails .cm-orders th:nth-child(4) { width: 16%; }
+#customerDetails .cm-orders th:nth-child(5) { width: 20%; }
+#customerDetails .cm-orders :is(th, td):nth-child(4) {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 14px;
+}
+#customerDetails .cm-orders :is(th, td):nth-child(5) {
+  text-align: left;
+  padding-left: 14px;
+}
+#customerDetails .cm-orders th:nth-child(5) { text-align: left; }
+@media (max-width: 800px) {
+  #customerDetails .cm-detail-layout { grid-template-columns: minmax(0, 1fr); }
+  #customerDetails { --cm-width: min(720px, calc(100vw - 24px)); }
+}
+@media (max-width: 560px) {
+  #customerDetails .cm-orders td:nth-child(4),
+  #customerDetails .cm-orders td:nth-child(5) { padding: 0; text-align: right; }
 }

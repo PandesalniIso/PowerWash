@@ -10,8 +10,8 @@ $pageContext = require_page('customers');
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
     <title>Customer Management</title>
     <!-- SHARED CSS -->
-    <link rel="stylesheet" href="../11%20-%20Transaction%20Records/th.css?v=6.4">
-    <link rel="stylesheet" href="customers.css?v=6.4">
+    <link rel="stylesheet" href="../11%20-%20Transaction%20Records/th.css?v=6.7">
+    <link rel="stylesheet" href="customers.css?v=6.7">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body class="customer-page pw-system" data-pw-page="customers">
@@ -283,6 +283,6 @@ $pageContext = require_page('customers');
     </dialog>
     <div id="customerToast" class="th-toast" role="status" aria-live="polite"></div>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
-    <script src="../shared/powerwash.js?v=6.4" data-page-script="customers.js?v=6.4"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="customers.js?v=6.7"></script>
   </body>
 </html>

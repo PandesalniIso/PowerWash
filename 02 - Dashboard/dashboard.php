@@ -25,7 +25,7 @@ function dashboard_skeleton(string $kind): void {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Powerwash</title>
     <link rel="icon" href="../Assets/powerwash-logo.png">
-    <link rel="stylesheet" href="dashboard.css?v=6.4">
+    <link rel="stylesheet" href="dashboard.css?v=6.7">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body data-dashboard-role="<?= in_array($pageContext['user']['role'], ['Owner','Admin'], true) ? 'admin' : strtolower(str_replace(' ', '_', $pageContext['user']['role'])) ?>" data-pw-page="dashboard" class="pw-system">
@@ -529,7 +529,7 @@ function dashboard_skeleton(string $kind): void {
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="chart-tooltip" id="chartTooltip" hidden></div>
-    <script src="../shared/powerwash.js?v=6.4" data-page-script="dashboard.js?v=6.4"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="dashboard.js?v=6.7"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

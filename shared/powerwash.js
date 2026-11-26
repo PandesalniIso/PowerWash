@@ -247,13 +247,15 @@
   }
 
   function itemImage(item, branch) {
-    if (item.image) return item.image;
+    if (item.image && !isProductPlaceholder(item.image)) return item.image;
     const links = item.branchSettings || {};
     const ids = branch && branch !== 'all' ? [links[branch]?.stockLink] : Object.values(links).map(s => s
       .stockLink);
     const refs = (data.stockItems || []).filter(s => ids.map(String).includes(String(s.id)));
-    const stock = refs.find(s => s.photo_url) || refs[0];
-    return stock ? stock.photo_url || productPlaceholder(stock) : '';
+    const photographed = refs.find(stock => stock.photo_url && !isProductPlaceholder(stock.photo_url));
+    if (photographed) return photographed.photo_url;
+    if (refs.length) return productPlaceholder(refs[0]);
+    return isProductPlaceholder(item.image) ? productPlaceholder(item) : '';
   }
 
   function orderGroups(lines) {
@@ -338,11 +340,12 @@
       highlighted(detail.text, '') + '</span>').join('');
   }
 
-  function pageWindow(current, total) {
+  function pageWindow(current, total, windowSize = 3) {
     const count = Math.max(1, Math.trunc(Number(total) || 1));
     const active = Math.max(1, Math.min(count, Math.trunc(Number(current) || 1)));
-    const start = Math.max(1, Math.min(active - 1, count - 2));
-    const end = Math.min(count, start + 2);
+    const size = Math.max(1, Math.min(count, Math.trunc(Number(windowSize) || 3)));
+    const start = Math.max(1, Math.min(active - Math.floor(size / 2), count - size + 1));
+    const end = Math.min(count, start + size - 1);
     const pages = [...new Set([1, ...Array.from({ length: end - start + 1 },
       (_, index) => start + index), count])];
     const result = [];
@@ -538,22 +541,30 @@
     return manilaDate.format(new Date(value));
   }
 
+  function isProductPlaceholder(url) {
+    return /(?:^|\/)custom-product-placeholders\//i.test(url || "");
+  }
+
   function productPlaceholder(item) {
-    const label = String(item.name + " " + item.category_name).toLowerCase();
-    let fallback = "../Assets/custom-product-placeholders/category-default.svg";
-    if (Number(item.category_id) === 5 || /drinks/.test(String(item.category_name).toLowerCase()))
-      fallback = "../Assets/custom-product-placeholders/category-drinks.svg";
-    else if (/bleach/.test(label))
-      fallback = "../Assets/custom-product-placeholders/category-bleach.svg";
-    else if (/softener|conditioner|fabric care|fabcon/.test(label))
-      fallback = "../Assets/custom-product-placeholders/category-fabric-softener.svg";
-    else if (/powder/.test(label))
-      fallback = "../Assets/custom-product-placeholders/category-powder-detergent.svg";
-    else if (/liquid|detergent/.test(label))
-      fallback = "../Assets/custom-product-placeholders/category-liquid-detergent.svg";
-    else if (/suppl|packaging|equipment|others|bag|basket|hanger|clip/.test(label))
-      fallback = "../Assets/custom-product-placeholders/category-laundry-supplies.svg";
-    return fallback;
+    const category = String(item.category_name || "").trim().toLowerCase();
+    const name = String(item.name || "").toLowerCase();
+    let icon = "others";
+
+    if (/conditioner|softener|fabcon|fabric care/.test(category)) {
+      icon = "fabric-conditioner";
+    } else if (/detergent|bleach/.test(category)) {
+      icon = "detergent";
+    } else if (/drink|beverage|refreshment/.test(category) || (!category && Number(item.category_id) === 5)) {
+      icon = "drinks";
+    } else if (/packaging/.test(category)) {
+      icon = "packaging";
+    } else if (!category || /laundry supplies/.test(category)) {
+      // Older catalogs group packaging and general supplies together.
+      if (/bag|plastic|packaging|wrap/.test(name)) icon = "packaging";
+      else if (/conditioner|softener|fabcon/.test(name)) icon = "fabric-conditioner";
+      else if (/detergent|bleach|powder/.test(name)) icon = "detergent";
+    }
+    return "../Assets/custom-product-placeholders/" + icon + ".svg";
   }
 
   function lockInputs() {
@@ -710,6 +721,7 @@
     logout,
     businessDate,
     productPlaceholder,
+    isProductPlaceholder,
     itemImage,
     cleanLaundryName,
     orderGroups,

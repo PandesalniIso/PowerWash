@@ -9,7 +9,7 @@ unchanged from the existing Item Management reference.
   --al-blue: #32b3f2;
   --al-bg: #f4f8fb;
   --al-line: #dfe7ee;
-  --al-muted: #7890a8;
+  --al-muted: #556c84;
   --al-ink: #142c4c;
   --al-shadow: 0 8px 28px rgba(23, 53, 88, 0.05);
 }
@@ -154,7 +154,7 @@ select {
 .al-subtitle {
   margin: 0;
   font-size: 14px;
-  color: #7895bb;
+  color: #4c6c96;
 }
 
 .al-heading-filter {
@@ -229,7 +229,7 @@ select {
 
 .al-content-header p {
   margin: 0;
-  color: #7990a8;
+  color: #566c84;
   font-size: 12px;
 }
 
@@ -263,7 +263,7 @@ select {
   height: 33px;
   border: 0;
   border-radius: 6px;
-  color: #7191ae;
+  color: #4e6d89;
   background: transparent;
 }
 
@@ -302,7 +302,7 @@ select {
 .al-stat span {
   display: block;
   font-size: 11px;
-  color: #7892a9;
+  color: #546d83;
   margin-bottom: 4px;
 }
 
@@ -340,7 +340,7 @@ select {
   top: 12px;
   width: 17px;
   height: 17px;
-  color: #7594b2;
+  color: #4d6c8b;
   pointer-events: none;
 }
 
@@ -360,9 +360,9 @@ select {
 }
 
 .al-filter-field span {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
-  color: #6d86a0;
+  color: #566d84;
 }
 
 .al-filter-field select,
@@ -384,7 +384,7 @@ select {
   height: 40px;
   border: 1px solid transparent;
   background: transparent;
-  color: #45799e;
+  color: #406f92;
   font-size: 12px;
   font-weight: 700;
   padding: 0 6px;
@@ -441,14 +441,14 @@ select {
 
 .al-user-role {
   display: block;
-  color: #6784a0;
+  color: #536d86;
   font-size: 11px;
   margin-top: 1px;
 }
 
 .al-user-branch {
   display: block;
-  color: #8097ad;
+  color: #556d84;
   font-size: 11px;
   margin: 8px 0 14px;
   min-height: 17px;
@@ -461,8 +461,8 @@ select {
   border-top: 1px solid #edf2f7;
   padding-top: 10px;
   gap: 5px;
-  color: #6685a0;
-  font-size: 10px;
+  color: #526c84;
+  font-size: 11px;
 }
 
 .al-user-bottom strong {
@@ -486,7 +486,7 @@ select {
 .al-activity-table th {
   padding: 14px 12px;
   background: #f6faff;
-  color: #65809d;
+  color: #546c85;
   text-transform: none;
   font-size: 11px;
   font-weight: 800;
@@ -519,7 +519,7 @@ select {
 
 .al-activity-table .al-time-cell {
   white-space: nowrap;
-  color: #748ea5;
+  color: #546d82;
   font-size: 11px;
 }
 
@@ -539,7 +539,7 @@ select {
   width: fit-content;
   border-radius: 20px;
   padding: 4px 9px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -578,14 +578,14 @@ select {
 .al-results-footer {
   margin-top: 13px;
   text-align: right;
-  color: #8397ab;
+  color: #576c80;
   font-size: 11px;
 }
 
 .al-footer-note {
   margin: 18px 0 0 171px;
   font-size: 11px;
-  color: #8b9db1;
+  color: #586c83;
 }
 
 /* Read-only detail and user history dialogs */
@@ -638,7 +638,7 @@ body.al-modal-open {
 .al-dialog-header p {
   margin: 0;
   font-size: 12px;
-  color: #7890a8;
+  color: #556c84;
 }
 
 .al-close-button {
@@ -708,7 +708,7 @@ body.al-modal-open {
   border: 0;
   padding: 5px 0;
   background: none;
-  color: #397ba9;
+  color: #336f98;
   font-size: 12px;
   font-weight: 750;
 }
@@ -743,7 +743,7 @@ body.al-modal-open {
 
 .al-person-profile small {
   display: block;
-  color: #728ea7;
+  color: #536d84;
   margin-top: 3px;
 }
 
@@ -763,7 +763,7 @@ body.al-modal-open {
 
 .al-user-modal-title small {
   font-size: 11px;
-  color: #8098ac;
+  color: #546d81;
 }
 
 .al-user-modal-search {
@@ -811,15 +811,15 @@ body.al-modal-open {
 
 .al-history-item small {
   display: block;
-  color: #8599ab;
-  font-size: 10px;
+  color: #586c7f;
+  font-size: 11px;
   margin-top: 5px;
 }
 
 .al-arrow {
   flex: 0 0 auto;
   font-size: 19px;
-  color: #9cb3c8;
+  color: #4d6d8b;
 }
 
 .al-meta-grid {
@@ -830,7 +830,7 @@ body.al-modal-open {
 }
 
 .al-meta-grid dt {
-  color: #8092a4;
+  color: #5a6c7e;
   font-size: 11px;
   margin-bottom: 4px;
 }
@@ -895,8 +895,8 @@ body.al-modal-open {
 .al-value small {
   display: block;
   margin-bottom: 4px;
-  font-size: 10px;
-  color: #8698a9;
+  font-size: 11px;
+  color: #596b7d;
 }
 
 .al-value strong {
@@ -906,12 +906,12 @@ body.al-modal-open {
 
 .al-change-arrow {
   font-size: 18px;
-  color: #7794ac;
+  color: #506c84;
 }
 
 .al-change-label {
   margin: 0 0 6px;
-  color: #6987a1;
+  color: #536d84;
   font-size: 11px;
   font-weight: 750;
 }
@@ -929,8 +929,8 @@ body.al-modal-open {
 .al-detail-actions .al-original-help {
   display: block;
   width: 100%;
-  font-size: 10px;
-  color: #8298ae;
+  font-size: 11px;
+  color: #556d84;
   text-align: right;
 }
 
@@ -939,12 +939,12 @@ body.al-modal-open {
   padding: 11px 13px;
   border: 1px dashed #d7e6f4;
   border-radius: 8px;
-  color: #587c9c;
+  color: #4d6c88;
   font-size: 11px;
 }
 
 .al-blank-modal {
-  color: #8198ae;
+  color: #556d84;
   text-align: center;
   padding: 28px 8px;
   font-size: 12px;
@@ -1051,7 +1051,7 @@ body.al-modal-open {
   }
 
   .al-stat .al-stat-date {
-    font-size: 10px;
+    font-size: 11px;
     line-height: 20px;
   }
 
@@ -1182,8 +1182,8 @@ ACTIVITY LOG — LAYOUT REVISIONS
   width: 100%;
   gap: 6px;
   margin-bottom: 14px;
-  color: #748ea5;
-  font-size: 10px;
+  color: #546d82;
+  font-size: 11px;
   text-align: left;
 }
 
@@ -1214,8 +1214,8 @@ ACTIVITY LOG — LAYOUT REVISIONS
 .al-user-last-action>span {
   display: block;
   margin-bottom: 3px;
-  color: #8499ad;
-  font-size: 10px;
+  color: #566c81;
+  font-size: 11px;
 }
 
 .al-user-last-action strong {
@@ -1513,7 +1513,7 @@ body.wm-sidebar-open .wm-sidebar-overlay {
 .wm-nav-label {
   margin: 0 10px 8px;
   color: #7698c0;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.5px;
 }
@@ -1755,7 +1755,7 @@ DATE PICKER — CLEAN DISPLAY
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #607b96;
+  color: #556d85;
   font-size: 16px;
   line-height: 1;
 }
@@ -1899,7 +1899,7 @@ Original cards, colors, forms and sidebar are preserved.
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: #607b96;
+  color: #556d85;
   font-size: 17px;
   line-height: 1;
 }
@@ -2051,8 +2051,8 @@ Original cards, colors, forms and sidebar are preserved.
 
 .al-calendar-weekdays span {
   padding: 6px 0;
-  color: #7990a8;
-  font-size: 10px;
+  color: #566c84;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -2493,7 +2493,7 @@ body.pw-sidebar-open {
   margin: 14px 0 6px;
   padding: 0 12px;
   color: #6f89b3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -2593,7 +2593,7 @@ body.pw-sidebar-open {
   border-radius: 50%;
   background: var(--pw-white);
   color: #0b5fb3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   flex: 0 0 28px;
 }
@@ -2617,7 +2617,7 @@ body.pw-sidebar-open {
 .pw-user-role {
   margin-top: 1px;
   color: #8fa8cf;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .pw-menu-btn:focus-visible,
@@ -3103,7 +3103,7 @@ body.pw-system :is(.heading, .page-header, .sa-heading-row, .im-heading-row, .th
 }
 
 body.pw-system :is(.page-subtitle, .sa-subtitle, .im-subtitle, .th-subtitle, .al-subtitle, .heading p) {
-  color: #617a96;
+  color: #566c85;
   font-size: var(--pw-control-font);
   line-height: 1.5;
 }
@@ -3277,7 +3277,7 @@ body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
 }
 
 body.pw-system .pw-search-field input::placeholder {
-  color: #73869c;
+  color: #64778d;
   opacity: 1;
 }
 
@@ -3311,7 +3311,7 @@ body.pw-system :is(.th-results-text, .pagination-info, #resultsFooter) {
   max-width: 100%;
   margin: 0;
   padding: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 12px;
   font-weight: 400;
   text-align: left;
@@ -3413,7 +3413,7 @@ body.pw-system :is(.pw-calendar-popup, .sa-calendar, .th-calendar, .al-calendar,
 
 .pw-cal-week {
   margin: 10px 0 6px;
-  color: #73869c;
+  color: #5a6b7f;
   font-size: 11px;
 }
 
@@ -3738,7 +3738,7 @@ body.pw-system .im-photo-copy>strong {
 }
 
 body.pw-system .im-photo-copy>small {
-  color: #617a96;
+  color: #566c85;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -3790,7 +3790,7 @@ body.pw-system #confirmModal .confirm-body h2 {
 
 body.pw-system #confirmModal .confirm-body p {
   margin: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -4273,4 +4273,29 @@ body.pw-system #userModal[data-view="history"] .al-dialog {
   align-items: center;
   justify-content: center;
   text-decoration: none;
+}
+
+/* V6-5 UI/UX: contrast and heading wrap overrides */
+body.pw-system :is(h1, h2, h3) { text-wrap: balance; }
+body.pw-system .pw-nav-section-label { color: #8aa4cc; }
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active .pw-nav-icon { filter: brightness(0); }
+
+/* Bright-blue controls and selected navigation. */
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save),
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save):is(:hover, :focus-visible) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active {
+  background-color: #3aacfd;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active,
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active .pw-nav-icon {
+  filter: brightness(0);
 }

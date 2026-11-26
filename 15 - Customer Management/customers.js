@@ -150,7 +150,7 @@
       dateStyle: 'medium',
       timeStyle: 'short',
       timeZone: 'Asia/Manila'
-    }).format(new Date(value.replace(' ', 'T') + '+08:00')) : 'No orders yet';
+    }).format(new Date(value.replace(' ', 'T') + '+08:00')).replace(/\s(?=[AP]M$)/i, '\u00a0') : 'No orders yet';
   }
 
   function formInput() {
@@ -228,7 +228,7 @@
   }
 
   function pagination(current, total, target, attribute) {
-    $(target).innerHTML = PW.pageWindow(current, total).map(page => {
+    $(target).innerHTML = PW.pageWindow(current, total, target === 'customerPageNumbers' ? 5 : 3).map(page => {
       if (page === 'gap') return '<span aria-hidden="true">…</span>';
       return `<button type="button" class="cm-button cm-page-number${page === current ? ' active' : ''}"
         ${attribute}="${page}" aria-label="Go to page ${page}"
@@ -259,7 +259,7 @@
         `${result.total.toLocaleString()} ${result.total === 1 ? 'customer' : 'customers'}${$('customerSearch').value.trim() ? ' found' : ' registered'}`;
       const first = result.total ? (result.page - 1) * result.perPage + 1 : 0;
       $('listSummary').textContent =
-        `Showing ${first}–${Math.min(result.page * result.perPage, result.total)} of ${result.total}`;
+        `Showing ${first.toLocaleString()}–${Math.min(result.page * result.perPage, result.total).toLocaleString()} of ${result.total.toLocaleString()}`;
       $('pageLabel').textContent =
         `${result.page} / ${Math.max(1, Math.ceil(result.total / result.perPage))}`;
       const pages = Math.max(1, Math.ceil(result.total / result.perPage));
@@ -288,6 +288,15 @@
       document.querySelector('.cm-detail-sidebar').scrollTop = 0;
       state.customer = null;
       $('detailsTitle').textContent = 'Customer Details';
+      const email = $('customerInformation').querySelector('.cm-email-value');
+      const canvas = document.createElement('canvas');
+      const measure = canvas.getContext('2d');
+      if (measure && email) {
+        measure.font = getComputedStyle(email).font;
+        // Keep a small right inset after the email. CSS caps the result on narrow screens.
+        const contentWidth = Math.ceil(measure.measureText(email.textContent).width);
+        $('customerDetails').style.setProperty('--cm-contact-width', Math.max(220, contentWidth + 40) + 'px');
+      }
       $('orderCount').textContent = 'Loading…';
       $('orderPagination').hidden = true;
       $('customerInformation').textContent = '';
@@ -299,7 +308,7 @@
     error('detailsError');
     if (!$('customerDetails').open) $('customerDetails').showModal();
     try {
-      const result = await PW.request('GET', 'customers/' + id + '?page=' + page);
+      const result = await PW.request('GET', 'customers/' + id + '?perPage=5&page=' + page);
       if (request !== state.detailRequest || !$('customerDetails').open) return;
       const c = result.customer;
       state.customer = c;
@@ -316,6 +325,15 @@
         `<div><dt>${esc(label)}</dt><dd${label === 'Email address' ?
           ` class="cm-email-value" title="${esc(value || 'Not provided')}"` : ''}>${esc(value || 'Not provided')}</dd></div>`
       ).join('');
+      const email = $('customerInformation').querySelector('.cm-email-value');
+      const canvas = document.createElement('canvas');
+      const measure = canvas.getContext('2d');
+      if (measure && email) {
+        measure.font = getComputedStyle(email).font;
+        // Keep a small right inset after the email. CSS caps the result on narrow screens.
+        const contentWidth = Math.ceil(measure.measureText(email.textContent).width);
+        $('customerDetails').style.setProperty('--cm-contact-width', Math.max(220, contentWidth + 40) + 'px');
+      }
       $('orderCount').textContent =
         `${c.totalOrders} recorded ${c.totalOrders === 1 ? 'order' : 'orders'}`;
       $('customerOrders').innerHTML = result.orders.length ? result.orders.map((order, index) => {
@@ -351,7 +369,16 @@
           $('nextOrders').disabled = !nextPageAvailable;
           $('editCustomer').disabled = $('deleteCustomer').disabled = false;
         } else {
-          $('orderCount').textContent = '';
+          const email = $('customerInformation').querySelector('.cm-email-value');
+      const canvas = document.createElement('canvas');
+      const measure = canvas.getContext('2d');
+      if (measure && email) {
+        measure.font = getComputedStyle(email).font;
+        // Keep a small right inset after the email. CSS caps the result on narrow screens.
+        const contentWidth = Math.ceil(measure.measureText(email.textContent).width);
+        $('customerDetails').style.setProperty('--cm-contact-width', Math.max(220, contentWidth + 40) + 'px');
+      }
+      $('orderCount').textContent = '';
           $('customerOrders').textContent = '';
         }
       }
@@ -422,7 +449,9 @@
     e.preventDefault();
     if (state.busy) return;
     state.busy = true;
+    const saveLabel = $('saveCustomer').textContent;
     $('saveCustomer').disabled = true;
+    $('saveCustomer').textContent = 'Saving…';
     error('formError');
     const editing = state.editing;
     try {
@@ -448,6 +477,7 @@
     } finally {
       state.busy = false;
       $('saveCustomer').disabled = false;
+      $('saveCustomer').textContent = saveLabel;
     }
   });
   $('deleteCustomer').onclick = async () => {
@@ -457,7 +487,9 @@
         `Remove ${c.name} from the customer list and future POS selection? Their recorded orders will be preserved.`,
         'Delete Customer')) return;
     state.busy = true;
+    const deleteLabel = $('deleteCustomer').textContent;
     $('deleteCustomer').disabled = true;
+    $('deleteCustomer').textContent = 'Deleting…';
     try {
       await PW.request('DELETE', 'customers/' + c.id, {
         version: c.version
@@ -474,6 +506,7 @@
     } finally {
       state.busy = false;
       $('deleteCustomer').disabled = !state.customer;
+      $('deleteCustomer').textContent = deleteLabel;
     }
   };
   $('previousPage').onclick = () => {

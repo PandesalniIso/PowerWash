@@ -9,7 +9,7 @@ Self-contained page with the original WASHME sidebar style.
   --ice: #eaf5fe;
   --background: #f4f8fb;
   --line: #dfe7ee;
-  --muted: #7990a8;
+  --muted: #566c84;
   --ink: #142c4c;
   --white: #ffffff;
   --shadow: 0 8px 28px rgba(23, 53, 88, 0.05);
@@ -175,7 +175,7 @@ select:focus {
 .im-subtitle {
   margin: 0;
   font-size: 14px;
-  color: #7895bb;
+  color: #4c6c96;
 }
 
 /* Main content: left-side categories and administrative item list. */
@@ -241,7 +241,7 @@ select:focus {
 .im-catalog-header p {
   margin: 0;
   font-size: 12px;
-  color: #7990a8;
+  color: #566c84;
 }
 
 .im-item-count {
@@ -266,7 +266,7 @@ select:focus {
   border-radius: 0;
   padding: 10px 2px 12px;
   background: transparent;
-  color: #6f86a1;
+  color: #566b84;
   font-size: 12px;
   font-weight: 700;
 }
@@ -310,7 +310,7 @@ select:focus {
   padding: 9px 10px;
   border: none;
   background: transparent;
-  color: #4c78a2;
+  color: #456e94;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -383,7 +383,7 @@ select:focus {
 
 .im-item-description {
   margin: 0 0 10px;
-  color: #7890a9;
+  color: #556c85;
   font-size: 12px;
 }
 
@@ -393,7 +393,7 @@ select:focus {
   gap: 7px 13px;
   flex-wrap: wrap;
   font-size: 11px;
-  color: #57789a;
+  color: #4f6d8b;
 }
 
 .im-item-price {
@@ -404,8 +404,8 @@ select:focus {
 
 .im-item-price-hint {
   display: block;
-  color: #7890a9;
-  font-size: 10px;
+  color: #556c85;
+  font-size: 11px;
   font-weight: 500;
 }
 
@@ -429,7 +429,7 @@ select:focus {
   gap: 4px;
   padding: 4px 9px;
   border-radius: 20px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -440,7 +440,7 @@ select:focus {
 
 .im-status-inactive {
   background: #edf2f8;
-  color: #60758e;
+  color: #596c83;
 }
 
 .im-status-setup {
@@ -478,7 +478,7 @@ select:focus {
 
 .im-footer-label small {
   font-size: 11px;
-  color: #6483a3;
+  color: #526d8a;
 }
 
 .im-icon-button {
@@ -594,7 +594,7 @@ select:focus {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #367fad;
+  color: #2f6f98;
   font-weight: 700;
   font-size: 11px;
 }
@@ -654,7 +654,7 @@ body.im-modal-open {
 .im-dialog-header p {
   margin: 0;
   font-size: 12px;
-  color: #7890a8;
+  color: #556c84;
 }
 
 #itemForm {
@@ -687,13 +687,13 @@ body.im-modal-open {
   margin: 0 0 6px;
   font-size: 11px;
   font-weight: 750;
-  color: #607a96;
+  color: #556c85;
 }
 
 .im-field-label span,
 .im-optional {
   font-weight: 500;
-  color: #94a4b5;
+  color: #596c80;
 }
 
 .im-fields-two {
@@ -736,7 +736,7 @@ body.im-modal-open {
   border: 1px dashed #aacde8;
   border-radius: 10px;
   background: #eff8ff;
-  color: #8baac5;
+  color: #476d8e;
   font-size: 14px;
   font-weight: 800;
 }
@@ -756,8 +756,8 @@ body.im-modal-open {
 .im-upload-row small {
   display: block;
   margin-top: 6px;
-  color: #8ca0b6;
-  font-size: 10px;
+  color: #546c85;
+  font-size: 11px;
 }
 
 .im-fieldset {
@@ -776,7 +776,7 @@ body.im-modal-open {
 
 .im-fieldset p {
   margin: 0 0 11px;
-  color: #8396a9;
+  color: #586c7f;
   font-size: 11px;
 }
 
@@ -825,7 +825,7 @@ input[type="checkbox"] {
 
 .im-form-section p {
   margin: 0 0 13px;
-  color: #8396ab;
+  color: #586c82;
   font-size: 11px;
 }
 
@@ -894,7 +894,7 @@ input[type="checkbox"] {
 
 .im-option-card summary {
   cursor: pointer;
-  color: #3f7aab;
+  color: #396e9a;
   font-size: 11px;
   font-weight: 750;
 }
@@ -908,8 +908,8 @@ input[type="checkbox"] {
 
 .im-option-override-grid label {
   display: block;
-  color: #647f9a;
-  font-size: 10px;
+  color: #566d84;
+  font-size: 11px;
 }
 
 .im-option-override-grid input {
@@ -939,7 +939,7 @@ input[type="checkbox"] {
 
 .im-field-help {
   margin: 10px 0 0;
-  color: #8396aa;
+  color: #586c81;
   font-size: 11px;
 }
 
@@ -959,9 +959,9 @@ input[type="checkbox"] {
 
 .im-laundry-panel-label {
   margin-bottom: 12px;
-  color: #7890a9;
+  color: #556c85;
   text-transform: uppercase;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.06em;
 }
@@ -993,8 +993,8 @@ input[type="checkbox"] {
 }
 
 .im-laundry-type-button small {
-  color: #6b99c0;
-  font-size: 10px;
+  color: #3f6e95;
+  font-size: 11px;
 }
 
 .im-add-type {
@@ -1015,7 +1015,7 @@ input[type="checkbox"] {
 
 .im-laundry-placeholder {
   padding: 35px 10px;
-  color: #8498ad;
+  color: #607891;
   text-align: center;
   font-size: 12px;
 }
@@ -1037,7 +1037,7 @@ input[type="checkbox"] {
 
 .im-laundry-editor-header p {
   margin: 3px 0 0;
-  color: #8295a9;
+  color: #596c81;
   font-size: 11px;
 }
 
@@ -1063,7 +1063,7 @@ input[type="checkbox"] {
 .im-pricing-table th {
   padding: 10px 8px;
   border-bottom: 1px solid #dce7f0;
-  color: #64809a;
+  color: #556d83;
   text-align: left;
   font-size: 11px;
 }
@@ -1095,7 +1095,7 @@ input[type="checkbox"] {
 }
 
 .im-pricing-table .im-unavailable {
-  color: #9aacbc;
+  color: #566d81;
 }
 
 /* ORIGINAL SIDEBAR RULES — from Transaction History CSS */
@@ -1259,7 +1259,7 @@ body.wm-sidebar-open .wm-sidebar-overlay {
 .wm-nav-label {
   margin: 0 10px 8px;
   color: #7698c0;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.5px;
 }
@@ -1606,7 +1606,7 @@ SIMPLIFIED BRANCH SETTINGS
 .im-branch-picker {
   display: block;
   margin-bottom: 12px;
-  color: #607a96;
+  color: #556c85;
   font-size: 11px;
   font-weight: 700;
 }
@@ -1637,7 +1637,7 @@ SIMPLIFIED BRANCH SETTINGS
 .im-branch-product-grid label {
   display: block;
   min-width: 0;
-  color: #6f87a0;
+  color: #566c83;
   font-size: 11px;
   font-weight: 650;
 }
@@ -1762,7 +1762,7 @@ Messages appear directly beneath invalid fields.
 
 .im-pricing-table td .im-inline-error {
   max-width: 170px;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .im-upload-row .im-inline-error {
@@ -1888,7 +1888,7 @@ Only Item Management elements; existing colors and flows stay.
   margin: 0 0 2px;
   font-size: 12px;
   font-weight: 700;
-  color: #6b83a1;
+  color: #566c88;
 }
 
 .im-skeleton-row {
@@ -2505,7 +2505,7 @@ body.pw-sidebar-open {
   margin: 14px 0 6px;
   padding: 0 12px;
   color: #6f89b3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -2605,7 +2605,7 @@ body.pw-sidebar-open {
   border-radius: 50%;
   background: var(--pw-white);
   color: #0b5fb3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   flex: 0 0 28px;
 }
@@ -2629,7 +2629,7 @@ body.pw-sidebar-open {
 .pw-user-role {
   margin-top: 1px;
   color: #8fa8cf;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .pw-menu-btn:focus-visible,
@@ -3089,7 +3089,7 @@ body.pw-system :is(.heading, .page-header, .sa-heading-row, .im-heading-row, .th
 }
 
 body.pw-system :is(.page-subtitle, .sa-subtitle, .im-subtitle, .th-subtitle, .al-subtitle, .heading p) {
-  color: #617a96;
+  color: #566c85;
   font-size: var(--pw-control-font);
   line-height: 1.5;
 }
@@ -3263,7 +3263,7 @@ body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
 }
 
 body.pw-system .pw-search-field input::placeholder {
-  color: #73869c;
+  color: #64778d;
   opacity: 1;
 }
 
@@ -3297,7 +3297,7 @@ body.pw-system :is(.th-results-text, .pagination-info, #resultsFooter) {
   max-width: 100%;
   margin: 0;
   padding: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 12px;
   font-weight: 400;
   text-align: left;
@@ -3399,7 +3399,7 @@ body.pw-system :is(.pw-calendar-popup, .sa-calendar, .th-calendar, .al-calendar,
 
 .pw-cal-week {
   margin: 10px 0 6px;
-  color: #73869c;
+  color: #5a6b7f;
   font-size: 11px;
 }
 
@@ -3724,7 +3724,7 @@ body.pw-system .im-photo-copy>strong {
 }
 
 body.pw-system .im-photo-copy>small {
-  color: #617a96;
+  color: #566c85;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -3776,7 +3776,7 @@ body.pw-system #confirmModal .confirm-body h2 {
 
 body.pw-system #confirmModal .confirm-body p {
   margin: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -4129,46 +4129,131 @@ textarea[readonly] {
 }
 
 .im-type-settings {
+  width: min(450px, calc(100vw - 24px));
+  max-height: min(640px, calc(100dvh - 24px));
+  margin: auto;
+  padding: 0;
   border: 1px solid #d5e5f6;
-  border-radius: 16px;
-  padding: 24px;
-  width: min(450px, calc(100vw - 32px));
+  border-radius: 12px;
+  background: #fff;
   color: #102e60;
-  max-height: 85vh;
-  overflow: auto;
+  overflow: hidden;
+}
+
+.im-type-settings[open] {
+  display: flex;
+  flex-direction: column;
 }
 
 .im-type-settings::backdrop {
   background: #12305277;
 }
 
-.im-type-settings label {
+#typeSettingsForm {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  min-height: 0;
+  margin: 0;
+}
+
+.im-type-settings-header {
+  flex-shrink: 0;
+  padding: 18px 20px 0;
+}
+
+.im-type-settings-header h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.im-type-settings-body {
   display: grid;
-  gap: 8px;
-  margin: 18px 0;
+  gap: 14px;
+  min-height: 0;
+  padding: 18px 20px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.im-type-settings-body::-webkit-scrollbar {
+  display: none;
+}
+
+.im-type-settings-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.im-type-settings label {
+  margin: 0;
   font-size: 13px;
   font-weight: 600;
 }
 
 .im-type-settings :is(input, select) {
-  padding: 12px;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
   border: 1px solid #c6d9f0;
   border-radius: 8px;
-  width: 100%;
+  background-color: #fff;
   font: inherit;
 }
 
+/* One border in both states avoids a residual outer focus line after blur. */
+body.pw-system .im-type-settings :is(input, select),
+body.pw-system .im-type-settings :is(input, select):is(:focus, :focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+body.pw-system .im-type-settings :is(input, select):is(:focus, :focus-visible) {
+  border-color: #1678bd;
+}
+
 .im-type-settings small {
+  color: #586c83;
+  font-size: 11px;
   font-weight: 400;
-  color: #657c97;
+  line-height: 1.5;
 }
 
 #typeSettingsError {
+  margin: 0;
   color: #c73535;
+}
+
+#typeSettingsError:empty {
+  display: none;
+}
+
+.im-type-settings-delete {
+  padding-top: 4px;
 }
 
 #deleteTypeButton {
   color: #b12424;
+}
+
+#typeDeleteConfirmation {
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+#typeDeleteConfirmation p {
+  margin: 0 0 8px;
+}
+
+.im-type-settings .im-dialog-actions {
+  flex-shrink: 0;
+  padding: 12px 20px;
 }
 
 /* Bundle return requirement uses the existing form controls and accent. */
@@ -4290,4 +4375,106 @@ body.pw-system :is(.pw-select-trigger, .pw-date-trigger, .report-date-trigger,
 body.pw-system .im-dialog-wide {
   width: min(860px, calc(50vw + 160px), calc(100vw - 32px));
   max-height: calc(100dvh - 40px);
+}
+
+/* V6-5 UI/UX: contrast and heading wrap overrides */
+body.pw-system :is(h1, h2, h3) { text-wrap: balance; }
+body.pw-system .pw-nav-section-label { color: #8aa4cc; }
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active .pw-nav-icon { filter: brightness(0); }
+
+/* Bright-blue controls and selected navigation. */
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save),
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save):is(:hover, :focus-visible) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active {
+  background-color: #3aacfd;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active,
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active .pw-nav-icon {
+  filter: brightness(0);
+}
+
+body.pw-system :is(.im-item-picture, .im-image-preview) > img[src*="/custom-product-placeholders/"] {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+
+body.pw-system .im-image-preview:has(> img[src*="/custom-product-placeholders/"]) {
+  background: #ebf5ff;
+}
+
+/* Laundry pricing shares space with the type list on wide screens. */
+body.pw-system #laundryModal .im-dialog {
+  width: min(960px, calc(100vw - 32px));
+  max-height: min(720px, calc(100dvh - 32px));
+}
+#laundryModal :is(.im-dialog-header, .im-dialog-body, .im-dialog-actions) { padding: 16px clamp(14px, 2vw, 24px); }
+#laundryModal .im-dialog-header h2 { font-size: 18px; }
+#laundryModal .im-dialog-header,
+#laundryModal .im-dialog-actions { flex-shrink: 0; }
+#laundryModal .im-dialog-body {
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+#laundryModal .im-dialog-body::-webkit-scrollbar { display: none; }
+#laundryModal .im-laundry-layout {
+  grid-template-columns: clamp(184px, 22%, 216px) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 24px);
+}
+#laundryModal .im-laundry-types-panel {
+  min-width: 0;
+  padding: 14px;
+}
+#laundryModal .im-laundry-type-list {
+  gap: 5px;
+}
+#laundryModal .im-laundry-type-button {
+  padding: 9px 10px;
+}
+#laundryModal .im-add-type {
+  margin-top: 16px;
+  padding-top: 14px;
+  gap: 8px;
+}
+#laundryModal .im-laundry-editor-header { margin-bottom: 10px; gap: 8px; flex-wrap: nowrap; }
+#laundryModal .im-laundry-editor-header > div { min-width: 0; }
+#laundryModal .im-inline-notice { margin-block: 14px; padding: 12px; font-size: 13px; }
+#laundryModal .im-table-scroll { overflow: visible; margin-top: 10px; }
+#laundryModal .im-pricing-table { min-width: 0; table-layout: fixed; width: 100%; }
+#laundryModal .im-pricing-table :is(th, td) { padding: 12px 6px; overflow-wrap: anywhere; }
+#laundryModal .im-pricing-table :is(th, td):first-child { width: 78px; text-align: center; }
+#laundryModal .im-pricing-table :is(th, td):nth-child(2) { width: 29%; }
+#laundryModal .im-pricing-table input[type=number] {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  padding: 7px 5px;
+  font-size: 12px;
+}
+#laundryModal .im-pricing-table :is(input[data-capacity], input[data-rule-price]) {
+  width: min(100%, 8rem);
+  padding-inline: 9px;
+}
+#laundryModal .im-pricing-table input[type=checkbox] { min-width: 0; }
+#laundrySettingsButton { width: 32px; height: 32px; padding: 6px; flex-shrink: 0; }
+#laundrySettingsButton img { display: block; width: 18px; height: 18px; filter: brightness(0) saturate(100%); }
+@media (max-width: 720px) {
+  #laundryModal .im-laundry-layout { grid-template-columns: minmax(0, 1fr); }
+  #laundryModal .im-laundry-type-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #laundryModal .im-pricing-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #laundryModal .im-pricing-table,
+  #laundryModal .im-pricing-table tbody { display: block; }
+  #laundryModal .im-pricing-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px 0; border-bottom: 1px solid #dfe7ee; }
+  #laundryModal .im-pricing-table :is(td:first-child, td:nth-child(2), td) { width: auto; min-width: 0; border: 0; text-align: left; }
+  #laundryModal .im-pricing-table td::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 11px; color: #526d89; }
 }

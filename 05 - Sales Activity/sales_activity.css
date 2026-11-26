@@ -7,7 +7,7 @@ Standalone CSS: Page + Sidebar
   --blue: #32b3f2;
   --bg: #f4f8fb;
   --line: #dfe7ee;
-  --muted: #7990a8;
+  --muted: #566c84;
   --ink: #142c4c;
   --white: #ffffff;
   --shadow: 0 8px 28px rgba(23, 53, 88, 0.05);
@@ -202,7 +202,7 @@ body.wm-sidebar-open .wm-sidebar-overlay {
 .wm-nav-label {
   margin: 0 10px 8px;
   color: #7698c0;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.5px;
 }
@@ -366,7 +366,7 @@ PAGE HEADING AND FILTERS
 
 .sa-subtitle {
   margin: 0;
-  color: #7895bb;
+  color: #4c6c96;
   font-size: 14px;
 }
 
@@ -456,7 +456,7 @@ CARDS
 
 .sa-summary-card h2 {
   margin: 0 0 9px;
-  color: #6b8db8;
+  color: #496c98;
   font-size: 12px;
   font-weight: 700;
 }
@@ -476,7 +476,7 @@ CARDS
 
 .sa-summary-description {
   margin: 0;
-  color: #7895bb;
+  color: #4c6c96;
   font-size: 11px;
 }
 
@@ -504,7 +504,7 @@ SALES COMPARISON
 
 .sa-section-title p {
   margin: 0;
-  color: #7895bb;
+  color: #4c6c96;
   font-size: 12px;
 }
 
@@ -516,7 +516,7 @@ SALES COMPARISON
 }
 
 .sa-comparison-controls label {
-  color: #7895bb;
+  color: #4c6c96;
   font-size: 12px;
   font-weight: 650;
 }
@@ -544,7 +544,7 @@ SALES COMPARISON
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #6b8db8;
+  color: #496c98;
   font-size: 11px;
   font-weight: 600;
 }
@@ -596,7 +596,7 @@ SALES COMPARISON
 }
 
 .sa-comparison-versus {
-  color: #7895bb;
+  color: #4c6c96;
   font-size: 13px;
   font-weight: 750;
 }
@@ -609,7 +609,7 @@ SALES COMPARISON
 
 .sa-result-item p {
   margin: 0 0 7px;
-  color: #7895bb;
+  color: #4c6c96;
   font-size: 12px;
   font-weight: 650;
 }
@@ -632,7 +632,7 @@ SALES COMPARISON
 .sa-result-note {
   display: block;
   margin-top: 3px;
-  color: #7895bb;
+  color: #4c6c96;
   font-size: 11px;
 }
 
@@ -716,7 +716,7 @@ PAYMENT COLLECTION AND PAYMENT METHODS
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #7895bb;
+  color: #4c6c96;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -728,7 +728,7 @@ PAYMENT COLLECTION AND PAYMENT METHODS
 
 .sa-card-footnote {
   margin: 10px 0 0;
-  color: #7895bb;
+  color: #4c6c96;
   font-size: 11px;
 }
 
@@ -1105,8 +1105,8 @@ Existing dashboard, cards, sidebar and comparison styles are unchanged.
 
 .sa-calendar-weekdays span {
   padding: 6px 0;
-  color: #7990a8;
-  font-size: 10px;
+  color: #566c84;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -1556,7 +1556,7 @@ body.sa-data-reveal .sa-summary-card:nth-child(3) {
   display: none;
   margin: 5px 0 0;
   font-size: 11px;
-  color: #7895bb;
+  color: #4c6c96;
 }
 
 @media (max-width: 600px) {
@@ -1771,7 +1771,7 @@ body.pw-sidebar-open {
   margin: 14px 0 6px;
   padding: 0 12px;
   color: #6f89b3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -1871,7 +1871,7 @@ body.pw-sidebar-open {
   border-radius: 50%;
   background: var(--pw-white);
   color: #0b5fb3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   flex: 0 0 28px;
 }
@@ -1895,7 +1895,7 @@ body.pw-sidebar-open {
 .pw-user-role {
   margin-top: 1px;
   color: #8fa8cf;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .pw-menu-btn:focus-visible,
@@ -2351,7 +2351,7 @@ body.pw-system :is(.heading, .page-header, .sa-heading-row, .im-heading-row, .th
 }
 
 body.pw-system :is(.page-subtitle, .sa-subtitle, .im-subtitle, .th-subtitle, .al-subtitle, .heading p) {
-  color: #617a96;
+  color: #566c85;
   font-size: var(--pw-control-font);
   line-height: 1.5;
 }
@@ -2525,7 +2525,7 @@ body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
 }
 
 body.pw-system .pw-search-field input::placeholder {
-  color: #73869c;
+  color: #64778d;
   opacity: 1;
 }
 
@@ -2559,7 +2559,7 @@ body.pw-system :is(.th-results-text, .pagination-info, #resultsFooter) {
   max-width: 100%;
   margin: 0;
   padding: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 12px;
   font-weight: 400;
   text-align: left;
@@ -2661,7 +2661,7 @@ body.pw-system :is(.pw-calendar-popup, .sa-calendar, .th-calendar, .al-calendar,
 
 .pw-cal-week {
   margin: 10px 0 6px;
-  color: #73869c;
+  color: #5a6b7f;
   font-size: 11px;
 }
 
@@ -2986,7 +2986,7 @@ body.pw-system .im-photo-copy>strong {
 }
 
 body.pw-system .im-photo-copy>small {
-  color: #617a96;
+  color: #566c85;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -3038,7 +3038,7 @@ body.pw-system #confirmModal .confirm-body h2 {
 
 body.pw-system #confirmModal .confirm-body p {
   margin: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -3271,4 +3271,29 @@ body.pw-system :is(.pw-select-trigger, .pw-date-trigger, .report-date-trigger,
   outline: none !important;
   border-color: #258ed8;
   box-shadow: 0 0 0 1px #258ed8 !important;
+}
+
+/* V6-5 UI/UX: contrast and heading wrap overrides */
+body.pw-system :is(h1, h2, h3) { text-wrap: balance; }
+body.pw-system .pw-nav-section-label { color: #8aa4cc; }
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active .pw-nav-icon { filter: brightness(0); }
+
+/* Bright-blue controls and selected navigation. */
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save),
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save):is(:hover, :focus-visible) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active {
+  background-color: #3aacfd;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active,
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active .pw-nav-icon {
+  filter: brightness(0);
 }

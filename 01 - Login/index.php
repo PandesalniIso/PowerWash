@@ -15,7 +15,7 @@ require_once __DIR__ . '/../app/bootstrap.php';
   -->
     <meta name="csrf-token" content="">
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
-    <link rel="stylesheet" href="style.css?v=6.4">
+    <link rel="stylesheet" href="style.css?v=6.7">
   </head>
   <body data-pw-page="login">
     <main class="app">
@@ -157,6 +157,6 @@ require_once __DIR__ . '/../app/bootstrap.php';
         </section>
       </section>
     </main>
-    <script src="../shared/powerwash.js?v=6.4" data-page-script="script.js?v=6.4"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="script.js?v=6.7"></script>
   </body>
 </html>

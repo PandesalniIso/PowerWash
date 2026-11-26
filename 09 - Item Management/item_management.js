@@ -840,7 +840,7 @@ window.PW_sharedSelect = function(config) {
   ===================================================== */
   function openItemForm(item = null) {
     editingItemId = item?.id || null;
-    itemImageData = item?.image || "";
+    itemImageData = PW.isProductPlaceholder(item?.image) ? "" : item?.image || "";
     imageUploadError = false;
     $("itemForm").querySelectorAll("input, select, textarea, button").forEach(control => {
       control.disabled = false;
@@ -1224,13 +1224,41 @@ window.PW_sharedSelect = function(config) {
       dialog.className = 'im-type-settings';
       document.body.appendChild(dialog);
     }
-    dialog.innerHTML =
-      `<form id="typeSettingsForm"><h2>Laundry Type Settings</h2>
-      <label>Name<input id="typeSettingsName" required maxlength="60" value="${escapeHTML(type.name)}"></label>
-      <label>Pricing Setup<select id="typeSettingsMethod"><option value="load">Per load · Weight limit</option><option value="load-unlimited">Per load · No weight input</option><option value="size">By size / variant</option></select></label>
-      <label id="typeVariantsWrap">Sizes / variants<input id="typeSettingsVariants" value="${escapeHTML((type.variants||COMFORTER_SIZES).join(', '))}"><small>Separate names with commas. Existing prices are retained for matching sizes; new sizes start with the first existing price.</small></label>
-      <p id="typeSettingsError" role="alert"></p><button type="button" id="deleteTypeButton" class="im-btn im-btn-outline">Delete Type</button>
-      <div class="im-dialog-actions"><button type="button" id="closeTypeSettings" class="im-btn im-btn-outline">Close</button><button type="submit" class="im-btn im-btn-primary">Save Changes</button></div></form>`;
+    dialog.setAttribute('aria-labelledby', 'typeSettingsTitle');
+    dialog.innerHTML = `
+      <form id="typeSettingsForm">
+        <header class="im-type-settings-header">
+          <h2 id="typeSettingsTitle">Laundry Type Settings</h2>
+        </header>
+        <div class="im-type-settings-body">
+          <div class="im-type-settings-field">
+            <label for="typeSettingsName">Name</label>
+            <input id="typeSettingsName" required maxlength="60" value="${escapeHTML(type.name)}">
+          </div>
+          <div class="im-type-settings-field">
+            <label for="typeSettingsMethod">Pricing Setup</label>
+            <select id="typeSettingsMethod">
+              <option value="load">Per load · Weight limit</option>
+              <option value="load-unlimited">Per load · No weight input</option>
+              <option value="size">By size / variant</option>
+            </select>
+          </div>
+          <div id="typeVariantsWrap" class="im-type-settings-field">
+            <label for="typeSettingsVariants">Sizes / variants</label>
+            <input id="typeSettingsVariants" aria-describedby="typeSettingsHelp"
+              value="${escapeHTML((type.variants || COMFORTER_SIZES).join(', '))}">
+            <small id="typeSettingsHelp">Separate names with commas. Existing prices are retained for matching sizes; new sizes start with the first existing price.</small>
+          </div>
+          <p id="typeSettingsError" role="alert"></p>
+          <div class="im-type-settings-delete">
+            <button type="button" id="deleteTypeButton" class="im-btn im-btn-outline">Delete Type</button>
+          </div>
+        </div>
+        <div class="im-dialog-actions">
+          <button type="button" id="closeTypeSettings" class="im-btn im-btn-outline">Close</button>
+          <button type="submit" class="im-btn im-btn-primary">Save Changes</button>
+        </div>
+      </form>`;
     $('typeSettingsMethod').value = type.defaultMethod || 'load';
     const update = () => $('typeVariantsWrap').hidden = $('typeSettingsMethod').value !== 'size';
     update();
@@ -1456,6 +1484,10 @@ window.PW_sharedSelect = function(config) {
               </tr>
           `;
     }).join("");
+    const pricingLabels = [...$("laundryPricingHead").querySelectorAll('th')].map(th => th.textContent.trim());
+    $("laundryPricingBody").querySelectorAll('tr').forEach(row => {
+      [...row.cells].forEach((cell, index) => cell.dataset.label = pricingLabels[index]);
+    });
     $("laundryMethodHelp").textContent = method === "size" ?
       "Choose the branches that offer this laundry type, then set their size prices." :
       "Choose the branches that offer this type, then set their maximum load and price.";

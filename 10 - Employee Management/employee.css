@@ -5,7 +5,7 @@
   --sky: #9fd5f7;
   --bg: #f1f5fb;
   --card: #ffffff;
-  --muted: #7b8db0;
+  --muted: #566a90;
   --line: #e6ecf5;
   --pill: #dff1ff;
   --ease: cubic-bezier(.4, 0, .2, 1);
@@ -209,7 +209,7 @@ button {
 }
 
 .nav-group {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: .08em;
   text-transform: uppercase;
   color: #6f87b4;
@@ -616,7 +616,7 @@ button {
 }
 
 .bar-col .name {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   text-align: center;
   height: 26px;
@@ -713,7 +713,7 @@ td:not(:first-child) {
 
 thead th {
   text-align: left;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1034,7 +1034,7 @@ Gumagamit ng style.css ng Branch Management bilang base.
 
 .emp-cell small {
   display: block;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
   font-weight: 400;
   margin-top: 1px;
@@ -1046,7 +1046,7 @@ Gumagamit ng style.css ng Branch Management bilang base.
 
 .status {
   display: inline-block;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -1062,7 +1062,7 @@ Gumagamit ng style.css ng Branch Management bilang base.
 
 .status--inactive {
   background: #eceff5;
-  color: #8392af;
+  color: #5a6b8b;
 }
 
 .status--pending {
@@ -1078,7 +1078,7 @@ Gumagamit ng style.css ng Branch Management bilang base.
   gap: 6px;
   padding: 4px 10px;
   border-radius: 99px;
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.2;
   font-weight: 700;
   white-space: nowrap;
@@ -1104,7 +1104,7 @@ Gumagamit ng style.css ng Branch Management bilang base.
 
 .online-status--offline {
   background: #f0f2f6;
-  color: #61718b;
+  color: #5c6b83;
 }
 
 .online-status--offline i {
@@ -1293,7 +1293,7 @@ Gumagamit ng style.css ng Branch Management bilang base.
 .field label,
 .section-label {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .07em;
   text-transform: uppercase;
@@ -1319,7 +1319,7 @@ Gumagamit ng style.css ng Branch Management bilang base.
 }
 
 .field input::placeholder {
-  color: #a3b1cb;
+  color: #5d76a3;
 }
 
 .field input:hover,
@@ -1347,7 +1347,7 @@ Gumagamit ng style.css ng Branch Management bilang base.
 
 .field select:invalid,
 .field select:has(option[value=""]:checked) {
-  color: #a3b1cb;
+  color: #546b95;
 }
 
 .field select:disabled {
@@ -1708,7 +1708,7 @@ Gumagamit ng style.css ng Branch Management bilang base.
 
 .pitem small {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .07em;
   text-transform: uppercase;
@@ -1879,7 +1879,7 @@ The menu is fixed outside the scrollable modal, avoiding clipping.
 }
 
 .emp-choice-value.is-placeholder {
-  color: #6b7fa3;
+  color: #61769b;
   font-weight: 500;
 }
 
@@ -2253,7 +2253,7 @@ body.pw-sidebar-open {
   margin: 14px 0 6px;
   padding: 0 12px;
   color: #6f89b3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -2353,7 +2353,7 @@ body.pw-sidebar-open {
   border-radius: 50%;
   background: var(--pw-white);
   color: #0b5fb3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   flex: 0 0 28px;
 }
@@ -2377,7 +2377,7 @@ body.pw-sidebar-open {
 .pw-user-role {
   margin-top: 1px;
   color: #8fa8cf;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .pw-menu-btn:focus-visible,
@@ -2843,7 +2843,7 @@ body.pw-system :is(.heading, .page-header, .sa-heading-row, .im-heading-row, .th
 }
 
 body.pw-system :is(.page-subtitle, .sa-subtitle, .im-subtitle, .th-subtitle, .al-subtitle, .heading p) {
-  color: #617a96;
+  color: #566c85;
   font-size: var(--pw-control-font);
   line-height: 1.5;
 }
@@ -3017,7 +3017,7 @@ body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
 }
 
 body.pw-system .pw-search-field input::placeholder {
-  color: #73869c;
+  color: #64778d;
   opacity: 1;
 }
 
@@ -3051,7 +3051,7 @@ body.pw-system :is(.th-results-text, .pagination-info, #resultsFooter) {
   max-width: 100%;
   margin: 0;
   padding: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 12px;
   font-weight: 400;
   text-align: left;
@@ -3153,7 +3153,7 @@ body.pw-system :is(.pw-calendar-popup, .sa-calendar, .th-calendar, .al-calendar,
 
 .pw-cal-week {
   margin: 10px 0 6px;
-  color: #73869c;
+  color: #5a6b7f;
   font-size: 11px;
 }
 
@@ -3478,7 +3478,7 @@ body.pw-system .im-photo-copy>strong {
 }
 
 body.pw-system .im-photo-copy>small {
-  color: #617a96;
+  color: #566c85;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -3530,7 +3530,7 @@ body.pw-system #confirmModal .confirm-body h2 {
 
 body.pw-system #confirmModal .confirm-body p {
   margin: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -3926,4 +3926,31 @@ body.pw-system :is(.pw-select-trigger, .pw-date-trigger, .report-date-trigger,
 body.pw-system .modal-overlay .modal {
   width: min(520px, calc(20vw + 240px), calc(100vw - 32px));
   max-height: calc(100dvh - 40px);
+}
+
+/* V6-5 UI/UX: contrast and heading wrap overrides */
+body.pw-system :is(h1, h2, h3) { text-wrap: balance; }
+body.pw-system .pw-nav-section-label { color: #8aa4cc; }
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active .pw-nav-icon { filter: brightness(0); }
+body.pw-system .emp-table th { white-space: nowrap; }
+body.pw-system .btn-edit:hover .pw-external-icon { filter: brightness(0) invert(1); }
+
+/* Bright-blue controls and selected navigation. */
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save),
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save):is(:hover, :focus-visible) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active {
+  background-color: #3aacfd;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active,
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active .pw-nav-icon {
+  filter: brightness(0);
 }
