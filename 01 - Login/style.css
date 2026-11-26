@@ -9,7 +9,7 @@ Shared by index.html (Staff) and super-admin.html
   --blue: #0876f9;
   --cyan: #39e0d0;
   --ink: #123452;
-  --muted: #8294a1;
+  --muted: #5b6c79;
   --line: #dce6e9;
   --white: #fff;
 }
@@ -37,7 +37,7 @@ body {
 /* ---------- Top line + role switch ---------- */
 .topline {
   margin: 0 0 12px 2px;
-  color: #687b8b;
+  color: #5b6c79;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .13em;
@@ -143,7 +143,7 @@ body {
   background: rgba(15, 135, 192, .18);
   border: 1px solid rgba(74, 196, 225, .35);
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -186,7 +186,7 @@ h1 {
   position: relative;
   z-index: 1;
   color: #879bbc;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: .16em;
 }
 
@@ -250,7 +250,7 @@ h2 {
 
 .intro {
   margin: 0 0 30px;
-  color: #8b9ba6;
+  color: #5b6c77;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -263,7 +263,7 @@ h2 {
 label {
   display: block;
   margin-bottom: 8px;
-  color: #6e8796;
+  color: #586d79;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: .04em;
@@ -278,7 +278,7 @@ label {
   top: 50%;
   left: 13px;
   transform: translateY(-50%);
-  color: #7b98a6;
+  color: #526d7a;
   font-size: 16px;
 }
 
@@ -391,7 +391,7 @@ input:focus {
 
 .invite {
   margin: 22px 0 0;
-  color: #8496a2;
+  color: #5b6d79;
   font-size: 11px;
   line-height: 1.6;
   text-align: center;

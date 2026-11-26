@@ -12,8 +12,8 @@ whole page including the sidebar).
   --sky-soft: #dbeeff;
   --sky-pale: #e6f2fd;
   --ink: #123452;
-  --label: #5f7596;
-  --muted: #8294a1;
+  --label: #576b8a;
+  --muted: #5b6c79;
   --line: #e1e8f3;
   --page-bg: #f1f5fb;
   --locked-bg: #e9eff6;
@@ -179,7 +179,7 @@ select {
   display: block;
   margin-bottom: 6px;
   color: var(--label);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -506,7 +506,7 @@ select {
 .bar-value {
   margin-bottom: 5px;
   color: var(--blue);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -528,7 +528,7 @@ select {
   min-height: 12px;
   margin-top: 8px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
@@ -542,7 +542,7 @@ select {
 }
 
 .chart.dense .bar-label {
-  font-size: 9px;
+  font-size: 11px;
 }
 
 /* Hover box with the exact amount (shows on hover or keyboard focus) */
@@ -668,7 +668,7 @@ select {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--label);
+  color: #5f7596;
   font: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -899,7 +899,7 @@ body.sidebar-open {
   margin: 14px 0 6px;
   padding: 0 12px;
   color: #6f89b3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -976,7 +976,7 @@ body.sidebar-open {
   border-radius: 50%;
   background: var(--white);
   color: #0b5fb3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   flex: 0 0 auto;
 }
@@ -998,7 +998,7 @@ body.sidebar-open {
 .user-role {
   margin-top: 1px;
   color: #8fa8cf;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1512,7 +1512,7 @@ Only the From / To controls and their popovers are affected.
 
 .report-cal-week span {
   padding: 5px 0;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--muted);
 }
@@ -1776,13 +1776,18 @@ body.pw-sidebar-open {
   min-height: 0;
   overflow-y: auto;
   padding-right: 2px;
+  scrollbar-width: none;
+}
+
+.pw-sidebar-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .pw-nav-section-label {
   margin: 14px 0 6px;
   padding: 0 12px;
   color: #6f89b3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -1882,7 +1887,7 @@ body.pw-sidebar-open {
   border-radius: 50%;
   background: var(--pw-white);
   color: #0b5fb3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   flex: 0 0 28px;
 }
@@ -1906,7 +1911,7 @@ body.pw-sidebar-open {
 .pw-user-role {
   margin-top: 1px;
   color: #8fa8cf;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .pw-menu-btn:focus-visible,
@@ -2362,7 +2367,7 @@ body.pw-system :is(.heading, .page-header, .sa-heading-row, .im-heading-row, .th
 }
 
 body.pw-system :is(.page-subtitle, .sa-subtitle, .im-subtitle, .th-subtitle, .al-subtitle, .heading p) {
-  color: #617a96;
+  color: #566c85;
   font-size: var(--pw-control-font);
   line-height: 1.5;
 }
@@ -2536,7 +2541,7 @@ body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
 }
 
 body.pw-system .pw-search-field input::placeholder {
-  color: #73869c;
+  color: #64778d;
   opacity: 1;
 }
 
@@ -2570,7 +2575,7 @@ body.pw-system :is(.th-results-text, .pagination-info, #resultsFooter) {
   max-width: 100%;
   margin: 0;
   padding: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 12px;
   font-weight: 400;
   text-align: left;
@@ -2672,7 +2677,7 @@ body.pw-system :is(.pw-calendar-popup, .sa-calendar, .th-calendar, .al-calendar,
 
 .pw-cal-week {
   margin: 10px 0 6px;
-  color: #73869c;
+  color: #5a6b7f;
   font-size: 11px;
 }
 
@@ -2997,7 +3002,7 @@ body.pw-system .im-photo-copy>strong {
 }
 
 body.pw-system .im-photo-copy>small {
-  color: #617a96;
+  color: #566c85;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -3049,7 +3054,7 @@ body.pw-system #confirmModal .confirm-body h2 {
 
 body.pw-system #confirmModal .confirm-body p {
   margin: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -3281,4 +3286,84 @@ body.is-loading .report-filter :is(.report-date-trigger, [aria-haspopup="listbox
   font-size: 11px;
   color: #61738d;
   margin-top: 5px;
+}
+
+/* v6.3 focus ownership and navigation overflow */
+body.pw-system .pw-sidebar-nav {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body.pw-system .pw-sidebar-nav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Inputs have one contiguous focus border. Search wrappers own their ring. */
+body.pw-system :is(input, textarea, select):is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8 !important;
+}
+
+body.pw-system :is(button, a):focus-visible {
+  outline: 2px solid #258ed8;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+body.pw-system .pw-search-field:focus-within {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8;
+}
+
+body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: transparent;
+  box-shadow: none !important;
+}
+
+body.pw-system :is(.pw-select-trigger, .pw-date-trigger, .report-date-trigger,
+  .wm-pos-select-trigger, .emp-choice-trigger, .branch-trigger):focus-visible {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8 !important;
+}
+
+body.pw-system .report-filter .date-field,
+body.pw-system .report-filter .date-field:is(:focus-within, .is-open) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+/* V6-5 UI/UX: contrast and heading wrap overrides */
+body.pw-system :is(h1, h2, h3) { text-wrap: balance; }
+body.pw-system .pw-nav-section-label { color: #8aa4cc; }
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active .pw-nav-icon { filter: brightness(0); }
+
+/* Bright-blue controls and selected navigation. */
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save),
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save):is(:hover, :focus-visible) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active {
+  background-color: #3aacfd;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active,
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active .pw-nav-icon {
+  filter: brightness(0);
 }

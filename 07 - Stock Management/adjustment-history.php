@@ -7,7 +7,7 @@ $pageContext = require_page('history');
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PowerWash | Adjustment History</title>
+    <title>Adjustment History</title>
     <!--
     CSRF TOKEN (BACKEND TODO)
     Have the server print its CSRF token into the "content" attribute below.
@@ -16,7 +16,7 @@ $pageContext = require_page('history');
   -->
     <meta name="csrf-token" content="">
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
-    <link rel="stylesheet" href="style.css?v=52">
+    <link rel="stylesheet" href="style.css?v=6.7">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   
@@ -143,9 +143,6 @@ $pageContext = require_page('history');
     <!-- ===== Page ===== -->
     <main class="page pw-content">
       <a href="../07%20-%20Stock%20Management/stock-management.php" class="back-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m15 18-6-6 6-6"></path>
-        </svg>
       Back to Stock Management
     </a>
       <div class="page-header">
@@ -232,7 +229,7 @@ $pageContext = require_page('history');
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     
-    <script src="../shared/powerwash.js?v=52" data-page-script="script.js?v=52"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="script.js?v=6.7"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

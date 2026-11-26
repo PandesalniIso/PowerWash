@@ -22,7 +22,7 @@ catch(Throwable $e){
 }
 ?>
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
-    <title>Reset password | PowerWash</title><body style="font:16px system-ui;color:#102957;max-width:36rem;margin:12vh auto;padding:24px"><h1>Reset password</h1><p><?=htmlspecialchars($message,ENT_QUOTES,'UTF-8')?></p>
+    <title>Reset password</title><body style="font:16px system-ui;color:#102957;max-width:36rem;margin:12vh auto;padding:24px"><h1>Reset password</h1><p><?=htmlspecialchars($message,ENT_QUOTES,'UTF-8')?></p>
 <?php
 if(!$ok):?><form method="post"><input type="hidden" name="csrf" value="<?=htmlspecialchars($_SESSION['csrf'])?>"><p><label>New password <input name="password" type="password" minlength="8" required></label></p><p><label>Confirm password <input name="confirm" type="password" required></label></p><button>Save password</button></form><?php
 endif;

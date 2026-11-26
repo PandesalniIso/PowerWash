@@ -7,12 +7,12 @@ $pageContext = require_page('employees');
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Management V3 | POWER WASH</title>
+    <title>Employee Management</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="icon" href="../Assets/powerwash-logo.png">
-    <link rel="stylesheet" href="employee.css?v=52">
+    <link rel="stylesheet" href="employee.css?v=6.7">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body data-pw-page="employees" class="pw-system">
@@ -196,10 +196,7 @@ $pageContext = require_page('employees');
       <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-mode="add">
         <div class="modal__head">
           <div class="modal__titles">
-            <button class="modal__back" id="modalBack" type="button">
-              <svg viewBox="0 0 24 24">
-                <path d="M15 6l-6 6 6 6"></path>
-              </svg>View profile</button>
+            <button class="modal__back" id="modalBack" type="button">View profile</button>
             <h3 id="modalTitle">Add employee</h3>
             <p id="modalSub">Create an account for a new team member.</p>
           </div>
@@ -346,7 +343,7 @@ $pageContext = require_page('employees');
     <!-- Shared animated dropdown menu, positioned inside the viewport -->
     <div class="emp-choice-popup" id="empChoicePopup" role="listbox" aria-label="Choose an option" hidden></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="../shared/powerwash.js?v=52" data-page-script="employee.js?v=52"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="employee.js?v=6.7"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

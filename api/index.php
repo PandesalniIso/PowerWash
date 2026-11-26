@@ -2,6 +2,7 @@
 ini_set('memory_limit','512M');
 require_once __DIR__.'/../app/bootstrap.php';
 require_once PW_ROOT.'/app/handlers/catalog.php';
+require_once PW_ROOT.'/app/handlers/customers.php';
 require_once PW_ROOT.'/app/handlers/stock.php';
 require_once PW_ROOT.'/app/handlers/accounts.php';
 require_once PW_ROOT.'/app/handlers/orders.php';
@@ -20,7 +21,7 @@ try {
     $body=$_POST;
     need(in_array($method,['GET','POST','PUT','PATCH','DELETE'],true),'Unsupported request method.',405);
     if($method==='GET') {
-        $read=in_array($path,['auth/session','profile','employees','catalog','stock/lookups','stock/items','stock/adjustments','transactions','dashboard','sales-activity','reports/lookups','reports/sales','branches/summary','activity-log','pos/catalog','pos/stock','pos/customers'],true) || preg_match('~^transactions/[^/]+$~',$path);
+        $read=in_array($path,['auth/session','profile','employees','catalog','stock/lookups','stock/items','stock/adjustments','transactions','dashboard','sales-activity','reports/lookups','reports/sales','branches/summary','activity-log','pos/catalog','pos/stock','pos/customers','customers'],true) || preg_match('~^(transactions|customers)/[^/]+$~',$path) || preg_match('~^pos/checkouts/[a-zA-Z0-9-]+$~D',$path);
         need((bool)$read,'Use the supported request method.',405);
     }
     if(str_contains($_SERVER['CONTENT_TYPE']??'','application/json')) {
@@ -58,32 +59,24 @@ try {
         break;
         case 'pos': need(in_array(actor()['role'],['Owner','Admin','Cashier'],true),'POS access required.',403);
         if (($parts[1]??'')==='stock' && $method==='GET') { $result=['stockItems'=>stock_refs()]; break; }
+        if(($parts[1]??'')==='checkouts' && $method==='GET') { $result=checkout_status($parts[2]??'');break; }
         if(($parts[1]??'')==='orders'){
-            $result=order_route($body);
+            need($method==='POST','Unsupported order method.',405);
+            need(in_array($parts[2]??'',['','review'],true),'Unknown checkout action.',404);
+            $result=order_route($body,($parts[2]??'')==='review');
             break;
         }
         if (($parts[1]??'')==='customers' && $method==='GET') {
-            $query=text($_GET['q']??'',200);
-            $terms=preg_split('/\s+/u',$query,-1,PREG_SPLIT_NO_EMPTY);
-            $where=implode(' AND ',array_fill(0,count($terms),"CONCAT_WS(' ',name,phone,address) LIKE ? ESCAPE '!'"));
-            [$rank,$rankParams]=search_order($query,['name','phone']);
-            $params=array_merge(array_map(fn($term)=>'%'.search_literal($term).'%',$terms),$rankParams);
-            $result=['customers'=>$terms?all("SELECT id,name,phone,email,address FROM customers WHERE $where ORDER BY $rank,name,id LIMIT 30",$params):[]];
+            $result=pos_customer_search();
             break;
         }
         if(($parts[1]??'')==='customers'&&$method==='POST'){
-            need(text($body['name']??'')!==''&&text($body['phone']??'')!=='','Customer name and phone are required.');
-            $name = text($body['name'],200);
-            $key = one("SELECT LOWER(?) name_key",[trim(preg_replace('/\\s+/u',' ',$name))])['name_key'];
-            $insert = query('INSERT INTO customers(name,phone,email,address,name_key) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)',
-                [$name,text($body['phone'],40),$body['email']??null,text($body['address']??'',500),$key]);
-            $created = $insert->rowCount() === 1;
-            $id = (int)db()->lastInsertId();
-            if ($created) audit('Created customer','Customer','customer',(string)$id,actor()['branch_id']?(int)actor()['branch_id']:null,$name);
-            $result=['customer'=>one('SELECT id,name,phone,email,address FROM customers WHERE id=?',[$id]),'existing'=>!$created];
+            $result=customer_create($body);
             break;
         }
         $result=['catalog'=>catalog_read(),'stockItems'=>stock_refs(),'customers'=>[],'supplyCategories'=>['detergent'=>[1],'conditioner'=>[6]],'supplyPerLoad'=>['kg'=>.05,'L'=>.03,'pcs'=>1]];
+        break;
+        case 'customers':$result=customers_route($method,$parts,$body);
         break;
         case 'transactions':need(in_array(actor()['role'],['Owner','Admin','Cashier'],true),'Transaction access required.',403);
         $result=transactions_route($method,$parts,$body);

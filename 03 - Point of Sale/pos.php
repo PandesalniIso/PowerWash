@@ -8,8 +8,8 @@ $pageContext = require_page('pos');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
-    <title>POWERWASH — Point of Sale</title>
-    <link rel="stylesheet" href="pos.css?v=52">
+    <title>Point of Sale</title>
+    <link rel="stylesheet" href="pos.css?v=6.7">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body data-pw-page="pos" class="pw-system">
@@ -263,15 +263,19 @@ $pageContext = require_page('pos');
                         </p>
               <div class="field">
                 <label for="cName">Full name *</label>
-                <input id="cName" placeholder="Full name">
+                <input id="cName" maxlength="200" autocomplete="name" placeholder="Full name">
               </div>
               <div class="field">
-                <label for="cPhone">Phone number</label>
-                <input id="cPhone" placeholder="09XX XXX XXXX">
+                <label for="cPhone">Phone number *</label>
+                <input id="cPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="09XX XXX XXXX">
               </div>
               <div class="field">
-                <label for="cAddress">Address</label>
-                <textarea id="cAddress" placeholder="House no., street, barangay, city" rows="3"></textarea>
+                <label for="cEmail">Email address (Optional)</label>
+                <input id="cEmail" type="email" maxlength="190" placeholder="name@example.com" autocomplete="email">
+              </div>
+              <div class="field">
+                <label for="cAddress">Address *</label>
+                <textarea id="cAddress" maxlength="500" autocomplete="street-address" placeholder="House no., street, barangay, city" rows="3"></textarea>
               </div>
               <div class="customer-card" id="currentOrderMini" style="margin: 24px 0"></div>
               <div class="actions">
@@ -298,12 +302,20 @@ $pageContext = require_page('pos');
         <!-- Collection Method: same text-only adaptive dropdown as Return Method. -->
         <div class="wm-method-options" id="collectionOptions">
           <label for="collectionMethod">Collection Method</label>
-          <select id="collectionMethod" aria-describedby="collectionMethodDescription">
+          <div class="wm-pos-select-wrap">
+          <select hidden tabindex="-1" aria-hidden="true" id="collectionMethod" aria-describedby="collectionMethodDescription">
             <option value="none">No Collection Needed</option>
             <option value="dropoff" selected>Customer Drop-off</option>
             <option value="pickup">Pickup</option>
             <option value="other">Others</option>
           </select>
+            <button type="button" class="wm-pos-branch-trigger wm-pos-select-trigger"
+              aria-label="Collection Method" aria-haspopup="listbox" aria-expanded="false"
+              aria-controls="posMenu-collectionMethod" disabled>
+              <span class="wm-pos-select-value">Customer Drop-off</span>
+              <span class="wm-pos-branch-caret" aria-hidden="true"></span>
+            </button>
+          </div>
           <p class="wm-collection-description" id="collectionMethodDescription">
                     Customer brings the laundry to POWERWASH.
                 </p>
@@ -398,11 +410,11 @@ $pageContext = require_page('pos');
       </section>
     </div>
     <!-- CONFIRM ORDER POPUP -->
-    <div id="confirmModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmHeading">
-      <section class="dialog">
-        <h2 id="confirmHeading">
-                Confirm Order <span id="confirmOrderNo"></span>
-        </h2>
+    <div id="confirmModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="checkoutHeading">
+      <section class="dialog wm-checkout-dialog">
+        <header class="wm-checkout-header"><h2 id="checkoutHeading" tabindex="-1">Checkout</h2><ol class="wm-checkout-steps" aria-label="Checkout progress"><li data-checkout-step="1">1 <span>Payment</span></li><li data-checkout-step="2">2 <span>Review Order</span></li><li data-checkout-step="3">3 <span>Saved Receipt</span></li></ol></header>
+        <div id="checkoutPayment" class="wm-checkout-pane">
+        <h3 id="confirmHeading">Payment <span id="confirmOrderNo"></span></h3>
         <!-- RETURN METHOD -->
         <div class="field" id="returnMethodSection">
           <label for="returnMethod">
@@ -490,19 +502,9 @@ $pageContext = require_page('pos');
           </div>
         </div>
         <div class="error" id="paymentError"></div>
-        <!-- ACTIONS -->
-        <div class="dialog-buttons">
-          <button type="button" class="btn" id="cancelConfirm">
-                    Cancel
-                </button>
-          <button type="button" class="btn btn-blue" id="finishOrder">
-                    Complete order
-                </button>
         </div>
-      </section>
-    </div>
-    <div id="receiptModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="receiptHeading">
-      <section class="dialog receipt">
+        <section id="checkoutReview" class="wm-checkout-pane hidden" aria-labelledby="reviewHeading"><h3 id="reviewHeading">Review Order</h3><p class="wm-checkout-note">Confirming records this order and updates stock.</p><div id="reviewSummary"></div><p id="reviewError" class="error" role="alert"></p></section>
+        <div id="receiptModal" class="hidden">
         <div class="wm-receipt-scroll" id="receiptScroll">
           <div class="wm-receipt-print-content">
             <div class="receipt-brand">
@@ -516,9 +518,14 @@ $pageContext = require_page('pos');
         <div class="dialog-buttons">
           <button class="btn btn-soft" id="emailReceipt">Email</button>
           <button class="btn btn-soft" id="printReceipt">Print</button>
-          <button class="btn wm-pos-receipt-back" id="backToPayment" type="button">Back</button>
           <button class="btn btn-dark wm-pos-receipt-new" id="nextOrder" type="button">New Order</button>
         </div>
+        </div>
+        <footer id="checkoutActions" class="dialog-buttons wm-checkout-actions">
+          <button type="button" class="btn" id="cancelConfirm">Cancel</button>
+          <button type="button" class="btn" id="checkoutBack">Back</button>
+          <button type="button" class="btn btn-blue" id="finishOrder">Continue</button>
+        </footer>
       </section>
     </div>
     <!-- Reuses the small confirmation style used in Stock Management. -->
@@ -535,7 +542,7 @@ $pageContext = require_page('pos');
       </section>
     </div>
     <!-- New Order: success confirmation before reloading the POS. -->
-    <div id="posNewOrderSuccess" class="wm-pos-success-overlay hidden" role="status" aria-live="polite" aria-atomic="true" aria-label="Order complete, starting a new order">
+    <div id="posNewOrderSuccess" class="wm-pos-success-overlay hidden" role="status" aria-live="polite" aria-atomic="true" aria-label="Order saved, preparing receipt">
       <div class="wm-pos-success-card" tabindex="-1" id="posNewOrderSuccessCard">
         <div class="wm-pos-success-check" aria-hidden="true">
           <svg viewBox="0 0 64 64" fill="none">
@@ -544,7 +551,7 @@ $pageContext = require_page('pos');
           </svg>
         </div>
         <h2>Order Complete!</h2>
-        <p>Starting a new order…</p>
+        <p>Preparing your receipt…</p>
         <div class="wm-pos-success-progress" aria-hidden="true">
           <span></span>
         </div>
@@ -552,7 +559,7 @@ $pageContext = require_page('pos');
     </div>
     
     <div id="posToast" class="wm-pos-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-    <script src="../shared/powerwash.js?v=52" data-page-script="pos_script.js?v=52"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="pos_script.js?v=6.7"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

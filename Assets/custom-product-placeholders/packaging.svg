@@ -1,0 +1,13 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- tied top flaps -->
+    <path d="M26.5 18L19.5 10.5Q18 8 21 8.5L29.5 11Q32.5 9.5 35 10L43 8.5Q46 8 44.5 10.5L37.5 18"/>
+    <path d="M34.5 10.5Q33.5 13 36 15"/>
+    <!-- tie band -->
+    <rect x="23.5" y="18" width="17" height="5.5" rx="2.75"/>
+    <!-- bag body -->
+    <path d="M24 23.5C16 26 11 32 10 42L8.5 52Q8 55 6.5 56.5Q5 59 8.5 59H55.5Q59 59 57.5 56.5Q56 55 55.5 52L54 42C53 32 48 26 40 23.5"/>
+    <!-- plastic highlights -->
+    <path d="M19 40Q20 34 25 33M46 42V50"/>
+  </g>
+</svg>

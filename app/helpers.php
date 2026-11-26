@@ -19,7 +19,8 @@ function decode(?string $value,$default=[]) {
     return $value ? json_decode($value,true,512,JSON_THROW_ON_ERROR) : $default;
 }
 function current_user(): ?array {
-    return empty($_SESSION['user_id']) ? null : one('SELECT * FROM users WHERE id=? AND deleted_at IS NULL',[$_SESSION['user_id']]);
+    $u=empty($_SESSION['user_id']) ? null : one('SELECT * FROM users WHERE id=? AND deleted_at IS NULL',[$_SESSION['user_id']]);
+    return $u && (int)($_SESSION['auth_version']??0)===(int)($u['auth_version']??1) ? $u : null;
 }
 function actor(): array {
     $u=current_user();

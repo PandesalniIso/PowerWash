@@ -6,7 +6,7 @@ require_once __DIR__ . '/../app/bootstrap.php';
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PowerWash | Login</title>
+    <title>Powerwash</title>
     <!--
     CSRF TOKEN (BACKEND TODO)
     Have the server print its CSRF token into the "content" attribute below.
@@ -15,7 +15,7 @@ require_once __DIR__ . '/../app/bootstrap.php';
   -->
     <meta name="csrf-token" content="">
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
-    <link rel="stylesheet" href="style.css?v=52">
+    <link rel="stylesheet" href="style.css?v=6.7">
   </head>
   <body data-pw-page="login">
     <main class="app">
@@ -150,13 +150,13 @@ require_once __DIR__ . '/../app/bootstrap.php';
               <button class="sign-in" type="submit" id="forgotSubmit">Send link</button>
               <div class="notice" id="forgotNotice" role="status" aria-live="polite"></div>
               <p class="back-link">
-                <a href="#" id="backToLogin"><span class="back-arrow" aria-hidden="true">←</span> Back to sign in</a>
+                <a href="#" id="backToLogin">Back to sign in</a>
               </p>
             </form>
           </div>
         </section>
       </section>
     </main>
-    <script src="../shared/powerwash.js?v=52" data-page-script="script.js?v=52"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="script.js?v=6.7"></script>
   </body>
 </html>

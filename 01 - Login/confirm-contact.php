@@ -25,7 +25,7 @@ catch(Throwable $e){
 }
 ?>
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
-    <title>Confirm contact | PowerWash</title><body style="font:16px system-ui;color:#102957;max-width:36rem;margin:12vh auto;padding:24px"><h1>Confirm contact change</h1>
+    <title>Confirm contact</title><body style="font:16px system-ui;color:#102957;max-width:36rem;margin:12vh auto;padding:24px"><h1>Confirm contact change</h1>
 <p><?=htmlspecialchars($message ?: 'Confirm the contact change you requested.',ENT_QUOTES,'UTF-8')?></p>
 <?php
 if(!$message):?><form method="post"><input type="hidden" name="csrf" value="<?=htmlspecialchars($_SESSION['csrf'])?>"><button>Confirm change</button></form><?php

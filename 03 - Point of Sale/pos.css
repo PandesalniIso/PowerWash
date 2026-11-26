@@ -6,7 +6,7 @@
   --ice: #eaf5fe;
   --bg: #f4f8fb;
   --line: #dfe7ee;
-  --muted: #7990a8;
+  --muted: #566c84;
   --ink: #142c4c;
   --white: #fff;
   --shadow: 0 8px 28px rgba(23, 53, 88, 0.05);
@@ -87,7 +87,7 @@ label {
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.025em;
-  color: #6f839c;
+  color: #5a6c83;
   margin-bottom: 6px;
 }
 
@@ -275,7 +275,7 @@ body.wm-sidebar-open .wm-sidebar-overlay {
 .wm-nav-label {
   margin: 0 10px 8px;
   color: #7698c0;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.5px;
 }
@@ -612,7 +612,7 @@ h1 {
 
 .desc {
   font-size: 11px;
-  color: #8191a6;
+  color: #5a6b80;
 }
 
 .meta {
@@ -627,7 +627,7 @@ h1 {
   color: #2e6a9b;
   border-radius: 3px;
   padding: 3px 6px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
 }
 
@@ -670,12 +670,12 @@ h1 {
 }
 
 .item-hint {
-  font-size: 10px;
-  color: #7791a8;
+  font-size: 11px;
+  color: #546d83;
 }
 
 .note {
-  color: #8496a8;
+  color: #596c7e;
   font-size: 11px;
   margin-top: 11px;
 }
@@ -778,7 +778,7 @@ h1 {
 }
 
 .customer-card small {
-  color: #8090a5;
+  color: #5b6b80;
 }
 
 .muted {
@@ -836,7 +836,7 @@ h1 {
 .mini {
   border: 0;
   background: transparent;
-  color: #329acb;
+  color: #247094;
   font-size: 11px;
   font-weight: 700;
   padding: 3px;
@@ -855,7 +855,7 @@ h1 {
   justify-content: space-between;
   align-items: center;
   margin: 7px 0;
-  color: #72849a;
+  color: #5c6c80;
   font-size: 12px;
 }
 
@@ -881,7 +881,7 @@ h1 {
 .lock {
   padding: 10px 12px;
   border: 1px solid #d0e6f4;
-  color: #4d7898;
+  color: #466d8a;
   background: #eef8ff;
   border-radius: 8px;
   margin-bottom: 14px;
@@ -1022,15 +1022,15 @@ h1 {
 .empty {
   text-align: center;
   padding: 25px 10px;
-  color: #8da0b0;
+  color: #586d7f;
   font-size: 12px;
 }
 
 .badge {
   display: inline-block;
   background: #e9f6fd;
-  color: #3186b7;
-  font-size: 10px;
+  color: #297099;
+  font-size: 11px;
   padding: 3px 7px;
   border-radius: 20px;
   font-weight: 700;
@@ -1097,7 +1097,7 @@ h1 {
   }
 
   .top-right {
-    font-size: 10px;
+    font-size: 11px;
   }
 
 }
@@ -1142,7 +1142,7 @@ input.readonly,
 input.readonly:hover,
 input.readonly:focus {
   background-color: #f1f4f7;
-  color: #8795a6;
+  color: #5d6c7e;
   border: 1px solid #dce5ed;
   border-radius: 7px;
   cursor: default;
@@ -1469,14 +1469,14 @@ POS REVAMP - COMPACT BUNDLE CONFIGURATION
 
 .wm-supply-cost {
   white-space: nowrap;
-  color: #6480a2;
+  color: #536c8a;
   font-size: 11px;
 }
 
 /* No search results */
 .wm-supply-empty {
   padding: 12px;
-  color: #7990a9;
+  color: #556c85;
   font-size: 12px;
 }
 
@@ -1489,7 +1489,7 @@ POS REVAMP - COMPACT BUNDLE CONFIGURATION
 .wm-weight-limit {
   display: block;
   margin-top: 5px;
-  color: #7188a6;
+  color: #566c89;
   font-size: 11px;
 }
 
@@ -1562,7 +1562,7 @@ BUNDLE CONFIGURATION - PRICE BREAKDOWN
 .wm-bundle-price small {
   display: block;
   margin-top: 8px;
-  color: #7188a6;
+  color: #566c89;
   font-size: 11px;
   font-weight: 500;
 }
@@ -1576,7 +1576,7 @@ BUNDLE CONFIGURATION - PRICE BREAKDOWN
 .wm-bundle-supply-row {
   padding: 3px 0 3px 12px;
   font-size: 12px;
-  color: #617b9f;
+  color: #556c8c;
 }
 
 /* Separate bundle loads on the final receipt */
@@ -1587,7 +1587,7 @@ BUNDLE CONFIGURATION - PRICE BREAKDOWN
 /* Laundry type and weight below the bundle name */
 .wm-receipt-load-details {
   margin: 4px 0 8px;
-  color: #7187a5;
+  color: #576c89;
   font-size: 12px;
 }
 
@@ -1608,7 +1608,7 @@ BUNDLE CONFIGURATION - PRICE BREAKDOWN
   margin: 0;
   border: none;
   background: transparent;
-  color: #7187a5;
+  color: #576c89;
   font-size: 12px;
   font-weight: 400;
 }
@@ -1785,7 +1785,7 @@ GCASH PAYMENT
 }
 
 .wm-qr-placeholder small {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--muted);
   text-align: center;
@@ -1934,9 +1934,9 @@ input[type="number"] {
 
 #returnMethodHint {
   margin-left: 5px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
-  color: #7990a8;
+  color: #566c84;
   text-transform: none;
 }
 
@@ -2016,7 +2016,7 @@ Existing layout, pricing, checkout and receipt structure unchanged.
 .wm-pos-branch-label {
   display: block;
   margin: 0 0 4px;
-  color: #6f839c;
+  color: #5a6c83;
   font-size: 11px;
   font-weight: 750;
   text-transform: uppercase;
@@ -2550,7 +2550,7 @@ Only the receipt controls and transition are affected.
 }
 
 .wm-pos-success-card p {
-  color: #6b839e;
+  color: #576c84;
   font-size: 13px;
   margin: 0 0 24px;
 }
@@ -2686,7 +2686,7 @@ select[data-pos-enhanced="true"] {
 #returnDeliveryFields label,
 #returnOtherFields label {
   margin: 0 0 6px;
-  color: #6f839c;
+  color: #5a6c83;
 }
 
 #returnOtherFields label:not(:first-child) {
@@ -2755,7 +2755,7 @@ select[data-pos-enhanced="true"] {
 #collectionPickupFields label,
 #collectionOtherFields label {
   margin: 0 0 6px;
-  color: #6f839c;
+  color: #5a6c83;
 }
 
 #collectionOtherFields label:not(:first-child) {
@@ -2950,13 +2950,18 @@ body.pw-sidebar-open {
   min-height: 0;
   overflow-y: auto;
   padding-right: 2px;
+  scrollbar-width: none;
+}
+
+.pw-sidebar-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .pw-nav-section-label {
   margin: 14px 0 6px;
   padding: 0 12px;
   color: #6f89b3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -3056,7 +3061,7 @@ body.pw-sidebar-open {
   border-radius: 50%;
   background: var(--pw-white);
   color: #0b5fb3;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   flex: 0 0 28px;
 }
@@ -3080,7 +3085,7 @@ body.pw-sidebar-open {
 .pw-user-role {
   margin-top: 1px;
   color: #8fa8cf;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .pw-menu-btn:focus-visible,
@@ -3611,7 +3616,7 @@ body.pw-system :is(.heading, .page-header, .sa-heading-row, .im-heading-row, .th
 }
 
 body.pw-system :is(.page-subtitle, .sa-subtitle, .im-subtitle, .th-subtitle, .al-subtitle, .heading p) {
-  color: #617a96;
+  color: #566c85;
   font-size: var(--pw-control-font);
   line-height: 1.5;
 }
@@ -3785,7 +3790,7 @@ body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
 }
 
 body.pw-system .pw-search-field input::placeholder {
-  color: #73869c;
+  color: #64778d;
   opacity: 1;
 }
 
@@ -3819,7 +3824,7 @@ body.pw-system :is(.th-results-text, .pagination-info, #resultsFooter) {
   max-width: 100%;
   margin: 0;
   padding: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 12px;
   font-weight: 400;
   text-align: left;
@@ -3921,7 +3926,7 @@ body.pw-system :is(.pw-calendar-popup, .sa-calendar, .th-calendar, .al-calendar,
 
 .pw-cal-week {
   margin: 10px 0 6px;
-  color: #73869c;
+  color: #5a6b7f;
   font-size: 11px;
 }
 
@@ -4246,7 +4251,7 @@ body.pw-system .im-photo-copy>strong {
 }
 
 body.pw-system .im-photo-copy>small {
-  color: #617a96;
+  color: #566c85;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -4298,7 +4303,7 @@ body.pw-system #confirmModal .confirm-body h2 {
 
 body.pw-system #confirmModal .confirm-body p {
   margin: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -4436,7 +4441,7 @@ body.pw-system #posDiscardModal h2 {
 
 body.pw-system #posDiscardModal p {
   margin: 0;
-  color: #617a96;
+  color: #566c85;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -4668,5 +4673,397 @@ textarea[readonly] {
 .pw-config-entry .wm-bundle-details {
   margin: 0;
   font-size: 12px;
-  color: #617c98;
+  color: #556d85;
+}
+
+/* Configuration names lead; included supplies remain supporting information. */
+.pw-load-config--configuration {
+  color: #24486c;
+  font-weight: 600;
+}
+
+.pw-load-config--supplies {
+  color: #57718e;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* One checkout dialog: payment, review, then a saved receipt. */
+#confirmModal .wm-checkout-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(800px, calc(100dvh - 40px));
+  padding: 0;
+  overflow: hidden;
+}
+
+.wm-checkout-header {
+  flex-shrink: 0;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid #dce7f5;
+}
+
+.wm-checkout-header h2 {
+  margin: 0 0 16px;
+  color: #102e60;
+  font-size: 21px;
+}
+
+.wm-checkout-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wm-checkout-steps li {
+  padding: 9px 6px;
+  border-bottom: 2px solid #dce7f5;
+  color: #57718e;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.wm-checkout-steps span {
+  margin-left: 5px;
+}
+
+.wm-checkout-steps li.active {
+  border-color: #1688cf;
+  color: #102e60;
+  font-weight: 700;
+}
+
+.wm-checkout-steps li.done {
+  border-color: #5c83b1;
+  color: #24486c;
+}
+
+.wm-checkout-pane {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 22px;
+}
+
+.wm-checkout-pane h3 {
+  margin: 0 0 14px;
+  color: #102e60;
+  font-size: 16px;
+}
+
+#confirmHeading #confirmOrderNo {
+  display: none;
+}
+
+.wm-checkout-pane .field {
+  margin-top: 14px;
+}
+
+.wm-checkout-pane .field>label,
+.wm-checkout-pane .fields2 label {
+  font-size: 12px;
+  color: #456283;
+}
+
+.wm-checkout-note {
+  margin: 0 0 16px;
+  color: #57718e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.wm-review-customer {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #dce7f5;
+  overflow-wrap: anywhere;
+}
+
+.wm-review-customer span {
+  font-size: 12px;
+  color: #57718e;
+}
+
+#reviewSummary .rline {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 10px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#reviewSummary .rline> :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#reviewSummary .rline> :last-child {
+  flex-shrink: 0;
+}
+
+#reviewSummary .pw-load-config {
+  display: block;
+  margin: 7px 0 7px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#reviewSummary .wm-receipt-thankyou {
+  display: none;
+}
+
+#reviewSummary .amount {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.wm-checkout-actions {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 22px;
+  border-top: 1px solid #dce7f5;
+}
+
+#cancelConfirm {
+  margin-right: auto;
+}
+
+#confirmModal [hidden],
+#confirmModal .hidden {
+  display: none !important;
+}
+
+#confirmModal #receiptModal:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#receiptScroll {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 22px;
+}
+
+#receiptModal .receipt-brand {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+#receiptModal .dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 14px 22px;
+  margin: 0;
+  border-top: 1px solid #dce7f5;
+}
+
+#receiptModal .dialog-buttons .btn {
+  flex: 1;
+  min-width: 90px;
+}
+
+#receiptModal #nextOrder {
+  flex-basis: 100%;
+}
+
+#confirmModal .error {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  #confirmModal .wm-checkout-dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+
+  .wm-checkout-header {
+    padding: 16px;
+  }
+
+  .wm-checkout-pane,
+  #receiptScroll {
+    padding: 16px;
+  }
+
+  .wm-checkout-actions,
+  #receiptModal .dialog-buttons {
+    padding: 12px 16px;
+  }
+
+  .wm-checkout-steps {
+    gap: 5px;
+  }
+
+  .wm-checkout-steps li {
+    font-size: 11px;
+    padding: 8px 2px;
+  }
+
+  .wm-checkout-steps span {
+    margin-left: 2px;
+  }
+}
+
+@media print {
+
+  body:not(.pw-checkout-saved) #receiptModal,
+  body:not(.pw-checkout-saved) #receiptModal * {
+    visibility: hidden !important;
+    display: none !important;
+  }
+
+  body.pw-checkout-saved #confirmModal,
+  body.pw-checkout-saved #confirmModal .wm-checkout-dialog {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+
+  body.pw-checkout-saved .wm-checkout-header,
+  body.pw-checkout-saved #checkoutPayment,
+  body.pw-checkout-saved #checkoutReview,
+  body.pw-checkout-saved #checkoutActions,
+  body.pw-checkout-saved #receiptError {
+    display: none !important;
+  }
+
+  body.pw-checkout-saved #receiptModal {
+    display: block !important;
+    max-width: 380px;
+    margin: 0 auto;
+  }
+
+  body.pw-checkout-saved #receiptScroll {
+    padding: 0 !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+}
+
+/* v6.3 focus ownership and navigation overflow */
+body.pw-system .pw-sidebar-nav {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body.pw-system .pw-sidebar-nav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Inputs have one contiguous focus border. Search wrappers own their ring. */
+body.pw-system :is(input, textarea, select):is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8 !important;
+}
+
+body.pw-system :is(button, a):focus-visible {
+  outline: 2px solid #258ed8;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+body.pw-system .pw-search-field:focus-within {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8;
+}
+
+body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: transparent;
+  box-shadow: none !important;
+}
+
+body.pw-system :is(.pw-select-trigger, .pw-date-trigger, .report-date-trigger,
+  .wm-pos-select-trigger, .emp-choice-trigger, .branch-trigger):focus-visible {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8 !important;
+}
+
+body.pw-system #collectionModal .wm-method-dialog {
+  animation: none;
+  width: min(440px, calc(26vw + 150px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: clamp(16px, 1.3vw, 22px);
+  overflow: auto;
+}
+
+body.pw-system #collectionModal .wm-method-dialog h2 {
+  font-size: 19px;
+  line-height: 1.35;
+  margin-bottom: 12px;
+}
+
+body.pw-system #collectionModal .wm-method-dialog > .sub {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.pw-system #collectionModal .wm-pos-select-trigger {
+  min-height: 38px;
+  font-size: 13px;
+}
+
+body.pw-system #collectionModal .dialog-buttons {
+  margin-top: 16px;
+}
+
+/* V6-5 UI/UX: contrast and heading wrap overrides */
+body.pw-system :is(h1, h2, h3) { text-wrap: balance; }
+body.pw-system .pw-nav-section-label { color: #8aa4cc; }
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active { color: #0c1d4b; }
+body.pw-system .pw-nav-link.active .pw-nav-icon { filter: brightness(0); }
+
+/* Bright-blue controls and selected navigation. */
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save),
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save):is(:hover, :focus-visible) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active {
+  background-color: #3aacfd;
+}
+body.pw-system .pw-nav-link.active,
+body.pw-system .pw-profile-link.active,
+body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) {
+  color: #000;
+}
+body.pw-system .pw-nav-link.active .pw-nav-icon {
+  filter: brightness(0);
+}
+
+.symbol .service-icon[src*="/custom-product-placeholders/"] {
+  width: 74%;
+  height: 74%;
+  object-fit: contain;
 }

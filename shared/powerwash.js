@@ -13,6 +13,7 @@
     history: "../07 - Stock Management/adjustment-history.php",
     items: "../09 - Item Management/item_management.php",
     employees: "../10 - Employee Management/employee.php",
+    customers: "../15 - Customer Management/customers.php",
     transactions: "../11 - Transaction Records/transac_his.php",
     branches: "../12 - Branch Activity/branch_activity.php",
     "activity-log": "../13 - Activity Log/activity_log.php",
@@ -211,7 +212,8 @@
   }
 
   function searchText(value) {
-    return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g,
+    return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(
+        /\s+/g,
         " ")
       .trim();
   }
@@ -230,9 +232,11 @@
       if (text === query) return 0;
       if (text.startsWith(query)) return 1000;
       const parts = text.split(/[^\p{L}\p{N}_]+/u);
-      if (words.every(word => parts.some(part => part.startsWith(word)))) return 2000 + Math.max(0, parts
+      if (words.every(word => parts.some(part => part.startsWith(word)))) return 2000 + Math.max(0,
+        parts
         .findIndex(part => part.startsWith(words[0])));
-      if (words.every(word => text.includes(word))) return 3000 + Math.max(0, parts.findIndex(part => part
+      if (words.every(word => text.includes(word))) return 3000 + Math.max(0, parts.findIndex(part =>
+        part
         .includes(words[0])));
       return 4000;
     }));
@@ -243,13 +247,15 @@
   }
 
   function itemImage(item, branch) {
-    if (item.image) return item.image;
+    if (item.image && !isProductPlaceholder(item.image)) return item.image;
     const links = item.branchSettings || {};
     const ids = branch && branch !== 'all' ? [links[branch]?.stockLink] : Object.values(links).map(s => s
       .stockLink);
     const refs = (data.stockItems || []).filter(s => ids.map(String).includes(String(s.id)));
-    const stock = refs.find(s => s.photo_url) || refs[0];
-    return stock ? stock.photo_url || productPlaceholder(stock) : '';
+    const photographed = refs.find(stock => stock.photo_url && !isProductPlaceholder(stock.photo_url));
+    if (photographed) return photographed.photo_url;
+    if (refs.length) return productPlaceholder(refs[0]);
+    return isProductPlaceholder(item.image) ? productPlaceholder(item) : '';
   }
 
   function orderGroups(lines) {
@@ -334,6 +340,22 @@
       highlighted(detail.text, '') + '</span>').join('');
   }
 
+  function pageWindow(current, total, windowSize = 3) {
+    const count = Math.max(1, Math.trunc(Number(total) || 1));
+    const active = Math.max(1, Math.min(count, Math.trunc(Number(current) || 1)));
+    const size = Math.max(1, Math.min(count, Math.trunc(Number(windowSize) || 3)));
+    const start = Math.max(1, Math.min(active - Math.floor(size / 2), count - size + 1));
+    const end = Math.min(count, start + size - 1);
+    const pages = [...new Set([1, ...Array.from({ length: end - start + 1 },
+      (_, index) => start + index), count])];
+    const result = [];
+    for (const page of pages) {
+      if (result.length && page - result.at(-1) > 1) result.push('gap');
+      result.push(page);
+    }
+    return result;
+  }
+
   function highlighted(value, query) {
     const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({
       '&': '&amp;',
@@ -343,7 +365,8 @@
       "'": '&#39;'
     } [c]));
     const text = String(value ?? '');
-    const words = String(query || '').trim().split(/\s+/).filter(Boolean).sort((a, b) => b.length - a.length);
+    const words = String(query || '').trim().split(/\s+/).filter(Boolean).sort((a, b) => b.length - a
+      .length);
     if (!words.length) return escape(text);
     const pattern = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
     const regex = new RegExp(pattern, 'giu');
@@ -418,15 +441,18 @@
         const input = document.getElementById(inputId),
           target = document.getElementById(targetId);
         if (!input || !target) continue;
-        target.querySelectorAll('mark.pw-search-match').forEach(mark => mark.replaceWith(document.createTextNode(
-          mark
-          .textContent)));
+        target.querySelectorAll('mark.pw-search-match').forEach(mark => mark.replaceWith(document
+          .createTextNode(
+            mark
+            .textContent)));
         target.normalize();
         if (!input.value.trim()) continue;
         const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
         const nodes = [];
         while (walker.nextNode())
-          if (!walker.currentNode.parentElement?.closest('script,style,input,textarea,select')) nodes.push(walker
+          if (!walker.currentNode.parentElement?.closest(
+              'script,style,input,textarea,select,[data-pw-no-highlight],.th-empty-state,.wm-supply-empty,.im-no-match,.al-blank-modal,[class*="-empty"],[class*="-blank"],td[colspan]'
+              )) nodes.push(walker
             .currentNode);
         for (const node of nodes) {
           const html = highlighted(node.textContent, input.value);
@@ -515,22 +541,30 @@
     return manilaDate.format(new Date(value));
   }
 
+  function isProductPlaceholder(url) {
+    return /(?:^|\/)custom-product-placeholders\//i.test(url || "");
+  }
+
   function productPlaceholder(item) {
-    const label = String(item.name + " " + item.category_name).toLowerCase();
-    let fallback = "../Assets/custom-product-placeholders/category-default.svg";
-    if (Number(item.category_id) === 5 || /drinks/.test(String(item.category_name).toLowerCase()))
-      fallback = "../Assets/custom-product-placeholders/category-drinks.svg";
-    else if (/bleach/.test(label))
-      fallback = "../Assets/custom-product-placeholders/category-bleach.svg";
-    else if (/softener|conditioner|fabric care|fabcon/.test(label))
-      fallback = "../Assets/custom-product-placeholders/category-fabric-softener.svg";
-    else if (/powder/.test(label))
-      fallback = "../Assets/custom-product-placeholders/category-powder-detergent.svg";
-    else if (/liquid|detergent/.test(label))
-      fallback = "../Assets/custom-product-placeholders/category-liquid-detergent.svg";
-    else if (/suppl|packaging|equipment|others|bag|basket|hanger|clip/.test(label))
-      fallback = "../Assets/custom-product-placeholders/category-laundry-supplies.svg";
-    return fallback;
+    const category = String(item.category_name || "").trim().toLowerCase();
+    const name = String(item.name || "").toLowerCase();
+    let icon = "others";
+
+    if (/conditioner|softener|fabcon|fabric care/.test(category)) {
+      icon = "fabric-conditioner";
+    } else if (/detergent|bleach/.test(category)) {
+      icon = "detergent";
+    } else if (/drink|beverage|refreshment/.test(category) || (!category && Number(item.category_id) === 5)) {
+      icon = "drinks";
+    } else if (/packaging/.test(category)) {
+      icon = "packaging";
+    } else if (!category || /laundry supplies/.test(category)) {
+      // Older catalogs group packaging and general supplies together.
+      if (/bag|plastic|packaging|wrap/.test(name)) icon = "packaging";
+      else if (/conditioner|softener|fabcon/.test(name)) icon = "fabric-conditioner";
+      else if (/detergent|bleach|powder/.test(name)) icon = "detergent";
+    }
+    return "../Assets/custom-product-placeholders/" + icon + ".svg";
   }
 
   function lockInputs() {
@@ -621,6 +655,23 @@
         window.setInterval(heartbeat, 20000);
         document.addEventListener("visibilitychange", heartbeat);
       }
+      if (PW_USER.isManager) {
+        const list = document.querySelector('.pw-nav-link[data-page="transactions"]')?.closest('ul');
+        if (list && !list.querySelector('[data-page="customers"]')) {
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.className = 'pw-nav-link';
+          link.dataset.page = 'customers';
+          link.href = paths.customers;
+          const icon = document.createElement('img');
+          icon.className = 'pw-nav-icon';
+          icon.src = '../Assets/sidebar/employee-management.svg';
+          icon.alt = '';
+          link.append(icon, document.createTextNode('Customer Management'));
+          li.append(link);
+          list.append(li);
+        }
+      }
       lockInputs();
       await new Promise((resolve, reject) => {
         const s = document.createElement("script");
@@ -633,7 +684,8 @@
     } catch (error) {
       document.body.inert = false;
       const main = document.createElement("main");
-      main.style.cssText = "margin:12vh auto;max-width:36rem;padding:24px;font:16px system-ui;color:#102957";
+      main.style.cssText =
+        "margin:12vh auto;max-width:36rem;padding:24px;font:16px system-ui;color:#102957";
       const h = document.createElement("h1");
       h.textContent = "Unable to open this page";
       const p = document.createElement("p");
@@ -669,11 +721,13 @@
     logout,
     businessDate,
     productPlaceholder,
+    isProductPlaceholder,
     itemImage,
     cleanLaundryName,
     orderGroups,
     orderDetails,
     highlighted,
+    pageWindow,
     stockReferences: () => data.stockItems || [],
     phoneChallenge: token => request("POST", token ? "auth/invitations/phone-code" :
       "profile/phone-verification/request", token ? {

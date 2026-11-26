@@ -165,7 +165,9 @@ window.PW_sharedSelect = function(config) {
       page: forUser ? state.userPage : state.page,
       q: forUser ? state.userSearch : state.search
     });
-    if (forUser) params.set("user", state.selectedUserId);
+    if (forUser) {
+      params.set("user", state.selectedUserId);
+    }
     return PW.request("GET", "activity-log?" + params);
   }
   let userData = {
@@ -343,17 +345,12 @@ window.PW_sharedSelect = function(config) {
       " of " + total + " " + unit : "No matching " + unit;
     const pager = $("activityPagination");
     pager.hidden = pages <= 1;
-    const pageButtons = [];
-    for (let page = 1; page <= pages; page++) {
-      if (pages > 7 && page !== 1 && page !== pages && Math.abs(page - state.page) > 1) {
-        if (page === 2 || page === pages - 1)
-          pageButtons.push("<span aria-hidden=\"true\">\u2026</span>");
-        continue;
-      }
-      pageButtons.push("<button type=\"button\" class=\"pw-page-button " + (page === state.page ? "active" : "") +
-        "\" data-log-page=\"" + page + "\" aria-label=\"Page " + page + "\"" + (page === state.page ?
-          " aria-current=\"page\"" : "") + ">" + page + "</button>");
-    }
+    const pageButtons = PW.pageWindow(state.page, pages).map(page => {
+      if (page === 'gap') return '<span aria-hidden="true">…</span>';
+      return `<button type="button" class="pw-page-button${page === state.page ? ' active' : ''}"
+        data-log-page="${page}" aria-label="Page ${page}"
+        ${page === state.page ? 'aria-current="page"' : ''}>${page}</button>`;
+    });
     pager.innerHTML = pages <= 1 ? "" : "<button type=\"button\" class=\"pw-page-button\" data-log-page=\"" + (state
         .page - 1) + "\" " + (state.page === 1 ? "disabled" : "") + ">Previous</button>" + pageButtons.join("") +
       "<button type=\"button\" class=\"pw-page-button\" data-log-page=\"" + (state.page + 1) + "\" " + (state.page ===
@@ -387,24 +384,12 @@ window.PW_sharedSelect = function(config) {
       return `<p class="al-blank-modal">Activity could not be found.</p>`;
     const user = userById(entry.actorId);
     const source = entry.sourceRef || null;
-    const originalUrl = verifiedOriginalUrl(entry);
     const changes = (entry.changes || []).map(change => `
       <div><p class="al-change-label">${ escapeHTML(change.label) }</p>
         <div class="al-change"><div class="al-value"><small>Previous</small><strong>${ escapeHTML(change.before) }</strong></div>
           <span class="al-change-arrow" aria-hidden="true">→</span>
           <div class="al-value"><small>Updated</small><strong>${ escapeHTML(change.after) }</strong></div></div>
       </div>`).join("");
-    const unavailableReason = entry.originalRecordState === "deleted" ?
-      "The original record has been permanently deleted." :
-      "The original record is currently unavailable to view.";
-    const recordLink = !source ? "" : originalUrl ?
-      `<a class="al-button al-primary" href="${escapeHTML(originalUrl)}">View record ↗</a>` :
-      `<span class="al-record-unavailable" tabindex="0" aria-label="View record. ${escapeHTML(unavailableReason)}">
-          <button type="button" class="al-button al-primary" disabled aria-hidden="true">View record ↗</button>
-          <span role="tooltip" class="al-record-tooltip">${escapeHTML(unavailableReason)}</span>
-        </span>`;
-    const originalButton = `<div class="al-detail-actions">${ recordLink }
-      <button type="button" class="al-button al-outline" data-close-modal>Close</button></div>`;
     return `
       <dl class="al-meta-grid">
         ${ metaField("Activity Reference", entry.id) }
@@ -418,7 +403,22 @@ window.PW_sharedSelect = function(config) {
       <div class="al-detail-summary"><h3>${ escapeHTML(entry.title) }</h3><p>${ escapeHTML(entry.description) }</p></div>
       ${ changes ? `<h3 class="al-section-caption">Recorded Changes</h3><div class="al-changes">${ changes }</div>` : "" }
       ${ entry.relatedId ? `<div class="al-related"><strong>Related Activity:</strong> ${ escapeHTML(entry.relatedId) } — use the Activity Reference search to find its corresponding entry.</div>` : "" }
-      ${ originalButton }`;
+      `;
+  }
+
+  function modalActions(entry = null) {
+    const source = entry?.sourceRef;
+    const originalUrl = entry && verifiedOriginalUrl(entry);
+    const unavailableReason = entry?.originalRecordState === "deleted"
+      ? "The original record has been permanently deleted."
+      : "The original record is currently unavailable to view.";
+    const recordLink = !source ? "" : originalUrl
+      ? `<a class="al-button al-primary" href="${escapeHTML(originalUrl)}">View record</a>`
+      : `<span class="al-record-unavailable" tabindex="0" aria-label="View record. ${escapeHTML(unavailableReason)}">
+          <button type="button" class="al-button al-primary" disabled aria-hidden="true">View record</button>
+          <span role="tooltip" class="al-record-tooltip">${escapeHTML(unavailableReason)}</span>
+        </span>`;
+    return `${recordLink}<button type="button" class="al-button al-outline" data-close-modal>Close</button>`;
   }
 
   function openModal(id) {
@@ -448,6 +448,7 @@ window.PW_sharedSelect = function(config) {
       return;
     $("detailsModalTitle").textContent = "Activity Details";
     $("detailsModalContent").innerHTML = detailMarkup(entry);
+    $("detailsModalActions").innerHTML = modalActions(entry);
     state.currentDetailsId = id;
     openModal("detailsModal");
   }
@@ -470,18 +471,20 @@ window.PW_sharedSelect = function(config) {
       return;
     $("userModalTitle").textContent = user.name;
     $("userModalSubtitle").textContent = `${ user.role } · ${ user.branch }`;
+    $("userModal").dataset.view = state.selectedUserEventId ? "detail" : "history";
     if (state.selectedUserEventId) {
       const entry = entryById(state.selectedUserEventId);
       $("userModalContent").innerHTML = `
-        <button type="button" class="al-back-button" data-user-back>← Back to ${ escapeHTML(user.name) }'s history</button>
+        <button type="button" class="al-back-button" data-user-back>Back to ${ escapeHTML(user.name) }'s history</button>
         ${ detailMarkup(entry) }`;
+      $("userModalActions").innerHTML = modalActions(entry);
       $("userModalContent").scrollTop = 0;
       return;
     }
     const entries = userData.events;
+    const perPage = userData.perPage || 20;
+    $("userModalActions").innerHTML = modalActions();
     $("userModalContent").innerHTML = `
-      <div class="al-person-profile"><span class="al-avatar" aria-hidden="true">${ escapeHTML(user.initials) }</span>
-        <div><strong>${ escapeHTML(user.name) }</strong><small>${ escapeHTML(user.role) } · ${ escapeHTML(user.branch) }</small></div></div>
       <div class="al-user-modal-title"><h3>Activity History</h3><small>${ userData.total } ${ userData.total === 1 ? "activity" : "activities" }</small></div>
       <label class="pw-search-field"><span class="al-visually-hidden">Search this user's history</span>
         <img src="../Assets/repeated-icons/search.svg" class="pw-external-icon" alt=""><input type="search" class="al-user-modal-search" id="userHistorySearch" placeholder="Search this user's activities..." value="${ escapeHTML(state.userSearch) }" autocomplete="off"></label>
@@ -490,12 +493,12 @@ window.PW_sharedSelect = function(config) {
           <button type="button" class="al-history-item" data-user-event-id="${ escapeHTML(entry.id) }">
             <span><strong>${ escapeHTML(entry.id) }</strong><p>${ escapeHTML(entry.title) }</p>
               <small>${ escapeHTML(entry.sourceRef || "No original record") } · ${ escapeHTML(formatDateTime(entry.timestamp)) }</small></span>
-            <span class="al-arrow" aria-hidden="true">›</span></button>`).join("") : `<p class="al-blank-modal">No matching activities for this user.</p>` }
+</button>`).join("") : `<p class="al-blank-modal">No matching activities for this user.</p>` }
       </div>
-      <div ${userData.total <= 20 ? "hidden" : ""}>
-        <button type="button" data-history-step="-1" ${state.userPage === 1 ? "disabled" : ""}>Previous</button>
-        ${state.userPage} / ${Math.ceil(userData.total / 20)}
-        <button type="button" data-history-step="1" ${state.userPage * 20 >= userData.total ? "disabled" : ""}>Next</button>
+      <div class="al-history-pagination" ${userData.total <= perPage ? "hidden" : ""}>
+        <button type="button" class="al-button al-outline" data-history-step="-1" ${state.userPage === 1 ? "disabled" : ""}>Previous</button>
+        ${state.userPage} / ${Math.ceil(userData.total / perPage)}
+        <button type="button" class="al-button al-outline" data-history-step="1" ${state.userPage * perPage >= userData.total ? "disabled" : ""}>Next</button>
       </div>`;
     if (keepSearchFocus) {
       const input = $("userHistorySearch");
@@ -511,6 +514,8 @@ window.PW_sharedSelect = function(config) {
     state.selectedUserEventId = null;
     state.userSearch = "";
     state.userPage = 1;
+    $("userModal").dataset.view = "history";
+    $("userModalActions").innerHTML = modalActions();
     $("userModalContent").textContent = "Loading…";
     $("userModalTitle").textContent = userById(id).name;
     openModal("userModal");

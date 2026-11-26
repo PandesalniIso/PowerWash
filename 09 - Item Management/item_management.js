@@ -51,13 +51,15 @@ window.PW_sharedSelect = function(config) {
     menu.style.width = "max-content";
     menu.style.minWidth = rect.width + "px";
     menu.style.maxWidth = Math.min(320, window.innerWidth - 24) + "px";
-    const width = Math.min(Math.max(rect.width, menu.getBoundingClientRect().width), window.innerWidth - 24);
+    const width = Math.min(Math.max(rect.width, menu.getBoundingClientRect().width), window.innerWidth -
+    24);
     const below = window.innerHeight - rect.bottom - 12,
       above = rect.top - 12;
     const opensBelow = below >= Math.min(220, menu.scrollHeight) || below >= above;
     menu.style.width = width + "px";
     menu.style.maxHeight = Math.max(96, Math.min(280, opensBelow ? below : above)) + "px";
-    menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) - parent.left + "px";
+    menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) - parent.left +
+    "px";
     menu.style.right = "auto";
     menu.style.top = opensBelow ? rect.bottom - parent.top + 6 + "px" : "auto";
     menu.style.bottom = opensBelow ? "auto" : parent.bottom - rect.top + 6 + "px";
@@ -119,7 +121,8 @@ window.PW_sharedSelect = function(config) {
         "End"
       ].includes(event.key)) {
       event.preventDefault();
-      const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (index + (event.key ===
+      const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (index + (event
+        .key ===
         "ArrowDown" ? 1 : -1) + items.length) % items.length;
       items[next]?.focus();
     } else if (event.key === "Enter" || event.key === " ") {
@@ -269,7 +272,8 @@ window.PW_sharedSelect = function(config) {
 
   function itemStocks(item, selectedOnly = true) {
     const selected = $("branchFilter").value;
-    return (item.branches || []).filter(branch => !selectedOnly || selected === "all" || branch === selected).flatMap(
+    return (item.branches || []).filter(branch => !selectedOnly || selected === "all" || branch ===
+      selected).flatMap(
       branch => {
         const setting = item.branchSettings?.[branch];
         if (!setting?.stockLink) return [];
@@ -285,14 +289,16 @@ window.PW_sharedSelect = function(config) {
 
   function stockUnavailable(item) {
     const links = itemStocks(item);
-    return links.length > 0 && links.every(link => !link.stock || Number(link.stock.quantity) < link.perSale);
+    return links.length > 0 && links.every(link => !link.stock || Number(link.stock.quantity) < link
+      .perSale);
   }
 
   function stockStatusMarkup(item) {
     const links = itemStocks(item);
     if (!links.length) return "";
     const statuses = links.map(link => PW.stockStatus(link.stock));
-    const status = ["Out of stock", "Low stock", "Warning", "In stock"].find(label => statuses.includes(label));
+    const status = ["Out of stock", "Low stock", "Warning", "In stock"].find(label => statuses.includes(
+      label));
     const details = links.map(link => link.branch + " — " + PW.stockStatus(link.stock)).join("\n");
     return `<span class="im-stock-status" data-stock-level="${escapeHTML(status)}" title="${escapeHTML(details)}">${escapeHTML(status)}</span>`;
   }
@@ -356,11 +362,13 @@ window.PW_sharedSelect = function(config) {
       Bundle: "Create bundles, then configure laundry types and pricing for each branch.",
       "Add-Ons": "Manage standalone POS products and additional services."
     };
-    $("categoryHeading").textContent = currentCategory === "Service" ? "Services" : currentCategory === "Bundle" ?
+    $("categoryHeading").textContent = currentCategory === "Service" ? "Services" : currentCategory ===
+      "Bundle" ?
       "Bundles" : "Add-Ons";
     $("categoryDescription").textContent = descriptions[currentCategory];
     $("addonSubcategories").hidden = currentCategory !== "Add-Ons";
-    $("addItemButton").textContent = currentCategory === "Service" ? "+ Add Service" : currentCategory === "Bundle" ?
+    $("addItemButton").textContent = currentCategory === "Service" ? "+ Add Service" : currentCategory ===
+      "Bundle" ?
       "+ Add Bundle" : "+ Add Add-On";
     document.querySelectorAll("[data-category]").forEach(button => {
       const active = button.dataset.category === currentCategory;
@@ -399,9 +407,12 @@ window.PW_sharedSelect = function(config) {
       if (currentCategory === "Add-Ons" && item.subcategory !== currentSubcategory) {
         return false;
       }
-      if (!PW.matches(query, item.name, item.description, item.id, itemStatus(item).label, item.price, item
-          .price == null ? "" : money(item.price), Object.values(item.branchPrices || {}), Object.values(item
-            .branchSettings || {}).map(setting => setting.price), Object.keys(item.pricing || {}).map(id =>
+      if (!PW.matches(query, item.name, item.description, item.id, itemStatus(item).label, item.price,
+          item
+          .price == null ? "" : money(item.price), Object.values(item.branchPrices || {}), Object
+          .values(item
+            .branchSettings || {}).map(setting => setting.price), Object.keys(item.pricing || {}).map(
+            id =>
             catalog.laundryTypes.find(type => type.id === id)?.name))) {
         return false;
       }
@@ -414,7 +425,8 @@ window.PW_sharedSelect = function(config) {
       return true;
     });
     // Keep items alphabetically sorted without another dropdown.
-    items.sort((a, b) => PW.searchRank(query, a.name) - PW.searchRank(query, b.name) || PW.compareNew("catalog", a.id,
+    items.sort((a, b) => PW.searchRank(query, a.name) - PW.searchRank(query, b.name) || PW.compareNew(
+      "catalog", a.id,
       b.id) || a.name.localeCompare(b.name));
     $("itemCount").textContent = items.length + (items.length === 1 ? " item" : " items");
     $("emptyState").hidden = items.length > 0;
@@ -428,7 +440,8 @@ window.PW_sharedSelect = function(config) {
   function itemMarkup(item) {
     const status = itemStatus(item);
     const image = PW.itemImage(item, $("branchFilter")?.value);
-    const picture = image ? `<img src="${escapeHTML(image)}" alt="">` : escapeHTML(item.name.split(/\s+/).slice(0, 2)
+    const picture = image ? `<img src="${escapeHTML(image)}" alt="">` : escapeHTML(item.name.split(/\s+/)
+      .slice(0, 2)
       .map(word => word[0]).join("").toUpperCase());
     const priceText = item.category === "Bundle" ? "By laundry type" : money(item.price);
     const branchCount = item.branches.length;
@@ -524,7 +537,8 @@ window.PW_sharedSelect = function(config) {
         const buttonRect = button.getBoundingClientRect();
         const spaceBelow = window.innerHeight - buttonRect.bottom;
         const spaceAbove = buttonRect.top;
-        menu.classList.toggle("im-opens-up", menuRect.bottom > window.innerHeight - 12 && spaceAbove > spaceBelow);
+        menu.classList.toggle("im-opens-up", menuRect.bottom > window.innerHeight - 12 && spaceAbove >
+          spaceBelow);
       }
       return;
     }
@@ -582,8 +596,10 @@ window.PW_sharedSelect = function(config) {
         return;
       }
       renderItems();
-      showItemToast(action === "delete" ? "Item deleted." : action === "archive" ? "Item archived." : action ===
-        "restore" ? "Item restored as inactive." : item.enabled ? "Item enabled." : "Item disabled.");
+      showItemToast(action === "delete" ? "Item deleted." : action === "archive" ? "Item archived." :
+        action ===
+        "restore" ? "Item restored as inactive." : item.enabled ? "Item enabled." : "Item disabled."
+        );
     });
   }
   /* =====================================================
@@ -625,7 +641,8 @@ window.PW_sharedSelect = function(config) {
       1,
       6
     ];
-    const options = PW.stockReferences().filter(item => item.branch === row.dataset.addonBranchRow && categories
+    const options = PW.stockReferences().filter(item => item.branch === row.dataset.addonBranchRow &&
+      categories
       .includes(Number(item.category_id)));
     const choices = [{
         id: "",
@@ -646,12 +663,14 @@ window.PW_sharedSelect = function(config) {
     }
 
     function draw(query) {
-      matches = choices.filter(item => PW.matches(query, item.name)).sort((a, b) => PW.searchRank(query, a.name) - PW
+      matches = choices.filter(item => PW.matches(query, item.name)).sort((a, b) => PW.searchRank(query, a
+          .name) - PW
         .searchRank(query, b.name) || a.name.localeCompare(b.name));
       selectedIndex = -1;
       menu.innerHTML = matches.length ? matches.map((item, i) =>
           `<button type="button" role="option" id="${ menu.id }-${ i }" tabindex="-1"
-          aria-selected="${ String(item.id) === value.value }" data-index="${ i }">${ PW.highlighted(item.name,query) }</button>`).join("") :
+          aria-selected="${ String(item.id) === value.value }" data-index="${ i }">${ PW.highlighted(item.name,query) }</button>`
+          ).join("") :
         "<span class=\"im-no-match\">No matching stock</span>";
       menu.hidden = false;
       input.setAttribute("aria-expanded", "true");
@@ -705,7 +724,8 @@ window.PW_sharedSelect = function(config) {
         draw("");
       if (!matches.length)
         return;
-      selectedIndex = (selectedIndex + (event.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length;
+      selectedIndex = (selectedIndex + (event.key === "ArrowDown" ? 1 : -1) + matches.length) % matches
+        .length;
       const option = menu.querySelector(`[data-index="${ selectedIndex }"]`);
       menu.querySelectorAll(".focused").forEach(node => node.classList.remove("focused"));
       option.classList.add("focused");
@@ -770,7 +790,8 @@ window.PW_sharedSelect = function(config) {
   }
 
   function selectedItemBranches() {
-    return [...$("itemBranchChecks").querySelectorAll("input[type=\"checkbox\"]:checked")].map(input => input.value);
+    return [...$("itemBranchChecks").querySelectorAll("input[type=\"checkbox\"]:checked")].map(input =>
+      input.value);
   }
 
   function renderBranchPrices(previousValues = {}) {
@@ -809,7 +830,8 @@ window.PW_sharedSelect = function(config) {
       "<img src=\"../Assets/stock-management/upload-photo.svg\" class=\"pw-upload-icon\" alt=\"\">";
     $("chooseItemPhoto").textContent = itemImageData ? "Replace photo" : inherited ?
       "Using stock image · Upload own" : "Choose photo";
-    $("itemPhotoDrop").setAttribute("aria-label", itemImageData ? "Replace item image" : "Choose item image");
+    $("itemPhotoDrop").setAttribute("aria-label", itemImageData ? "Replace item image" :
+      "Choose item image");
     $("removeImageButton").hidden = !itemImageData && !imageUploadError;
   }
   /* =====================================================
@@ -818,7 +840,7 @@ window.PW_sharedSelect = function(config) {
   ===================================================== */
   function openItemForm(item = null) {
     editingItemId = item?.id || null;
-    itemImageData = item?.image || "";
+    itemImageData = PW.isProductPlaceholder(item?.image) ? "" : item?.image || "";
     imageUploadError = false;
     $("itemForm").querySelectorAll("input, select, textarea, button").forEach(control => {
       control.disabled = false;
@@ -826,7 +848,8 @@ window.PW_sharedSelect = function(config) {
     $("itemForm").reset();
     $("itemFormError").hidden = true;
     clearFormErrors($("itemModal"));
-    $("itemModalTitle").textContent = item ? "Edit Item" : "Add " + (currentCategory === "Service" ? "Service" :
+    $("itemModalTitle").textContent = item ? "Edit Item" : "Add " + (currentCategory === "Service" ?
+      "Service" :
       currentCategory === "Bundle" ? "Bundle" : "Add-On");
     $("itemModalSubtitle").textContent = item ? "Update the item and its branch availability." :
       "Add a new item to the POWERWASH POS catalog.";
@@ -840,6 +863,8 @@ window.PW_sharedSelect = function(config) {
     $("itemBranchPriceSection").hidden = bundle || inventory;
     $("stockLinkSection").hidden = !inventory;
     $("bundlePriceNotice").hidden = !bundle;
+    $("bundleReturnSetting").hidden = !bundle;
+    $("bundleRequireReturn").checked = Boolean(item?.requireReturnMethod);
     $("itemName").value = item?.name || "";
     $("itemPrice").value = item?.price ?? "";
     $("itemDescription").value = item?.description || "";
@@ -870,9 +895,10 @@ window.PW_sharedSelect = function(config) {
     updateImagePreview();
     const locked = Boolean(item && (item.archived || item.enabled === false));
     if (locked) {
-      $("itemForm").querySelectorAll("input, select, textarea, button:not([data-close-modal])").forEach(control => {
-        control.disabled = true;
-      });
+      $("itemForm").querySelectorAll("input, select, textarea, button:not([data-close-modal])").forEach(
+        control => {
+          control.disabled = true;
+        });
       $("itemModalSubtitle").textContent = "Enable this item before editing its details.";
     }
     openModal("itemModal");
@@ -931,7 +957,8 @@ window.PW_sharedSelect = function(config) {
     const field = container.querySelector("[aria-invalid=\"true\"]");
     if (!field)
       return;
-    const target = field.id === "itemBranchChecks" ? field.querySelector("input[type=\"checkbox\"]") : field;
+    const target = field.id === "itemBranchChecks" ? field.querySelector("input[type=\"checkbox\"]") :
+    field;
     target?.focus({
       preventScroll: true
     });
@@ -945,12 +972,14 @@ window.PW_sharedSelect = function(config) {
     if (field.id === "itemName") {
       const name = field.value.trim();
       const category = editingItemId ? itemById(editingItemId)?.category : currentCategory;
-      return Boolean(name) && !catalog.items.some(item => item.id !== editingItemId && item.category === category && !
+      return Boolean(name) && !catalog.items.some(item => item.id !== editingItemId && item.category ===
+        category && !
         item.archived && item.name.toLowerCase() === name.toLowerCase());
     }
     if (field.id === "newLaundryTypeName") {
       const name = field.value.trim();
-      return Boolean(name) && !laundryDraft?.types.some(type => type.name.toLowerCase() === name.toLowerCase());
+      return Boolean(name) && !laundryDraft?.types.some(type => type.name.toLowerCase() === name
+        .toLowerCase());
     }
     if (field.matches("[data-option-name]")) {
       return Boolean(field.value.trim());
@@ -992,7 +1021,8 @@ window.PW_sharedSelect = function(config) {
     const name = nameField.value.trim();
     if (!name) {
       flag(nameField, "Please enter an item name.");
-    } else if (catalog.items.some(item => item.id !== editingItemId && item.category === category && !item.archived &&
+    } else if (catalog.items.some(item => item.id !== editingItemId && item.category === category && !item
+        .archived &&
         item.name.toLowerCase() === name.toLowerCase())) {
       flag(nameField, "An item with this name already exists.");
     }
@@ -1075,7 +1105,8 @@ window.PW_sharedSelect = function(config) {
       const branches = selectedItemBranches();
       if (!branches.length)
         throw new Error("Select at least one branch.");
-      const duplicate = catalog.items.find(item => item.id !== editingItemId && item.category === category && !item
+      const duplicate = catalog.items.find(item => item.id !== editingItemId && item.category ===
+        category && !item
         .archived && item.name.toLowerCase() === name.toLowerCase());
       if (duplicate)
         throw new Error("An item with that name already exists in this category.");
@@ -1095,7 +1126,8 @@ window.PW_sharedSelect = function(config) {
           branchPrices[input.dataset.branchPrice] = Number(input.value);
         });
       }
-      const branchSettings = category === "Add-Ons" ? readBranchInventorySettings($("addonBranchSettings"),
+      const branchSettings = category === "Add-Ons" ? readBranchInventorySettings($(
+        "addonBranchSettings"),
         "[data-addon-branch-row]") : {};
       const updated = {
         ...oldItem || {},
@@ -1103,6 +1135,7 @@ window.PW_sharedSelect = function(config) {
         category,
         name,
         description: $("itemDescription").value.trim(),
+        requireReturnMethod: category === "Bundle" && $("bundleRequireReturn").checked,
         ...oldItem?.bundleKind ? {
           bundleKind: oldItem.bundleKind
         } : {},
@@ -1155,9 +1188,11 @@ window.PW_sharedSelect = function(config) {
       return;
     laundryDraft = {
       bundleId: bundle.id,
-      selectedTypeId: catalog.laundryTypes.find(type => !type.bundleId || String(type.bundleId) === String(bundle
-        .id))?.id || null,
-      types: clone(catalog.laundryTypes.filter(type => !type.bundleId || String(type.bundleId) === String(bundle
+      selectedTypeId: catalog.laundryTypes.find(type => !type.bundleId || String(type.bundleId) ===
+        String(bundle
+          .id))?.id || null,
+      types: clone(catalog.laundryTypes.filter(type => !type.bundleId || String(type.bundleId) === String(
+        bundle
         .id))).sort((a, b) => PW.compareNew("types", a.id, b.id) || a.name.localeCompare(b.name)),
       pricing: clone(bundle.pricing || {}),
       nextId: catalog.nextId
@@ -1189,13 +1224,41 @@ window.PW_sharedSelect = function(config) {
       dialog.className = 'im-type-settings';
       document.body.appendChild(dialog);
     }
-    dialog.innerHTML =
-      `<form id="typeSettingsForm"><h2>Laundry Type Settings</h2>
-      <label>Name<input id="typeSettingsName" required maxlength="60" value="${escapeHTML(type.name)}"></label>
-      <label>Pricing Setup<select id="typeSettingsMethod"><option value="load">Per load · Weight limit</option><option value="load-unlimited">Per load · No weight input</option><option value="size">By size / variant</option></select></label>
-      <label id="typeVariantsWrap">Sizes / variants<input id="typeSettingsVariants" value="${escapeHTML((type.variants||COMFORTER_SIZES).join(', '))}"><small>Separate names with commas. Existing prices are retained for matching sizes; new sizes start with the first existing price.</small></label>
-      <p id="typeSettingsError" role="alert"></p><button type="button" id="deleteTypeButton" class="im-btn im-btn-outline">Delete Type</button>
-      <div class="im-dialog-actions"><button type="button" id="closeTypeSettings" class="im-btn im-btn-outline">Close</button><button type="submit" class="im-btn im-btn-primary">Save Changes</button></div></form>`;
+    dialog.setAttribute('aria-labelledby', 'typeSettingsTitle');
+    dialog.innerHTML = `
+      <form id="typeSettingsForm">
+        <header class="im-type-settings-header">
+          <h2 id="typeSettingsTitle">Laundry Type Settings</h2>
+        </header>
+        <div class="im-type-settings-body">
+          <div class="im-type-settings-field">
+            <label for="typeSettingsName">Name</label>
+            <input id="typeSettingsName" required maxlength="60" value="${escapeHTML(type.name)}">
+          </div>
+          <div class="im-type-settings-field">
+            <label for="typeSettingsMethod">Pricing Setup</label>
+            <select id="typeSettingsMethod">
+              <option value="load">Per load · Weight limit</option>
+              <option value="load-unlimited">Per load · No weight input</option>
+              <option value="size">By size / variant</option>
+            </select>
+          </div>
+          <div id="typeVariantsWrap" class="im-type-settings-field">
+            <label for="typeSettingsVariants">Sizes / variants</label>
+            <input id="typeSettingsVariants" aria-describedby="typeSettingsHelp"
+              value="${escapeHTML((type.variants || COMFORTER_SIZES).join(', '))}">
+            <small id="typeSettingsHelp">Separate names with commas. Existing prices are retained for matching sizes; new sizes start with the first existing price.</small>
+          </div>
+          <p id="typeSettingsError" role="alert"></p>
+          <div class="im-type-settings-delete">
+            <button type="button" id="deleteTypeButton" class="im-btn im-btn-outline">Delete Type</button>
+          </div>
+        </div>
+        <div class="im-dialog-actions">
+          <button type="button" id="closeTypeSettings" class="im-btn im-btn-outline">Close</button>
+          <button type="submit" class="im-btn im-btn-primary">Save Changes</button>
+        </div>
+      </form>`;
     $('typeSettingsMethod').value = type.defaultMethod || 'load';
     const update = () => $('typeVariantsWrap').hidden = $('typeSettingsMethod').value !== 'size';
     update();
@@ -1232,8 +1295,9 @@ window.PW_sharedSelect = function(config) {
             for (const branch of Object.keys(rule.byBranch || {})) {
               const amount = rule.byBranch[branch];
               const base = typeof amount === 'object' ? Object.values(amount)[0] : amount;
-              rule.byBranch[branch] = updated.defaultMethod === 'size' ? Object.fromEntries(updated.variants.map(
-                v => [v, typeof amount === 'object' ? (amount[v] ?? base) : base])) : base;
+              rule.byBranch[branch] = updated.defaultMethod === 'size' ? Object.fromEntries(updated
+                .variants.map(
+                  v => [v, typeof amount === 'object' ? (amount[v] ?? base) : base])) : base;
             }
           }
         }
@@ -1244,12 +1308,15 @@ window.PW_sharedSelect = function(config) {
           const baseline = JSON.parse(originalModalSnapshot);
           baseline.types = (baseline.types || []).filter(t => t.id !== type.id);
           if (!remove) baseline.types.push(clone(updated));
-          baseline.types.sort((a,b)=>laundryDraft.types.findIndex(t=>t.id===a.id)-laundryDraft.types.findIndex(t=>t.id===b.id));
-          const savedBundle=catalog.items.find(i=>i.id===laundryDraft.bundleId);
-          if(remove) delete baseline.pricing[type.id];
-          else if(savedBundle?.pricing?.[type.id]) baseline.pricing[type.id]=clone(savedBundle.pricing[type.id]);
-          else if(!Object.keys(laundryDraft.pricing[type.id]?.byBranch||{}).length) baseline.pricing[type.id]=clone(laundryDraft.pricing[type.id]);
-          originalModalSnapshot=JSON.stringify(baseline);
+          baseline.types.sort((a, b) => laundryDraft.types.findIndex(t => t.id === a.id) - laundryDraft
+            .types.findIndex(t => t.id === b.id));
+          const savedBundle = catalog.items.find(i => i.id === laundryDraft.bundleId);
+          if (remove) delete baseline.pricing[type.id];
+          else if (savedBundle?.pricing?.[type.id]) baseline.pricing[type.id] = clone(savedBundle.pricing[
+            type.id]);
+          else if (!Object.keys(laundryDraft.pricing[type.id]?.byBranch || {}).length) baseline.pricing[
+            type.id] = clone(laundryDraft.pricing[type.id]);
+          originalModalSnapshot = JSON.stringify(baseline);
         }
         renderLaundryTypeList();
         renderLaundryEditor();
@@ -1311,7 +1378,7 @@ window.PW_sharedSelect = function(config) {
       button.id = 'laundrySettingsButton';
       button.type = 'button';
       button.className = 'im-btn im-btn-outline im-btn-small';
-      button.textContent = '⚙';
+      button.innerHTML = '<img src="../Assets/repeated-icons/settings.svg" alt="" width="18" height="18">';
       button.setAttribute('aria-label', 'Laundry type settings');
       $("laundryEditor").querySelector('.im-laundry-editor-header').appendChild(button);
       button.addEventListener('click', openTypeSettings);
@@ -1328,7 +1395,8 @@ window.PW_sharedSelect = function(config) {
     const method = rule?.method || type.defaultMethod;
     const bundle = itemById(laundryDraft.bundleId);
     const assigned = Boolean(rule);
-    const capacityHeading = method === "size" || method === "load-unlimited" ? "" : "<th>Max kg per load</th>";
+    const capacityHeading = method === "size" || method === "load-unlimited" ? "" :
+      "<th>Max kg per load</th>";
     const priceHeading = method === "size" ? (type.variants || COMFORTER_SIZES).map(size => `
                 <th>${ escapeHTML(size) } (₱)</th>
             `).join("") : `
@@ -1416,6 +1484,10 @@ window.PW_sharedSelect = function(config) {
               </tr>
           `;
     }).join("");
+    const pricingLabels = [...$("laundryPricingHead").querySelectorAll('th')].map(th => th.textContent.trim());
+    $("laundryPricingBody").querySelectorAll('tr').forEach(row => {
+      [...row.cells].forEach((cell, index) => cell.dataset.label = pricingLabels[index]);
+    });
     $("laundryMethodHelp").textContent = method === "size" ?
       "Choose the branches that offer this laundry type, then set their size prices." :
       "Choose the branches that offer this type, then set their maximum load and price.";
@@ -1446,7 +1518,8 @@ window.PW_sharedSelect = function(config) {
     const type = currentLaundryType();
     if (!type)
       return;
-    const hasOfferedBranch = Array.from($("laundryPricingBody").querySelectorAll("[data-laundry-available]")).some(
+    const hasOfferedBranch = Array.from($("laundryPricingBody").querySelectorAll(
+      "[data-laundry-available]")).some(
       checkbox => checkbox.checked);
     if (!currentLaundryRule() && !hasOfferedBranch) {
       return;
@@ -1463,7 +1536,8 @@ window.PW_sharedSelect = function(config) {
     });
     if (method === "size") {
       BRANCHES.forEach(branch => {
-        const fields = [...$("laundryPricingBody").querySelectorAll("[data-size-price]")].filter(input => input
+        const fields = [...$("laundryPricingBody").querySelectorAll("[data-size-price]")].filter(
+          input => input
           .dataset.priceBranch === branch);
         const values = {};
         let filled = false;
@@ -1482,7 +1556,8 @@ window.PW_sharedSelect = function(config) {
           rule.byBranch[input.dataset.rulePrice] = Number(input.value);
       });
     }
-    const disabledBranches = Array.from($("laundryPricingBody").querySelectorAll("[data-laundry-available]")).filter(
+    const disabledBranches = Array.from($("laundryPricingBody").querySelectorAll(
+      "[data-laundry-available]")).filter(
       input => !input.checked).map(input => input.dataset.laundryAvailable);
     // Older rules without this setting remain compatible.
     if (disabledBranches.length || Object.hasOwn(rule, "disabledBranches")) {
@@ -1546,7 +1621,8 @@ window.PW_sharedSelect = function(config) {
     $("laundryPricingBody").querySelectorAll("input[type=\"number\"]:not([disabled])").forEach(input => {
       // Empty cells are allowed while a laundry
       // type or branch is still being configured.
-      if (input.validity.badInput || input.value !== "" && (!input.validity.valid || !validNumber(input.value,
+      if (input.validity.badInput || input.value !== "" && (!input.validity.valid || !validNumber(input
+          .value,
           false))) {
         showFieldError(input, "Enter a number greater than zero.");
         hasErrors = true;
@@ -1579,7 +1655,8 @@ window.PW_sharedSelect = function(config) {
         // laundry types.
         if (rule.method !== "size" && rule.method !== "load-unlimited") {
           const capacity = type.capacity?.[branch];
-          if (capacity !== null && capacity !== undefined && capacity !== "" && !validNumber(capacity, false)) {
+          if (capacity !== null && capacity !== undefined && capacity !== "" && !validNumber(capacity,
+              false)) {
             issues.push({
               typeId,
               branch,
@@ -1672,7 +1749,8 @@ window.PW_sharedSelect = function(config) {
       catalog = previous;
       return;
     }
-    PW.rememberNew("types", laundryDraft.types.filter(t => !previous.laundryTypes.some(old => old.id === t.id)).map(
+    PW.rememberNew("types", laundryDraft.types.filter(t => !previous.laundryTypes.some(old => old.id === t
+      .id)).map(
       t => t.id).reverse());
     closeModal(true);
     renderItems();
@@ -1685,12 +1763,14 @@ window.PW_sharedSelect = function(config) {
   UNSAVED CHANGES DETECTION
   ========================================= */
   function itemFormSnapshot() {
-    const fields = Array.from($("itemForm").querySelectorAll("input, select, textarea")).filter(field => field
+    const fields = Array.from($("itemForm").querySelectorAll("input, select, textarea")).filter(field =>
+      field
       .type !== "file" && !field.matches("[data-stock-search]")).map(field => {
       if (field.type === "checkbox")
         return field.checked;
       const value = String(field.value ?? "").trim();
-      return field.type === "number" && value !== "" && Number.isFinite(Number(value)) ? String(Number(value)) :
+      return field.type === "number" && value !== "" && Number.isFinite(Number(value)) ? String(Number(
+          value)) :
         value;
     });
     return JSON.stringify({
@@ -1807,7 +1887,8 @@ window.PW_sharedSelect = function(config) {
     const deleting = /^delete/i.test(title);
     const restoring = /^restore/i.test(title);
     const archiving = /^archive/i.test(title);
-    $("confirmActionButton").textContent = deleting ? "Delete" : restoring ? "Restore" : archiving ? "Archive" :
+    $("confirmActionButton").textContent = deleting ? "Delete" : restoring ? "Restore" : archiving ?
+      "Archive" :
       "Confirm";
     $("confirmActionButton").className = "im-btn " + (deleting ? "pw-action-danger" : archiving ?
       "pw-action-archive" : "im-btn-primary");
@@ -1819,7 +1900,7 @@ window.PW_sharedSelect = function(config) {
       return;
     const targets = [...container.querySelectorAll(
       "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex=\"0\"]"
-      )].filter(element => element.getClientRects().length > 0);
+    )].filter(element => element.getClientRects().length > 0);
     if (!targets.length)
       return;
     const first = targets[0];
@@ -1993,7 +2074,8 @@ window.PW_sharedSelect = function(config) {
     });
     window.addEventListener("beforeunload", event => {
       const formModal = discardContext?.modal || activeModal;
-      const isEditableModal = formModal && (formModal.id === "itemModal" || formModal.id === "laundryModal");
+      const isEditableModal = formModal && (formModal.id === "itemModal" || formModal.id ===
+        "laundryModal");
       if (isEditableModal && currentModalSnapshot() !== originalModalSnapshot) {
         event.preventDefault();
         event.returnValue = "";
@@ -2027,7 +2109,8 @@ window.PW_sharedSelect = function(config) {
         if (!target.archived)
           openItemForm(target);
         else
-          document.querySelector("[data-action=\"menu\"][data-id=\"" + CSS.escape(String(target.id)) + "\"]")
+          document.querySelector("[data-action=\"menu\"][data-id=\"" + CSS.escape(String(target.id)) +
+            "\"]")
           ?.focus();
       }
     }
@@ -2081,7 +2164,8 @@ window.PW_sharedSelect = function(config) {
   sidebar.querySelectorAll("a[data-page]").forEach(link => {
     const permitted = PW_USER.allowed.includes(link.dataset.page);
     link.closest("li").hidden = !permitted;
-    if (link.dataset.page === document.body.dataset.pwPage || document.body.dataset.pwPage === "history" && link
+    if (link.dataset.page === document.body.dataset.pwPage || document.body.dataset.pwPage ===
+      "history" && link
       .dataset.page === "stock") {
       link.classList.add("active");
       link.setAttribute("aria-current", "page");
@@ -2096,7 +2180,8 @@ window.PW_sharedSelect = function(config) {
   if (!PW_USER.isManager) {
     const labels = Array.from(sidebar.querySelectorAll(".pw-nav-section-label:not([hidden])"));
     if (labels[0])
-      labels[0].textContent = PW_USER.role === "cashier" ? "Cashier Essentials" : "Stock Manager Essentials";
+      labels[0].textContent = PW_USER.role === "cashier" ? "Cashier Essentials" :
+      "Stock Manager Essentials";
     labels.slice(1).forEach(label => {
       label.hidden = true;
     });
@@ -2110,8 +2195,9 @@ window.PW_sharedSelect = function(config) {
     const name = detail.name || PW_USER.name;
     document.getElementById("sidebarUserName").textContent = name;
     document.getElementById("sidebarUserRole").textContent = detail.role || PW_USER.label;
-    document.getElementById("sidebarUserInitials").textContent = detail.initials || name.split(" ").map(part => part[
-      0]).slice(0, 2).join("");
+    document.getElementById("sidebarUserInitials").textContent = detail.initials || name.split(" ").map(
+      part => part[
+        0]).slice(0, 2).join("");
   }
   updateUser();
   document.addEventListener("profile:updated", event => updateUser(event.detail));
@@ -2125,7 +2211,8 @@ window.PW_sharedSelect = function(config) {
     }
     if (event.key !== "Tab")
       return;
-    const controls = Array.from(sidebar.querySelectorAll("a[href], button")).filter(el => el.getClientRects()
+    const controls = Array.from(sidebar.querySelectorAll("a[href], button")).filter(el => el
+      .getClientRects()
       .length && !el.disabled);
     const first = controls[0],
       last = controls[controls.length - 1];

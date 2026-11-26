@@ -8,8 +8,8 @@ $pageContext = require_page('items');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
-    <title>Item Management | POWERWASH</title>
-    <link rel="stylesheet" href="item_management.css?v=52">
+    <title>Item Management</title>
+    <link rel="stylesheet" href="item_management.css?v=6.7">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body class="item-management-page im-is-loading pw-system" data-pw-page="items">
@@ -173,13 +173,13 @@ $pageContext = require_page('items');
             <div>
               <h2 id="categoryHeading">Services</h2>
               <p id="categoryDescription">
-                Manage individual laundry services.
+                Manage service prices and branch availability.
               </p>
             </div>
             <div class="im-catalog-actions">
               <span class="im-item-count" id="itemCount">0 items</span>
-              <button type="button" class="im-btn im-btn-primary" id="addItemButton">
-                    + Add Item
+              <button type="button" class="im-btn im-btn-primary" id="addItemButton" disabled>
+                    + Add Service
                 </button>
             </div>
           </div>
@@ -322,6 +322,10 @@ $pageContext = require_page('items');
                 </p>
               <div id="addonBranchSettings" class="im-addon-branch-list"></div>
             </div>
+            <div id="bundleReturnSetting" class="im-return-setting" hidden>
+              <div><label for="bundleRequireReturn">Require return method</label><p>A return method must be selected at checkout for this bundle.</p></div>
+              <input type="checkbox" role="switch" id="bundleRequireReturn" aria-label="Require return method">
+            </div>
             <p class="im-inline-notice" id="bundlePriceNotice" hidden>
               Bundles are created without a base price. After saving, use
               <strong>Laundry Types</strong> on the bundle to assign
@@ -424,7 +428,7 @@ $pageContext = require_page('items');
     </div>
     <!-- Nonblocking confirmation messages for changes saved in this browser. -->
     <div class="im-toast" id="imToast" role="status" aria-live="polite" aria-atomic="true"></div>
-    <script src="../shared/powerwash.js?v=52" data-page-script="item_management.js?v=52"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="item_management.js?v=6.7"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

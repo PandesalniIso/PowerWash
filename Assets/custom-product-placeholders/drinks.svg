@@ -1,0 +1,12 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- straw -->
+    <path d="M31 16V8Q31 5 34 5H37"/>
+    <!-- lid -->
+    <path d="M11 17H53"/>
+    <!-- cup -->
+    <path d="M15.5 17L19.5 52.5Q20.2 58 26 58H38Q43.8 58 44.5 52.5L48.5 17"/>
+    <!-- liquid wave -->
+    <path d="M17.5 31Q22.3 27.4 27.1 31T36.7 31T46.5 31"/>
+  </g>
+</svg>

@@ -51,13 +51,15 @@ window.PW_sharedSelect = function(config) {
     menu.style.width = "max-content";
     menu.style.minWidth = rect.width + "px";
     menu.style.maxWidth = Math.min(320, window.innerWidth - 24) + "px";
-    const width = Math.min(Math.max(rect.width, menu.getBoundingClientRect().width), window.innerWidth - 24);
+    const width = Math.min(Math.max(rect.width, menu.getBoundingClientRect().width), window.innerWidth -
+    24);
     const below = window.innerHeight - rect.bottom - 12,
       above = rect.top - 12;
     const opensBelow = below >= Math.min(220, menu.scrollHeight) || below >= above;
     menu.style.width = width + "px";
     menu.style.maxHeight = Math.max(96, Math.min(280, opensBelow ? below : above)) + "px";
-    menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) - parent.left + "px";
+    menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) - parent.left +
+    "px";
     menu.style.right = "auto";
     menu.style.top = opensBelow ? rect.bottom - parent.top + 6 + "px" : "auto";
     menu.style.bottom = opensBelow ? "auto" : parent.bottom - rect.top + 6 + "px";
@@ -160,9 +162,11 @@ const $ = id => document.getElementById(id);
 // =====================================
 const today = PW.businessDate();
 const navigationFilters = new URLSearchParams(location.search);
-$("dateFilter").value = /^\d{4}-\d{2}-\d{2}$/.test(navigationFilters.get('date') || '') ? navigationFilters.get(
-  'date') : today;
-if (PW_USER.isManager && [...$("branchFilter").options].some(o => o.value === navigationFilters.get('branch'))) $(
+$("dateFilter").value = /^\d{4}-\d{2}-\d{2}$/.test(navigationFilters.get('date') || '') ? navigationFilters
+  .get(
+    'date') : today;
+if (PW_USER.isManager && [...$("branchFilter").options].some(o => o.value === navigationFilters.get(
+  'branch'))) $(
   "branchFilter").value = navigationFilters.get('branch');
 
 function formatDate(dateString, options) {
@@ -209,7 +213,7 @@ async function saveTransaction(transaction, action, payload, before) {
 // =====================================
 let activeStatus = "all";
 let currentPage = 1;
-const rowsPerPage = 8;
+const rowsPerPage = 5;
 // Get the total number of pages.
 function getTotalPages(transactionCount) {
   return Math.max(1, Math.ceil(transactionCount / rowsPerPage));
@@ -236,9 +240,10 @@ function escapeHTML(value) {
 // =====================================
 function showLineItems(t) {
   return PW.orderGroups(t.lines).map(group => '<div class="th-line-item"><span>' +
-    (group.included ? '' : '<b>' + escapeHTML(group.quantity + ' × ' + group.name) + '</b>') +
-    PW.orderDetails(group) + '</span>' +
-    (!group.included || group.total ? '<strong>' + thMoney(group.total) + '</strong>' : '') + '</div>').join('');
+      (group.included ? '' : '<b>' + escapeHTML(group.quantity + ' × ' + group.name) + '</b>') +
+      PW.orderDetails(group) + '</span>' +
+      (!group.included || group.total ? '<strong>' + thMoney(group.total) + '</strong>' : '') + '</div>')
+    .join('');
 }
 
 function renderPagination(totalPages) {
@@ -250,17 +255,12 @@ function renderPagination(totalPages) {
 }
 
 function pageButtons(current, total, attribute) {
-  const end = Math.min(total, Math.max(7, current + 3));
-  const start = Math.max(1, end - 6);
-  const pages = [...new Set([1, ...Array.from({
-    length: end - start + 1
-  }, (_, i) => start + i), total])];
-  return pages.map((page, i) => {
-    const gap = i && page - pages[i - 1] > 1 ? '<span class="th-page-ellipsis">…</span>' : '';
+  return PW.pageWindow(current, total).map(page => {
+    if (page === 'gap') return '<span class="th-page-ellipsis">…</span>';
     const active = page === current ? ' active' : '';
-    return gap + `<button type="button" class="th-page-button${active}" ${attribute}="${page}"
+    return `<button type="button" class="th-page-button${active}" ${attribute}="${page}"
       ${active ? 'aria-current="page"' : ''} aria-label="Go to page ${page}">${page}</button>`;
-  }).join("");
+  }).join('');
 }
 
 // =====================================
@@ -837,6 +837,7 @@ function renderTransactionPanel() {
                     ${ t.archived ? "Restore record" : "Archive Record" }
                 </button>
               ` : "" }
+              ${ PW_USER.isManager && t.archived ? `<button type="button" class="th-record-refund-btn" data-th-action="delete-record">Delete Record</button>` : '' }
             </section>
 
           ` : `
@@ -892,7 +893,8 @@ document.getElementById("thDetailPanel").addEventListener("click", event => {
   if ([
       "refund-transaction",
       "archive-record",
-      "restore-record"
+      "restore-record",
+      "delete-record"
     ].includes(action)) {
     openRecordAction(action);
   }
@@ -986,7 +988,7 @@ function showPaymentForm() {
 }
 async function confirmTransactionPayment() {
   const t = selectedTransaction;
-  if (!t || t.status !== "unpaid" || !PW_USER.canUseBranch(t.branch))
+  if (!t || t.archived || t.status !== "unpaid" || !PW_USER.canUseBranch(t.branch))
     return;
   const method = document.getElementById("thPaymentMethod").value;
   const reference = method === "GCash" ? document.getElementById("thGCashReference").value.trim() : "";
@@ -994,7 +996,8 @@ async function confirmTransactionPayment() {
     alert("Please enter the GCash reference number.");
     return;
   }
-  const received = method === "GCash" ? Number(t.amount) : Number(document.getElementById("thAmountReceived")
+  const received = method === "GCash" ? Number(t.amount) : Number(document.getElementById(
+      "thAmountReceived")
     .value);
   if (!Number.isFinite(received) || received < Number(t.amount)) {
     alert("Amount received must cover the total amount.");
@@ -1039,7 +1042,7 @@ async function printTransactionReceipt() {
         <html lang="en">
         <head>
             <meta charset="UTF-8">
-            <title>POWERWASH Receipt - ${ escapeHTML(t.order) }</title>
+            <title>Receipt - ${ escapeHTML(t.order) }</title>
 
             <style>
                 body {
@@ -1165,7 +1168,8 @@ let pendingRecordAction = null;
 
 function authorizeRefund(transaction, reason) {
   const dialog = $("finalRefund");
-  $("finalRefundMessage").textContent = "Refund " + thMoney(transaction.amount) + " for " + transaction.order +
+  $("finalRefundMessage").textContent = "Refund " + thMoney(transaction.amount) + " for " + transaction
+    .order +
     "? Reason: " + reason + ". This refund is final.";
   dialog.returnValue = "";
   return new Promise(resolve => {
@@ -1191,11 +1195,16 @@ function openRecordAction(action) {
   if (action === "restore-record" && !transaction.archived) {
     return;
   }
+  if (action === "delete-record" && !transaction.archived) return;
   pendingRecordAction = action;
+  const isDelete = action === "delete-record";
   const isRefund = action === "refund-transaction";
   const isRestore = action === "restore-record";
-  const title = isRefund ? "Refund Transaction" : isRestore ? "Restore record" : "Archive Record";
-  const description = isRefund ? `Refund ${ thMoney(transaction.amount) } for ${ transaction.order }?
+  const title = isDelete ? "Delete Record" : isRefund ? "Refund Transaction" : isRestore ? "Restore record" :
+    "Archive Record";
+  const description = isDelete ?
+    `Permanently delete archived order ${transaction.order}? Its order details and payment record will be removed. This cannot be undone. Inventory balances remain unchanged; an audit entry is retained.` :
+    isRefund ? `Refund ${ thMoney(transaction.amount) } for ${ transaction.order }?
            The original transaction remains in history.
            Inventory will NOT be automatically restored.` : isRestore ? `Restore ${ transaction.order } to active Transaction History?
                Its archive history will be retained.` : `Archive ${ transaction.order }?
@@ -1230,6 +1239,7 @@ function openRecordAction(action) {
             required
         ></textarea>
 
+        ${isDelete ? `<label class="th-action-reason-label" for="thDeleteConfirmation">Type ${escapeHTML(transaction.order)} to confirm</label><input class="th-delete-confirmation" id="thDeleteConfirmation" autocomplete="off">` : ''}
         <p
             class="th-action-error"
             id="thRecordError"
@@ -1249,7 +1259,7 @@ function openRecordAction(action) {
 
             <button
                 type="button"
-                class="${ isRefund ? "th-record-refund-btn" : isRestore ? "th-detail-primary-btn" : "pw-action-archive th-detail-primary-btn" }"
+                class="${ isRefund || isDelete ? "th-record-refund-btn" : isRestore ? "th-detail-primary-btn" : "pw-action-archive th-detail-primary-btn" }"
                 id="thConfirmRecord"
             >
                 ${ title }
@@ -1285,6 +1295,41 @@ async function confirmRecordAction() {
     return;
   if (pendingRecordAction === "refund-transaction" && !await authorizeRefund(transaction, reason))
     return;
+  if (pendingRecordAction === 'delete-record') {
+    if (!transaction.archived || $('thDeleteConfirmation').value.trim() !== transaction.order) {
+      $('thRecordError').textContent = 'Enter the order number exactly to confirm deletion.';
+      $('thRecordError').hidden = false;
+      return;
+    }
+    const button = $('thConfirmRecord');
+    button.disabled = true;
+    busyRecords.add(transaction.order);
+    try {
+      await PW.request('POST', 'transactions/' + encodeURIComponent(transaction.order) + '/delete', {
+        version: transaction.version,
+        reason,
+        confirmOrder: transaction.order
+      });
+      closeRecordAction();
+      selectedTransaction = null;
+      otherSelectedOrder = null;
+      $('thOtherTrack').classList.remove('show-details');
+      $('thOtherListScreen').inert = false;
+      $('thOtherDetailScreen').inert = true;
+      closeTransactionPanel();
+      await renderOtherList();
+      renderOtherDetails(null);
+      await renderTransactions();
+      thToast('Archived transaction deleted. Inventory unchanged.');
+    } catch (error) {
+      $('thRecordError').textContent = error.message;
+      $('thRecordError').hidden = false;
+    } finally {
+      busyRecords.delete(transaction.order);
+      button.disabled = false;
+    }
+    return;
+  }
   const previousData = JSON.parse(JSON.stringify(transaction));
   const action = pendingRecordAction;
   const actionTime = new Date().toISOString();
@@ -1506,7 +1551,7 @@ function renderOtherDetails(t) {
             class="th-other-back"
             id="thOtherBack"
         >
-            ← Back to Other Records
+            Back to Other Records
         </button>
 
 <div class="th-other-detail-title">
@@ -1673,6 +1718,7 @@ function renderOtherDetails(t) {
                 Refunding does not restore stock.
             </p>
 
+        ${ t.archived && PW_USER.isManager ? `<button type="button" class="th-record-refund-btn" data-other-action="delete-record">Delete Record</button>` : '' }
         ${ t.archived || t.status !== "refunded" ? `
                     <button
                         type="button"
@@ -1682,6 +1728,7 @@ function renderOtherDetails(t) {
                         ${ t.archived ? "Restore record" : "Archive Record" }
                     </button>
                   ` : "" }
+
         </div>
     `;
 }
@@ -1748,7 +1795,8 @@ function backToOtherList() {
   otherSelectedOrder = null;
   selectedTransaction = null;
   // Restore focus to the previously selected record.
-  const previousButton = Array.from($("thOtherListScreen").querySelectorAll("[data-other-order]")).find(element =>
+  const previousButton = Array.from($("thOtherListScreen").querySelectorAll("[data-other-order]")).find(
+    element =>
     element.dataset.otherOrder === previousOrder);
   if (previousButton) {
     previousButton.focus({
@@ -2008,7 +2056,8 @@ function thToast(message) {
   calendar.addEventListener("click", e => {
     const monthButton = e.target.closest("[data-move]");
     if (monthButton && !monthButton.disabled) {
-      viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + Number(monthButton.dataset.move),
+      viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + Number(monthButton.dataset
+          .move),
         1);
       drawCalendar();
       positionPopup(datePicker);
@@ -2046,12 +2095,13 @@ function thToast(message) {
     e.preventDefault();
     const list = Array.from(daysGrid.querySelectorAll("button"));
     const index = list.indexOf(e.target);
-    const next = e.key === "Home" ? index - index % 7 : e.key === "End" ? index + (6 - index % 7) : index + {
-      ArrowLeft: -1,
-      ArrowRight: 1,
-      ArrowDown: 7,
-      ArrowUp: -7
-    } [e.key];
+    const next = e.key === "Home" ? index - index % 7 : e.key === "End" ? index + (6 - index % 7) :
+      index + {
+        ArrowLeft: -1,
+        ArrowRight: 1,
+        ArrowDown: 7,
+        ArrowUp: -7
+      } [e.key];
     list[Math.max(0, Math.min(list.length - 1, next))]?.focus();
   });
   // Close menus when navigating elsewhere, not when selecting inside them.
@@ -2111,7 +2161,8 @@ function thToast(message) {
   sidebar.querySelectorAll("a[data-page]").forEach(link => {
     const permitted = PW_USER.allowed.includes(link.dataset.page);
     link.closest("li").hidden = !permitted;
-    if (link.dataset.page === document.body.dataset.pwPage || document.body.dataset.pwPage === "history" &&
+    if (link.dataset.page === document.body.dataset.pwPage || document.body.dataset.pwPage ===
+      "history" &&
       link
       .dataset.page === "stock") {
       link.classList.add("active");
@@ -2127,7 +2178,8 @@ function thToast(message) {
   if (!PW_USER.isManager) {
     const labels = Array.from(sidebar.querySelectorAll(".pw-nav-section-label:not([hidden])"));
     if (labels[0])
-      labels[0].textContent = PW_USER.role === "cashier" ? "Cashier Essentials" : "Stock Manager Essentials";
+      labels[0].textContent = PW_USER.role === "cashier" ? "Cashier Essentials" :
+      "Stock Manager Essentials";
     labels.slice(1).forEach(label => {
       label.hidden = true;
     });
@@ -2141,7 +2193,8 @@ function thToast(message) {
     const name = detail.name || PW_USER.name;
     document.getElementById("sidebarUserName").textContent = name;
     document.getElementById("sidebarUserRole").textContent = detail.role || PW_USER.label;
-    document.getElementById("sidebarUserInitials").textContent = detail.initials || name.split(" ").map(part =>
+    document.getElementById("sidebarUserInitials").textContent = detail.initials || name.split(" ").map(
+      part =>
       part[
         0]).slice(0, 2).join("");
   }
@@ -2157,7 +2210,8 @@ function thToast(message) {
     }
     if (event.key !== "Tab")
       return;
-    const controls = Array.from(sidebar.querySelectorAll("a[href], button")).filter(el => el.getClientRects()
+    const controls = Array.from(sidebar.querySelectorAll("a[href], button")).filter(el => el
+      .getClientRects()
       .length && !el.disabled);
     const first = controls[0],
       last = controls[controls.length - 1];

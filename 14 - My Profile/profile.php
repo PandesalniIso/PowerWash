@@ -7,7 +7,7 @@ $pageContext = require_page('profile');
   <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>PowerWash | My Profile</title>
+    <title>My Profile</title>
     <!--
     CSRF TOKEN (BACKEND TODO)
     Have the server print its CSRF token into the "content" attribute below.
@@ -16,7 +16,7 @@ $pageContext = require_page('profile');
   -->
     <meta content="" name="csrf-token">
     <link href="../Assets/powerwash-logo.png" rel="icon" type="image/png">
-    <link href="profile.css?v=52" rel="stylesheet">
+    <link href="profile.css?v=6.7" rel="stylesheet">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <!--
@@ -458,7 +458,7 @@ $pageContext = require_page('profile');
     <!-- Small pop-up message (saved, errors, etc.), controlled by js/profile.js -->
     <div aria-live="polite" class="toast" id="toast" role="status"></div>
     <!-- Load order matters: api.js first (config + helper), then the page scripts. -->
-    <script src="../shared/powerwash.js?v=52" data-page-script="profile.js?v=52"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="profile.js?v=6.7"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>
