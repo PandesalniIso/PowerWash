@@ -2477,9 +2477,7 @@ body.pw-sidebar-open {
   text-decoration: none;
 }
 
-.pw-sidebar-nav::-webkit-scrollbar { display: none; }
-.pw-sidebar-nav::-webkit-scrollbar { display: none; }
-.pw-sidebar-nav { scrollbar-width: none; -ms-overflow-style: none; scrollbar-width: none; -ms-overflow-style: none;
+.pw-sidebar-nav {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -4300,4 +4298,10 @@ body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) {
 }
 body.pw-system .pw-nav-link.active .pw-nav-icon {
   filter: brightness(0);
+}
+
+body.pw-system.activity-log-page #userModal[data-view="history"] .al-dialog {
+  width: fit-content;
+  min-width: min(clamp(400px, 40vw, 460px), calc(100vw - 32px));
+  max-width: min(600px, calc(100vw - 32px));
 }

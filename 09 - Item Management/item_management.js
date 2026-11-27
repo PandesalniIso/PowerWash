@@ -270,15 +270,14 @@ window.PW_sharedSelect = function(config) {
     })).length;
   }
 
-  function itemStocks(item, selectedOnly = true) {
+  function itemStocks(item, stockIndex) {
     const selected = $("branchFilter").value;
-    return (item.branches || []).filter(branch => !selectedOnly || selected === "all" || branch ===
+    return (item.branches || []).filter(branch => selected === "all" || branch ===
       selected).flatMap(
       branch => {
         const setting = item.branchSettings?.[branch];
         if (!setting?.stockLink) return [];
-        const stock = PW.stockReferences().find(row => String(row.id) === String(setting.stockLink) && row
-          .branch === branch);
+        const stock = stockIndex.get(branch)?.get(String(setting.stockLink));
         return [{
           branch,
           stock,
@@ -287,23 +286,37 @@ window.PW_sharedSelect = function(config) {
       });
   }
 
-  function stockUnavailable(item) {
-    const links = itemStocks(item);
+  function indexBranchStock() {
+    const index = new Map();
+    for (const stock of PW.stockReferences()) {
+      if (!index.has(stock.branch)) index.set(stock.branch, new Map());
+      index.get(stock.branch).set(String(stock.id), stock);
+    }
+    return index;
+  }
+
+  function stockUnavailable(links) {
     return links.length > 0 && links.every(link => !link.stock || Number(link.stock.quantity) < link
       .perSale);
   }
 
-  function stockStatusMarkup(item) {
-    const links = itemStocks(item);
+  function stockStatusMarkup(item, links) {
     if (!links.length) return "";
     const statuses = links.map(link => PW.stockStatus(link.stock));
     const status = ["Out of stock", "Low stock", "Warning", "In stock"].find(label => statuses.includes(
       label));
-    const details = links.map(link => link.branch + " — " + PW.stockStatus(link.stock)).join("\n");
-    return `<span class="im-stock-status" data-stock-level="${escapeHTML(status)}" title="${escapeHTML(details)}">${escapeHTML(status)}</span>`;
+    const rows = links.map(link =>
+      `<span class="im-stock-tip-row"><span>${escapeHTML(link.branch)}</span><b>${escapeHTML(PW.stockStatus(link.stock))}</b></span>`
+    ).join("");
+    const tipId = "stock-tip-" + escapeHTML(String(item.id));
+    return `<span class="im-stock-status" data-stock-level="${escapeHTML(status)}" tabindex="0" aria-describedby="${tipId}">
+      ${escapeHTML(status)}
+      <span class="im-branch-popover im-stock-tip" id="${tipId}" role="tooltip">${rows}</span>
+    </span>`;
+
   }
 
-  function itemStatus(item) {
+  function itemStatus(item, links, completed) {
     if (item.archived)
       return {
         label: "Archived",
@@ -314,11 +327,11 @@ window.PW_sharedSelect = function(config) {
         label: "Inactive",
         className: "im-status-inactive"
       };
-    if (stockUnavailable(item)) return {
+    if (stockUnavailable(links)) return {
       label: "Unavailable",
       className: "im-status-inactive"
     };
-    if (item.category === "Bundle" && configuredBranches(item) === 0) {
+    if (item.category === "Bundle" && completed === 0) {
       return {
         label: "Setup Needed",
         className: "im-status-setup"
@@ -399,29 +412,23 @@ window.PW_sharedSelect = function(config) {
     $("archivedToggle").hidden = !showArchived && archiveCount === 0;
     $("archivedToggle").textContent = showArchived ? "Current Items" : `Archived (${ archiveCount })`;
     $("archivedToggle").setAttribute("aria-pressed", String(showArchived));
-    // Filter the catalog by category, search, status, and branch.
+    const stockIndex = indexBranchStock();
+    const rows = new Map();
     let items = catalog.items.filter(item => {
-      if (item.category !== currentCategory) {
+      if (item.category !== currentCategory || item.archived !== showArchived ||
+          (currentCategory === "Add-Ons" && item.subcategory !== currentSubcategory) ||
+          (branch !== "all" && !item.branches.includes(branch))) return false;
+
+      const links = itemStocks(item, stockIndex);
+      const completed = configuredBranches(item);
+      const status = itemStatus(item, links, completed);
+      if (query && !PW.matches(query, item.name, item.description, item.id, status.label,
+          item.price, item.price == null ? "" : money(item.price), Object.values(item.branchPrices || {}),
+          Object.values(item.branchSettings || {}).map(setting => setting.price),
+          Object.keys(item.pricing || {}).map(id => catalog.laundryTypes.find(type => type.id === id)?.name))) {
         return false;
       }
-      if (currentCategory === "Add-Ons" && item.subcategory !== currentSubcategory) {
-        return false;
-      }
-      if (!PW.matches(query, item.name, item.description, item.id, itemStatus(item).label, item.price,
-          item
-          .price == null ? "" : money(item.price), Object.values(item.branchPrices || {}), Object
-          .values(item
-            .branchSettings || {}).map(setting => setting.price), Object.keys(item.pricing || {}).map(
-            id =>
-            catalog.laundryTypes.find(type => type.id === id)?.name))) {
-        return false;
-      }
-      if (item.archived !== showArchived) {
-        return false;
-      }
-      if (branch !== "all" && !item.branches.includes(branch)) {
-        return false;
-      }
+      rows.set(item, { links, completed, status });
       return true;
     });
     // Keep items alphabetically sorted without another dropdown.
@@ -430,22 +437,17 @@ window.PW_sharedSelect = function(config) {
       b.id) || a.name.localeCompare(b.name));
     $("itemCount").textContent = items.length + (items.length === 1 ? " item" : " items");
     $("emptyState").hidden = items.length > 0;
-    $("itemList").innerHTML = items.map(itemMarkup).join("");
-    // Light, staggered entrance like the Reports page; no motion if requested by OS.
-    $("itemList").querySelectorAll(".im-item-row").forEach((row, index) => {
-      row.style.setProperty("--im-enter-delay", `${ Math.min(index, 7) * 35 }ms`);
-    });
+    $("itemList").innerHTML = items.map(item => itemMarkup(item, rows.get(item))).join("");
+
   }
 
-  function itemMarkup(item) {
-    const status = itemStatus(item);
+  function itemMarkup(item, { links, completed, status }) {
     const image = PW.itemImage(item, $("branchFilter")?.value);
     const picture = image ? `<img src="${escapeHTML(image)}" alt="">` : escapeHTML(item.name.split(/\s+/)
       .slice(0, 2)
       .map(word => word[0]).join("").toUpperCase());
     const priceText = item.category === "Bundle" ? "By laundry type" : money(item.price);
     const branchCount = item.branches.length;
-    const completed = configuredBranches(item);
     const footer = item.category === "Bundle" ? `
             <div class="im-item-footer">
                 <div class="im-footer-label">
@@ -487,7 +489,7 @@ window.PW_sharedSelect = function(config) {
                             </span>
                         </span>
 
-                        ${ stockStatusMarkup(item) }
+                        ${ stockStatusMarkup(item, links) }
                     </div>
                     </div>
                     <div class="im-item-right">
@@ -500,7 +502,7 @@ window.PW_sharedSelect = function(config) {
                                     <button type="button" data-action="restore" data-id="${ item.id }">Restore</button>
                                     <button type="button" class="im-danger" data-action="delete" data-id="${ escapeHTML(item.id) }">Delete</button>` : `
                                     <button type="button" data-action="edit" data-id="${ item.id }">Edit Item</button>
-                                    <button type="button" data-action="toggle" data-id="${ item.id }" ${ !item.enabled && stockUnavailable(item) ? 'disabled title="Restock before enabling"' : '' }>${ item.enabled ? "Disable" : "Enable" } Item</button>
+                                    <button type="button" data-action="toggle" data-id="${ item.id }" ${ !item.enabled && stockUnavailable(links) ? 'disabled title="Restock before enabling"' : '' }>${ item.enabled ? "Disable" : "Enable" } Item</button>
                                     <button type="button" class="im-archive" data-action="archive" data-id="${ item.id }">Archive Item</button>` }
                             </div>
                         </div>
@@ -547,7 +549,7 @@ window.PW_sharedSelect = function(config) {
       return openItemForm(item);
     if (action === "laundry")
       return openLaundryForm(item);
-    if (action === "toggle" && !item.enabled && stockUnavailable(item)) {
+    if (action === "toggle" && !item.enabled && stockUnavailable(itemStocks(item, indexBranchStock()))) {
       showItemToast("Restock this item before enabling it.");
       return;
     }
@@ -848,9 +850,15 @@ window.PW_sharedSelect = function(config) {
     $("itemForm").reset();
     $("itemFormError").hidden = true;
     clearFormErrors($("itemModal"));
-    $("itemModalTitle").textContent = item ? "Edit Item" : "Add " + (currentCategory === "Service" ?
-      "Service" :
-      currentCategory === "Bundle" ? "Bundle" : "Add-On");
+    const subcategory = item?.subcategory || currentSubcategory;
+    const addonNames = {
+      "Detergent": "Detergent",
+      "Refreshments": "Refreshment",
+      "Add. Services": "Additional Service"
+    };
+    const section = item?.category || currentCategory;
+    const itemKind = section === "Add-Ons" ? addonNames[subcategory] || subcategory : section;
+    $("itemModalTitle").textContent = (item ? "Edit " : "Add ") + itemKind;
     $("itemModalSubtitle").textContent = item ? "Update the item and its branch availability." :
       "Add a new item to the POWERWASH POS catalog.";
     $("saveItemButton").textContent = item ? "Save Changes" : "Add Item";
@@ -1260,10 +1268,11 @@ window.PW_sharedSelect = function(config) {
         </div>
       </form>`;
     $('typeSettingsMethod').value = type.defaultMethod || 'load';
+    PW_formSelect($('typeSettingsMethod'));
     const update = () => $('typeVariantsWrap').hidden = $('typeSettingsMethod').value !== 'size';
     update();
     $('typeSettingsMethod').addEventListener('change', update);
-    dialog.addEventListener('keydown', e => e.stopPropagation());
+    dialog.onkeydown = e => e.stopPropagation();
     $('closeTypeSettings').onclick = () => dialog.close();
     async function save(remove = false) {
       const updated = {
@@ -1320,10 +1329,12 @@ window.PW_sharedSelect = function(config) {
         }
         renderLaundryTypeList();
         renderLaundryEditor();
-        dialog.close();
+        if (dialog.open) dialog.close();
         showItemToast(remove ? 'Laundry type deleted.' : 'Laundry type settings saved.');
+        return true;
       } catch (error) {
         $('typeSettingsError').textContent = error.message;
+        return false;
       } finally {
         buttons.forEach(b => b.disabled = false);
       }
@@ -1334,13 +1345,48 @@ window.PW_sharedSelect = function(config) {
     };
     $('deleteTypeButton').onclick = () => {
       if ($('typeDeleteConfirmation')) return;
-      const warning = document.createElement('div');
+      const warning = document.createElement('dialog');
       warning.id = 'typeDeleteConfirmation';
-      warning.innerHTML =
-        '<p>Delete this laundry type from this bundle? Past transactions will be preserved.</p><button type="button" class="im-btn im-btn-outline" data-cancel-delete>Cancel</button> <button type="button" class="im-btn im-btn-primary" data-confirm-delete>Delete</button>';
-      $('deleteTypeButton').after(warning);
-      warning.querySelector('[data-cancel-delete]').onclick = () => warning.remove();
-      warning.querySelector('[data-confirm-delete]').onclick = () => save(true);
+      warning.className = 'im-type-settings im-delete-type-dialog';
+      warning.setAttribute('aria-labelledby', 'typeDeleteHeading');
+      warning.setAttribute('aria-describedby', 'typeDeleteDescription');
+      warning.innerHTML = `
+        <div class="im-delete-type-copy">
+          <h2 id="typeDeleteHeading">Delete laundry type?</h2>
+          <p id="typeDeleteDescription">Remove <strong>${escapeHTML(type.name)}</strong> from this bundle? Past transactions will be preserved.</p>
+        </div>
+        <div class="im-dialog-actions">
+          <button type="button" autofocus class="im-btn im-btn-outline" data-back>Back</button>
+          <button type="button" class="im-btn im-delete-confirm" data-delete>Delete</button>
+        </div>`;
+      const back = warning.querySelector('[data-back]');
+      const confirm = warning.querySelector('[data-delete]');
+      function returnToSettings() {
+        warning.close();
+        warning.remove();
+        dialog.showModal();
+        $('deleteTypeButton').focus();
+      }
+      back.onclick = returnToSettings;
+      warning.onkeydown = event => event.stopPropagation();
+      warning.oncancel = event => {
+        event.preventDefault();
+        if (!confirm.disabled) returnToSettings();
+      };
+      confirm.onclick = async () => {
+        if (confirm.disabled) return;
+        back.disabled = confirm.disabled = true;
+        if (await save(true)) {
+          warning.close();
+          warning.remove();
+          $(currentLaundryType() ? 'laundrySettingsButton' : 'newLaundryTypeName').focus();
+        } else {
+          returnToSettings();
+        }
+      };
+      dialog.close();
+      document.body.appendChild(warning);
+      warning.showModal();
     };
     dialog.showModal();
   }

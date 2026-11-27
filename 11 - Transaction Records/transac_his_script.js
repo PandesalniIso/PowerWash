@@ -971,6 +971,7 @@ function showPaymentForm() {
     </div>
   `;
   const method = document.getElementById("thPaymentMethod");
+  PW_formSelect(method);
   const received = document.getElementById("thAmountReceived");
   const gcashFields = document.getElementById("thGCashFields");
 

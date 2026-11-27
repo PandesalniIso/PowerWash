@@ -1799,19 +1799,6 @@ Only Item Management elements; existing colors and flows stay.
 
 }
 
-@keyframes im-row-enter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-}
-
 @keyframes im-dialog-enter {
   from {
     opacity: 0;
@@ -1841,8 +1828,6 @@ Only Item Management elements; existing colors and flows stay.
 /* Soft interactive feedback, without changing item dimensions. */
 .im-item-row {
   transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
-  animation: im-row-enter .32s cubic-bezier(.2, .8, .2, 1) both;
-  animation-delay: var(--im-enter-delay, 0ms);
 }
 
 .im-item-row:hover,
@@ -2489,9 +2474,7 @@ body.pw-sidebar-open {
   text-decoration: none;
 }
 
-.pw-sidebar-nav::-webkit-scrollbar { display: none; }
-.pw-sidebar-nav::-webkit-scrollbar { display: none; }
-.pw-sidebar-nav { scrollbar-width: none; -ms-overflow-style: none; scrollbar-width: none; -ms-overflow-style: none;
+.pw-sidebar-nav {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -4244,18 +4227,35 @@ body.pw-system .im-type-settings :is(input, select):is(:focus, :focus-visible) {
   color: #b12424;
 }
 
-#typeDeleteConfirmation {
-  margin-top: 10px;
-  font-size: 12px;
-}
-
-#typeDeleteConfirmation p {
-  margin: 0 0 8px;
-}
-
 .im-type-settings .im-dialog-actions {
   flex-shrink: 0;
   padding: 12px 20px;
+}
+
+.im-delete-type-copy {
+  display: grid;
+  gap: 12px;
+  padding: 22px clamp(16px, 4vw, 24px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: none;
+}
+
+.im-delete-type-copy h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.im-delete-type-copy p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.im-delete-type-dialog .im-dialog-actions {
+  gap: 12px;
+  padding: 14px clamp(16px, 4vw, 24px);
 }
 
 /* Bundle return requirement uses the existing form controls and accent. */

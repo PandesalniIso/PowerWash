@@ -66,3 +66,169 @@ body.pw-system :is(#generateBtn, #addItemButton, #addBtn):hover:not(:disabled) {
 body.pw-system :is(#generateBtn, #addItemButton, #addBtn):hover img {
   transform: none;
 }
+
+/* Single-choice dropdowns use a 5px dot alongside the selected highlight. */
+body.pw-system :is([role="option"][aria-selected="true"], [role="option"].is-selected),
+body.pw-system #branchMenu [role="option"].is-selected {
+  position: relative;
+  padding-inline-end: 24px;
+}
+
+body.pw-system [role="option"]:is([aria-selected="true"], .is-selected)::after,
+body.pw-system #branchMenu [role="option"]:is([aria-selected="true"], .is-selected)::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 9px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #277ab5;
+  transform: translateY(-50%);
+}
+
+body.pw-system .pw-form-select > select[hidden] {
+  display: none;
+}
+
+body.pw-system .pw-form-select > .select-btn {
+  width: 100%;
+  min-width: 0;
+  text-align: start;
+}
+
+body.pw-system .pw-form-select > .pw-select-popup[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  scrollbar-width: none;
+}
+
+body.pw-system .pw-form-select .pw-control-caret {
+  margin-inline-start: auto;
+}
+
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save),
+body.pw-system :is(.btn-blue, .btn--blue, .btn-sky, .btn-save):is(:hover, :focus-visible) {
+  color: #fff;
+}
+
+#lowStockAlert .alert-icon .pw-external-icon {
+  filter: brightness(0) invert(1);
+}
+
+.im-stock-status {
+  position: relative;
+  cursor: help;
+}
+
+.im-item-row:has(.im-stock-status:is(:hover, :focus)) {
+  z-index: 5;
+}
+
+.im-stock-status:is(:hover, :focus) .im-stock-tip {
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: min(300px, 76vw);
+}
+
+.im-stock-tip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.im-delete-type-message {
+  padding: 0 20px;
+  overflow-wrap: anywhere;
+}
+
+.im-delete-type-dialog .im-delete-confirm {
+  background: #af2635;
+  color: #fff;
+}
+
+#itemModal .im-dialog-body,
+.al-dialog-scroll {
+  scrollbar-width: none;
+  overflow-y: auto;
+}
+
+#itemModal .im-dialog-body::-webkit-scrollbar,
+.al-dialog-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 601px) {
+  .im-branch-checks,
+  .stock-branch-grid,
+  .al-meta-grid {
+    grid-template-columns: minmax(0, max-content) minmax(0, max-content);
+    justify-content: space-between;
+    column-gap: 16px;
+  }
+}
+
+body.pw-system #userModal[data-view="history"] .al-dialog {
+  width: fit-content;
+  min-width: min(350px, calc(100vw - 32px));
+  max-width: min(560px, calc(100vw - 32px));
+}
+
+#userModal .al-history-list {
+  gap: 5px;
+  margin-top: 8px;
+}
+
+#userModal .al-history-item {
+  min-height: 0;
+  height: auto;
+  padding: 7px 10px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#userModal .al-history-item strong,
+#userModal .al-history-item small {
+  margin-block: 2px;
+}
+
+.checklist-option[role="menuitemcheckbox"][aria-checked="true"] .check-box {
+  background: transparent;
+  border-color: transparent;
+}
+
+.checklist-option[role="menuitemcheckbox"][aria-checked="true"] .icon-check {
+  display: none;
+}
+
+.checklist-option[role="menuitemcheckbox"][aria-checked="true"] .check-box::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #277ab5;
+}
+
+body.pw-system .pw-form-select .pw-select-popup [role="option"]:focus-visible {
+  outline: 2px solid #258ed8;
+  outline-offset: -2px;
+}
+
+.pw-form-select.is-open .pw-control-caret {
+  transform: rotate(225deg);
+}
+
+.wm-supply-option.selected .wm-supply-radio {
+  width: 5px;
+  height: 5px;
+  margin-inline: 5px;
+  border: 0;
+  background: #277ab5;
+}

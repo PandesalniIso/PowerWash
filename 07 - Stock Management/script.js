@@ -834,8 +834,7 @@ SECTION 4. DROPDOWN
         const isSelected = String(option.value) === String(value);
         html += "<button type=\"button\" role=\"option\" class=\"dropdown-option" + (isSelected ? " selected" :
             "") + "\" data-value=\"" + utils.escapeHtml(option.value) + "\"" + " aria-selected=\"" + isSelected +
-          "\">" + "<span>" + utils.escapeHtml(option.label) + "</span>" + (isSelected ? utils.icon("check") :
-          "") + "</button>";
+          "\">" + "<span>" + utils.escapeHtml(option.label) + "</span>" + "</button>";
       });
       menu.innerHTML = html;
     }
@@ -907,182 +906,6 @@ SECTION 4. DROPDOWN
     renderLabel();
     return api;
   }
-  /* ==========================================================
-  CHECKLIST DROPDOWN (tick one, two or more options)
-  Used for the branch choice in Add item and in the restock list.
-  
-  Expects the same markup as a normal dropdown:
-  <div class="dropdown checklist"> <button class="dropdown-trigger">
-  <span class="dropdown-label"></span></button>
-  <div class="dropdown-menu" hidden></div> </div>
-  
-  config:
-  options    [{ value, label }]
-  values     the values that are ticked at the start
-  icon       optional icon name shown before the label
-  allLabel   text for the "everything ticked" state   (e.g. "All branches")
-  noneLabel  text when nothing is ticked              (e.g. "Select branches")
-  noun       plural word used for "2 branches"        (e.g. "branches")
-  onChange   called with the array of ticked values after every click
-  
-  Returns: open, close, setOptions, setValues, getValues
-  ========================================================== */
-  function createChecklistDropdown(root, config) {
-    const trigger = root.querySelector(".dropdown-trigger");
-    const labelEl = root.querySelector(".dropdown-label");
-    const menu = root.querySelector(".dropdown-menu");
-    const ALL_VALUE = "__all__";
-    // value of the "All ..." row at the top of the list
-    let options = config.options || [];
-    let selected = (config.values || []).map(String);
-    /* Reinitializing a picker must not duplicate its icons. */
-    trigger.querySelectorAll(".lead-icon, .pw-branch-icon, .pw-control-caret").forEach(icon => icon.remove());
-    /* Icon before the label + chevron after it */
-    if (config.icon) {
-      trigger.insertAdjacentHTML("afterbegin", utils.icon(config.icon).replace("class=\"pw-external-icon\"",
-        "class=\"pw-external-icon lead-icon\""));
-    }
-    trigger.insertAdjacentHTML("beforeend", "<span class=\"pw-control-caret\" aria-hidden=\"true\"></span>");
-    /* True when every option is ticked. */
-    function isAllSelected() {
-      return options.length > 0 && selected.length === options.length;
-    }
-    /* Returns the ticked values (in the same order as the options). */
-    function getValues() {
-      return options.filter(function(option) {
-        return selected.indexOf(String(option.value)) !== -1;
-      }).map(function(option) {
-        return option.value;
-      });
-    }
-    /* Updates the text on the button: "All branches", "Imus Branch", "2 branches" or "Select branches". */
-    function renderLabel() {
-      const ticked = getValues();
-      let text;
-      if (ticked.length === 0) {
-        text = config.noneLabel || "Select";
-      } else if (isAllSelected() && options.length > 1) {
-        text = config.allLabel || "All";
-      } else if (ticked.length === 1) {
-        text = options.find(function(option) {
-          return option.value === ticked[0];
-        }).label;
-      } else {
-        text = ticked.length + " " + (config.noun || "selected");
-      }
-      labelEl.textContent = text;
-    }
-    /* Builds the HTML of one row: a small check box and the text. */
-    function buildRow(value, label, extraClass) {
-      return "<button type=\"button\" role=\"menuitemcheckbox\" aria-checked=\"false\" " +
-        "class=\"checklist-option" + (extraClass ? " " + extraClass : "") + "\" data-value=\"" + utils.escapeHtml(
-          value) + "\">" + "<span class=\"check-box\">" + utils.icon("check").replace("<svg",
-          "<svg class=\"icon-check\"") + utils.icon("minus").replace("<svg", "<svg class=\"icon-minus\"") +
-        "</span>" + "<span>" + utils.escapeHtml(label) + "</span>" + "</button>";
-    }
-    /* Draws the rows. The "All" row is only shown when there is more than one option. */
-    function renderMenu() {
-      let html = "";
-      if (options.length > 1) {
-        html += buildRow(ALL_VALUE, config.allLabel || "All", "all-option");
-      }
-      options.forEach(function(option) {
-        html += buildRow(option.value, option.label, "");
-      });
-      menu.innerHTML = html;
-      syncMenu();
-    }
-    /* Updates the check marks of the rows that are already on screen.
-    (The rows are NOT redrawn: redrawing would remove the clicked element and
-    the "click outside closes the menu" rule would close the list by mistake.) */
-    function syncMenu() {
-      menu.querySelectorAll(".checklist-option").forEach(function(row) {
-        const isAllRow = row.dataset.value === ALL_VALUE;
-        const checked = isAllRow ? isAllSelected() : selected.indexOf(row.dataset.value) !== -1;
-        const partial = isAllRow && !checked && selected.length > 0;
-        row.classList.toggle("checked", checked);
-        row.classList.toggle("partial", partial);
-        row.setAttribute("aria-checked", partial ? "mixed" : String(checked));
-      });
-    }
-    /* Opens the list (and closes the other dropdowns). */
-    function open() {
-      closeAll(api);
-      renderMenu();
-      menu.hidden = false;
-      root.classList.add("open");
-      trigger.setAttribute("aria-expanded", "true");
-    }
-    /* Closes the list. */
-    function close() {
-      menu.hidden = true;
-      root.classList.remove("open");
-      trigger.setAttribute("aria-expanded", "false");
-    }
-    /* Replaces the options and the ticked values (does not call onChange). */
-    function setOptions(newOptions, newValues) {
-      options = newOptions;
-      selected = (newValues || []).map(String);
-      renderLabel();
-      syncMenu();
-    }
-    /* Changes the ticked values from code (does not call onChange). */
-    function setValues(newValues) {
-      selected = (newValues || []).map(String);
-      renderLabel();
-      syncMenu();
-    }
-    trigger.addEventListener("click", function() {
-      if (menu.hidden) {
-        open();
-      } else {
-        close();
-      }
-    });
-    /* A row was clicked: tick / untick it. The list stays open so more can be ticked. */
-    menu.addEventListener("click", function(event) {
-      const row = event.target.closest(".checklist-option");
-      if (!row) {
-        return;
-      }
-      const value = row.dataset.value;
-      if (value === ALL_VALUE) {
-        selected = isAllSelected() ? [] : options.map(function(option) {
-          return String(option.value);
-        });
-      } else if (selected.indexOf(value) === -1) {
-        selected.push(value);
-      } else {
-        selected = selected.filter(function(item) {
-          return item !== value;
-        });
-      }
-      renderLabel();
-      syncMenu();
-      if (config.onChange) {
-        config.onChange(getValues());
-      }
-    });
-    /* Escape closes only this list. stopPropagation keeps a window that
-    contains the list from closing at the same time. */
-    root.addEventListener("keydown", function(event) {
-      if (event.key === "Escape" && !menu.hidden) {
-        event.stopPropagation();
-        close();
-        trigger.focus();
-      }
-    });
-    const api = {
-      open: open,
-      close: close,
-      setOptions: setOptions,
-      setValues: setValues,
-      getValues: getValues
-    };
-    openDropdowns.push(api);
-    renderLabel();
-    return api;
-  }
   /* Click anywhere else closes every open dropdown */
   document.addEventListener("click", function(event) {
     if (!event.target.closest(".dropdown")) {
@@ -1090,21 +913,6 @@ SECTION 4. DROPDOWN
     }
   });
   window.PowerWash.createDropdown = createDropdown;
-  window.PowerWash.createChecklistDropdown = createChecklistDropdown;
-}());
-/* ==========================================================
-SECTION 6. TOP BAR
-========================================================== */
-(function() {
-  "use strict";
-  /* Bell button: there are no notifications yet, so it only shows a message.
-  TODO (backend): load the real notifications here. */
-  const bellButton = document.querySelector(".bell-btn");
-  if (bellButton) {
-    bellButton.addEventListener("click", function() {
-      window.PowerWash.utils.showToast("No new notifications.");
-    });
-  }
 }());
 /* ==========================================================
 SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
@@ -2220,8 +2028,6 @@ window.PowerWash.createTableUX = function(tableBodyId, loadingLabel) {
   wrap.insertBefore(failure, table);
   const retryBtn = failure.querySelector(".pw-retry-btn");
   let retryHandler = null;
-  let initialDone = false;
-  const started = Date.now();
   card.classList.add("pw-initial-loading");
   card.setAttribute("aria-busy", "true");
   retryBtn.addEventListener("click", async function() {
@@ -2239,7 +2045,6 @@ window.PowerWash.createTableUX = function(tableBodyId, loadingLabel) {
   return {
     async ready() {
       // A connected backend uses the real network request without a forced delay.
-      initialDone = true;
       skeleton.hidden = true;
       failure.hidden = true;
       card.classList.remove("pw-initial-loading", "pw-load-error");
@@ -2321,6 +2126,9 @@ SECTION 8. STOCK PAGE
   /* Load the selected active or archived stock rows. */
   async function loadItems() {
     const requestId = ++stockRequestId;
+    tableBody.inert = true;
+    tableBody.setAttribute("aria-busy", "true");
+    lowStockAlert.hidden = true;
     try {
       const result = await api.getStockItems({
         branchId: state.branchId,
@@ -2329,12 +2137,15 @@ SECTION 8. STOCK PAGE
       // Ignore a stale response when someone selects a different branch quickly.
       if (requestId !== stockRequestId)
         return;
+      tableBody.inert = false;
+      tableBody.removeAttribute("aria-busy");
       state.items = result;
       render();
       await pageUX.ready();
     } catch (error) {
       if (requestId !== stockRequestId)
         return;
+      tableBody.removeAttribute("aria-busy");
       const message = error.message || "Could not load stock items.";
       pageUX.fail(message, loadItems);
       utils.showToast(message, true);
@@ -2347,14 +2158,14 @@ SECTION 8. STOCK PAGE
   function getVisibleItems() {
     const query = state.search.trim().toLowerCase();
     const filtered = state.items.filter(function(item) {
-      const matchesSearch = PW.matches(query, item.name, utils.formatQuantity(item.quantity, item.unit_name),
+      const matchesSearch = !query || PW.matches(query, item.name, utils.formatQuantity(item.quantity, item.unit_name),
         utils.formatQuantity(item.reorder_level, item.unit_name), utils.getStatusLabel(state.archived || item
           .deleted_at ? "archived" : utils.getStockStatus(item)));
       const matchesCategory = state.categoryId === "all" || String(item.category_id) === String(state.categoryId);
       return matchesSearch && matchesCategory;
     });
     return filtered.sort(function(a, b) {
-      const relevance = PW.searchRank(query, a.name) - PW.searchRank(query, b.name);
+      const relevance = query ? PW.searchRank(query, a.name) - PW.searchRank(query, b.name) : 0;
       if (relevance) return relevance;
       const pinned = PW.compareNew("stock", a.id, b.id);
       if (pinned)
@@ -3017,188 +2828,6 @@ document.addEventListener('pointerover', event => {
 
 document.addEventListener('focusin',event=>{const chip=event.target.closest('.stock-warning');if(chip)delete chip.dataset.tipDismissed;});
 
-function bindStockSelect({ select, root, trigger, label, menu }) {
-  root.classList.add("pw-select-root");
-  trigger.classList.add("pw-select-trigger");
-  menu.classList.add("pw-select-popup");
-  menu.setAttribute("role", "listbox");
-
-  function choices() {
-    return Array.from(menu.querySelectorAll("[role=\"option\"]"));
-  }
-
-  function close(focus = false) {
-    if (menu.matches(":popover-open")) menu.hidePopover();
-    menu.hidden = true;
-    root.classList.remove("is-open");
-    trigger.setAttribute("aria-expanded", "false");
-    if (focus)
-      trigger.focus({
-        preventScroll: true
-      });
-  }
-
-  function sync() {
-    label.textContent = select.selectedOptions[0]?.textContent.trim() || "Select";
-    menu.replaceChildren();
-    for (const option of Array.from(select.options)) {
-      if (option.disabled || option.hidden || !option.value)
-        continue;
-      const item = document.createElement("li");
-      item.setAttribute("role", "option");
-      item.tabIndex = -1;
-      item.dataset.value = option.value;
-      item.textContent = option.textContent.trim();
-      item.setAttribute("aria-selected", String(select.value === option.value));
-      item.classList.toggle("is-selected", select.value === option.value);
-      if (select.value === option.value) {
-        const check = document.createElement("span");
-        check.className = "pw-option-check";
-        check.setAttribute("aria-hidden", "true");
-        check.textContent = "\u2713";
-        item.appendChild(check);
-      }
-      menu.appendChild(item);
-    }
-  }
-
-  function position() {
-    const rect = trigger.getBoundingClientRect();
-    menu.style.width = "max-content";
-    menu.style.minWidth = rect.width + "px";
-    menu.style.maxWidth = Math.min(320, window.innerWidth - 24) + "px";
-    const width = Math.min(Math.max(rect.width, menu.getBoundingClientRect().width), window.innerWidth - 24);
-    const below = window.innerHeight - rect.bottom - 12,
-      above = rect.top - 12;
-    const opensBelow = below >= Math.min(220, menu.scrollHeight) || below >= above;
-    menu.style.width = width + "px";
-    menu.style.maxHeight = Math.max(1, Math.min(280, opensBelow ? below : above)) + "px";
-    menu.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)) + "px";
-    menu.style.right = "auto";
-    menu.style.top = opensBelow ? rect.bottom + 6 + "px" : "auto";
-    menu.style.bottom = opensBelow ? "auto" : window.innerHeight - rect.top + 6 + "px";
-  }
-
-  function open(focus = false, last = false) {
-    if (trigger.disabled || select.disabled)
-      return;
-    document.dispatchEvent(new CustomEvent("pw:picker-open", {
-      detail: menu
-    }));
-    sync();
-    menu.hidden = false;
-    menu.showPopover();
-    root.classList.add("is-open");
-    trigger.setAttribute("aria-expanded", "true");
-    position();
-    if (focus) {
-      const items = choices();
-      (last ? items.at(-1) : items.find(item => item.dataset.value === select.value) || items[0])?.focus();
-    }
-  }
-
-  function choose(item) {
-    if (!item || trigger.disabled || select.disabled)
-      return;
-    close(true);
-    select.value = item.dataset.value;
-    select.dispatchEvent(new Event("change", {
-      bubbles: true
-    }));
-  }
-  trigger.addEventListener("click", () => menu.hidden ? open() : close());
-  trigger.addEventListener("keydown", event => {
-    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-      event.preventDefault();
-      open(true, event.key === "ArrowUp" || event.key === "End");
-      if (event.key === "Home")
-        choices()[0]?.focus();
-    } else if (event.key === "Escape" && !menu.hidden) {
-      event.stopPropagation();
-      close(true);
-    }
-  });
-  menu.addEventListener("click", event => choose(event.target.closest("[role=\"option\"]")));
-  menu.addEventListener("keydown", event => {
-    const items = choices(),
-      index = items.indexOf(document.activeElement);
-    if (!items.length)
-      return;
-    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-      event.preventDefault();
-      const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
-      items[next]?.focus();
-    } else if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      choose(document.activeElement.closest("[role=\"option\"]"));
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      close(true);
-    } else if (event.key === "Tab")
-      close();
-  });
-  root.addEventListener("focusout", event => {
-    if (!menu.hidden && event.relatedTarget && !root.contains(event.relatedTarget)) {
-      close();
-    }
-  });
-  select.addEventListener("change", sync);
-  document.addEventListener("pointerdown", event => {
-    if (!root.contains(event.target))
-      close();
-  });
-  document.addEventListener("pw:picker-open", event => {
-    if (event.detail !== menu)
-      close();
-  });
-  root.closest(".modal-body")?.addEventListener("scroll", () => {
-    if (!menu.hidden) position();
-  });
-  window.addEventListener("resize", () => {
-    if (!menu.hidden)
-      position();
-  });
-  sync();
-  close();
-  return {
-    sync,
-    open,
-    close
-  };
-}
-
-if (typeof HTMLElement.prototype.showPopover === "function") {
-  const fields = ["addCategory", "addUnit", "editCategory", "editUnit", "adjustReason"];
-  for (const id of fields) {
-    const select = document.getElementById(id);
-    if (!select) continue;
-
-    const root = select.closest(".control");
-    const caption = select.labels[0];
-    const trigger = document.createElement("button");
-    const label = document.createElement("span");
-    const caret = document.createElement("span");
-    const menu = document.createElement("ul");
-
-    trigger.id = id + "Trigger";
-    trigger.type = "button";
-    trigger.className = "select-btn";
-    label.id = id + "Value";
-    label.className = "pw-select-label";
-    caret.className = "pw-control-caret";
-    caret.setAttribute("aria-hidden", "true");
-    menu.id = id + "Menu";
-    menu.setAttribute("popover", "manual");
-    caption.id = id + "Caption";
-    caption.htmlFor = trigger.id;
-    trigger.setAttribute("aria-labelledby", caption.id + " " + label.id);
-    trigger.setAttribute("aria-haspopup", "listbox");
-    trigger.setAttribute("aria-controls", menu.id);
-    menu.setAttribute("aria-labelledby", caption.id);
-    trigger.append(label, caret);
-    root.append(trigger, menu);
-    select.hidden = true;
-    select._pwPicker = bindStockSelect({ select, root, trigger, label, menu });
-  }
+for (const id of ["addCategory", "addUnit", "editCategory", "editUnit", "adjustReason"]) {
+  PW_formSelect(document.getElementById(id));
 }

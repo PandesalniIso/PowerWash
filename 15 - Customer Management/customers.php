@@ -12,7 +12,7 @@ $pageContext = require_page('customers');
     <!-- SHARED CSS -->
     <link rel="stylesheet" href="../11%20-%20Transaction%20Records/th.css?v=6.7">
     <link rel="stylesheet" href="customers.css?v=6.7">
-    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.8">
+    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.9">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body class="customer-page pw-system" data-pw-page="customers">

@@ -2323,7 +2323,6 @@ Scoped to the existing cards. No permanent layout-size changes.
 }
 
 /* Restrained motion: affects no card sizes or page spacing. */
-.stock-card .data-table tbody tr,
 .history-card .data-table tbody tr {
   animation: pw-row-in .26s ease-out both;
 }
