@@ -13,7 +13,7 @@ $pageContext = require_page('branches');
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="icon" href="../Assets/powerwash-logo.png">
     <link rel="stylesheet" href="branch_activity.css?v=6.7">
-    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.9">
+    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.10.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body data-pw-page="branches" class="pw-system">

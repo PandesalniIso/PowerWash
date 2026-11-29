@@ -232,3 +232,47 @@ body.pw-system .pw-form-select .pw-select-popup [role="option"]:focus-visible {
   border: 0;
   background: #277ab5;
 }
+
+/* v6.10.2 - Unnecessary vertical scrollbars.
+   Root cause: a wrapper that only declares overflow-x: auto gets overflow-y: auto
+   computed by the browser (CSS Overflow 3: "visible" becomes "auto" when the other
+   axis is not visible). Any sub-pixel or transform overflow inside it - for example
+   the 4-8px translateY() start frame of the row entrance animations (rowIn,
+   pw-row-in, thRowIn) - then draws a narrow second scrollbar next to the page
+   scrollbar. These wrappers are content-sized, so they only ever need to scroll
+   sideways. Horizontal scrolling is unchanged. */
+body.pw-system :is(
+  .table-wrap,
+  .table-scroll,
+  .th-table-wrap,
+  .th-table-scroll,
+  .sm-stock-table-wrap,
+  .sa-chart-wrapper,
+  .restock-scroll,
+  .im-table-scroll,
+  .al-list-scroller
+) {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Dashboard lists (#txList, #stockList) may legitimately scroll when capped by
+   max-height, so they keep overflow-y: auto. Their rows used to enter from
+   translateY(+8px), which pushed the scrollable area 8px past the last row while
+   animating. Entering from above has the same feel but adds no scrollable
+   overflow at the bottom. */
+@keyframes pwListItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+body.pw-system .list > .item {
+  animation-name: pwListItemIn;
+}

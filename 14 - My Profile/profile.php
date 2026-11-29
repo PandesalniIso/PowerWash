@@ -17,7 +17,7 @@ $pageContext = require_page('profile');
     <meta content="" name="csrf-token">
     <link href="../Assets/powerwash-logo.png" rel="icon" type="image/png">
     <link href="profile.css?v=6.7" rel="stylesheet">
-    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.9">
+    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.10.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <!--
