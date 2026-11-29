@@ -22,6 +22,7 @@ Shared by index.html (Staff) and super-admin.html
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   padding: 0;
   display: block;
   background: #f0f3f7;
@@ -32,6 +33,7 @@ body {
 .app {
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* ---------- Top line + role switch ---------- */
@@ -68,6 +70,7 @@ body {
 /* ---------- Login shell ---------- */
 .login-shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: 58% 42%;
   overflow: hidden;
@@ -199,7 +202,9 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 55px clamp(28px, 4vw, 58px);
+  /* 55px on normal screens; eases down on short ones so padding alone never forces a scrollbar */
+  padding: clamp(12px, calc((100vh - 590px) / 2), 55px) clamp(28px, 4vw, 58px);
+  padding-block: clamp(12px, calc((100dvh - 590px) / 2), 55px);
   background: #fff;
 }
 
@@ -465,6 +470,7 @@ input.has-error:focus {
   .login-shell {
     grid-template-columns: 1fr;
     min-height: 100vh;
+    min-height: 100dvh;
   }
 
   .brand-panel {
