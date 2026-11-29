@@ -3141,3 +3141,31 @@ body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) {
 body.pw-system .pw-nav-link.active .pw-nav-icon {
   filter: brightness(0);
 }
+
+/* v6.10.3 Dropdown consistency - Sales Activity is the reference.
+   Cause: .select-btn:active used transform: scale(.97) (button shrinks on click) and the open state only set a bright
+   border with no glow, unlike Sales.
+   Triggers: never move or scale; hover = light-blue border/background (shared rule);
+   open = soft blue border + glow that stays after the pointer leaves, exactly like
+   .sa-picker.is-open .sa-picker-trigger. Menus and options are unchanged. */
+body.pw-system :is(.dropdown > .select-btn),
+body.pw-system :is(.dropdown > .select-btn):is(:hover, :active, :focus, :focus-visible) {
+  transform: none;
+}
+
+body.pw-system :is(.dropdown > .select-btn):hover:not([aria-expanded="true"]) {
+  box-shadow: none;
+}
+
+body.pw-system :is(.dropdown > .select-btn)[aria-expanded="true"] {
+  border-color: #8bbdea;
+  background-color: #fff;
+  box-shadow: 0 3px 12px rgba(50, 179, 242, .11);
+}
+
+/* Branch trigger: keyboard focus ring, same as the Sales Activity branch picker. */
+body.pw-system .dropdown > .select-btn[aria-controls="branchMenu"]:focus-visible {
+  outline: none !important;
+  border-color: #258ed8;
+  box-shadow: 0 0 0 1px #258ed8 !important;
+}

@@ -4555,3 +4555,22 @@ body.pw-system .control > .pw-select-popup {
   margin-left: 10px;
   color: #287bc0;
 }
+
+/* v6.10.4 Stock Management dropdowns - Sales Activity is the reference.
+   Cause: ".dropdown.open .dropdown-trigger" painted a bright #3aaefc border with a 3px ring instead of the Sales Activity
+   soft blue border + glow. Scoped to the Stock Management page (data-pw-page="stock") so Adjustment History, which shares
+   this stylesheet, is not affected. Hover, focus and menus are unchanged. */
+body[data-pw-page="stock"] .dropdown.open .dropdown-trigger,
+body[data-pw-page="stock"] .dropdown-trigger[aria-expanded="true"] {
+  border-color: #8bbdea;
+  background-color: #fff;
+  box-shadow: 0 3px 12px rgba(50, 179, 242, .11);
+}
+
+/* Adjustment History dropdown - match Sales Activity */
+body[data-pw-page="history"] .dropdown.open .dropdown-trigger,
+body[data-pw-page="history"] .dropdown-trigger[aria-expanded="true"] {
+  border-color: #8bbdea;
+  background-color: #fff;
+  box-shadow: 0 3px 12px rgba(50, 179, 242, .11);
+}

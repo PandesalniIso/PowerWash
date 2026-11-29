@@ -5067,3 +5067,25 @@ body.pw-system .pw-nav-link.active .pw-nav-icon {
   height: 74%;
   object-fit: contain;
 }
+
+/* v6.10.3 Dropdown consistency - Sales Activity is the reference.
+   Cause: the page rules for .wm-pos-branch-trigger[aria-expanded="true"] (blue border + glow) were out-ranked by the
+   shared body.pw-system trigger rule (border #d9e4f2, box-shadow: none), so the open glow never showed and the
+   outline vanished as soon as the pointer left.
+   Triggers: never move or scale; hover = light-blue border/background (shared rule);
+   open = soft blue border + glow that stays after the pointer leaves, exactly like
+   .sa-picker.is-open .sa-picker-trigger. Menus and options are unchanged. */
+body.pw-system :is(.wm-pos-branch-trigger, .wm-pos-select-trigger),
+body.pw-system :is(.wm-pos-branch-trigger, .wm-pos-select-trigger):is(:hover, :active, :focus, :focus-visible) {
+  transform: none;
+}
+
+body.pw-system :is(.wm-pos-branch-trigger, .wm-pos-select-trigger):hover:not([aria-expanded="true"]) {
+  box-shadow: none;
+}
+
+body.pw-system :is(.wm-pos-branch-trigger, .wm-pos-select-trigger)[aria-expanded="true"] {
+  border-color: #8bbdea;
+  background-color: #fff;
+  box-shadow: 0 3px 12px rgba(50, 179, 242, .11);
+}

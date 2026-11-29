@@ -4776,3 +4776,45 @@ body.pw-system .pw-nav-link.active .pw-nav-icon {
 #thConfirmContent .th-confirm-actions button:active:not(:disabled) {
   transform: translateY(1px);
 }
+
+/* v6.10.3 Dropdown consistency - Sales Activity is the reference.
+   Cause: the global button:hover:not(:disabled) { transform: translateY(-1px) } lifted the trigger on hover/click, and
+   .th-picker-trigger:hover added a glow before anything was opened (Sales only glows when open).
+   Triggers: never move or scale; hover = light-blue border/background (shared rule);
+   open = soft blue border + glow that stays after the pointer leaves, exactly like
+   .sa-picker.is-open .sa-picker-trigger. Menus and options are unchanged. */
+body.pw-system :is(.th-picker-trigger),
+body.pw-system :is(.th-picker-trigger):is(:hover, :active, :focus, :focus-visible) {
+  transform: none;
+}
+
+body.pw-system :is(.th-picker-trigger):hover:not([aria-expanded="true"]) {
+  box-shadow: none;
+}
+
+body.pw-system :is(.th-picker-trigger)[aria-expanded="true"] {
+  border-color: #8bbdea;
+  background-color: #fff;
+  box-shadow: 0 3px 12px rgba(50, 179, 242, .11);
+}
+
+/* Date trigger keyboard focus: same #258ed8 outline as Sales Activity (was #32b3f2). */
+body.pw-system .th-picker-trigger:focus-visible {
+  outline-color: #258ed8;
+}
+
+/* v6.10.3 (Transaction Records) The page's own ".transactions-page .th-picker.is-open .th-picker-trigger" rule has
+   higher specificity than the block above, so the open state is repeated at matching weight. Open = Sales glow;
+   hovering an open trigger keeps the normal hover colours, as in Sales Activity. */
+body.pw-system.transactions-page .th-picker.is-open .th-picker-trigger,
+body.pw-system.transactions-page .th-picker-trigger[aria-expanded="true"] {
+  border-color: #8bbdea;
+  background-color: #fff;
+  box-shadow: 0 3px 12px rgba(50, 179, 242, .11);
+}
+
+body.pw-system.transactions-page .th-picker.is-open .th-picker-trigger:hover,
+body.pw-system.transactions-page .th-picker-trigger[aria-expanded="true"]:hover {
+  border-color: #a9c7e7;
+  background-color: #f8fbff;
+}

@@ -4305,3 +4305,24 @@ body.pw-system.activity-log-page #userModal[data-view="history"] .al-dialog {
   min-width: min(clamp(400px, 40vw, 460px), calc(100vw - 32px));
   max-width: min(600px, calc(100vw - 32px));
 }
+
+/* v6.10.3 Dropdown consistency - Sales Activity is the reference.
+   Cause: open glow used rgba(.10) and a #f9fcff fill that differed slightly from Sales (rgba(.11), white), and the
+   hover/open rules were split across the page rule and the shared rule.
+   Triggers: never move or scale; hover = light-blue border/background (shared rule);
+   open = soft blue border + glow that stays after the pointer leaves, exactly like
+   .sa-picker.is-open .sa-picker-trigger. Menus and options are unchanged. */
+body.pw-system :is(.al-picker-trigger),
+body.pw-system :is(.al-picker-trigger):is(:hover, :active, :focus, :focus-visible) {
+  transform: none;
+}
+
+body.pw-system :is(.al-picker-trigger):hover:not([aria-expanded="true"]) {
+  box-shadow: none;
+}
+
+body.pw-system :is(.al-picker-trigger)[aria-expanded="true"] {
+  border-color: #8bbdea;
+  background-color: #fff;
+  box-shadow: 0 3px 12px rgba(50, 179, 242, .11);
+}
