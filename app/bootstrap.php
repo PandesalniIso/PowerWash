@@ -35,14 +35,18 @@ if (PHP_SAPI !== 'cli' && !empty($_SESSION['user_id'])) {
         session_regenerate_id(true);
     }
 }
+
 function require_page(string $page): array {
     $u = current_user();
     if (!$u) {
         header('Location: ../01%20-%20Login/index.php');
         exit;
     }
-    $allowed = ['Cashier'=>['dashboard','pos','sales-activity','transactions','profile'], 'Stock Manager'=>['dashboard','stock','history','profile']];
-    if (isset($allowed[$u['role']]) && !in_array($page,$allowed[$u['role']],true)) {
+    $allowed = [
+        'Cashier' => ['dashboard', 'pos', 'sales-activity', 'transactions', 'profile'],
+        'Stock Manager' => ['dashboard', 'stock', 'history', 'profile']
+    ];
+    if (isset($allowed[$u['role']]) && !in_array($page, $allowed[$u['role']], true)) {
         header('Location: ../02%20-%20Dashboard/dashboard.php');
         exit;
     }

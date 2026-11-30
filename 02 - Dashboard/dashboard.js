@@ -502,24 +502,88 @@ const ADJUSTMENT_HISTORY_URL = PW_PATHS.history;
     const method = topOf(methods);
     $("mPay").textContent = method ? method[0] : "\u2014";
     $("mPaySub").textContent = method ? `${ Math.round(method[1] / paid.length * 100) }% of paid` : "No data yet";
-    const forecast = (PW.page.forecast || []).filter(row => row.branch === state.branch && (!row.date || row.date ===
-      state.date));
-    if (!forecast.length) {
-      $("chart").textContent = "No forecast available.";
-      return;
+    renderDashboardForecast(totalSales);
+  }
+
+  let dashboardForecastReq = 0;
+  async function renderDashboardForecast(fallbackActual = 0) {
+    const reqId = ++dashboardForecastReq;
+    const branchParam = state.branch === "All Branches" ? "all" : state.branch;
+    const query = `period=daily&date=${ encodeURIComponent(state.date) }&branch=${ encodeURIComponent(branchParam) }`;
+    const baseApi = "../04%20-%20Sales%20Overview/api/";
+
+    const sel = parse(state.date);
+    const tomorrow = new Date(sel.getFullYear(), sel.getMonth(), sel.getDate() + 1);
+    const whenLabel = `${ FULL_MONTHS[tomorrow.getMonth()] } ${ tomorrow.getDate() }, ${ tomorrow.getFullYear() }`;
+    const isToday = state.date === todayPH();
+
+    $("dashFcSub").textContent = `Tomorrow · ${ whenLabel }`;
+    $("dashFcActualLbl").textContent = isToday ? "Today’s actual sales" : "Selected day’s actual sales";
+    $("dashFcNextLbl").textContent = "Tomorrow’s predicted sales";
+
+    try {
+      const [nextRes, actRes] = await Promise.all([
+        fetch(`${ baseApi }forecast_next_api.php?${ query }`),
+        fetch(`${ baseApi }sales_performance_api.php?${ query }`)
+      ]);
+      const next = await nextRes.json();
+      const actual = await actRes.json().catch(() => null);
+      if (reqId !== dashboardForecastReq) return;
+      if (!nextRes.ok || !next.success) throw new Error(next.message || "Forecast unavailable");
+
+      const actualTotal = (actRes.ok && actual && actual.success) ? (Number(actual.total) || 0) : fallbackActual;
+      const forecastTotal = Number(next.total) || 0;
+      const pct = actualTotal > 0 ? ((forecastTotal - actualTotal) / actualTotal) * 100 : null;
+
+      countUp($("dashFc"), forecastTotal);
+      countUp($("dashFcActual"), actualTotal);
+      countUp($("dashFcNext"), forecastTotal);
+
+      const pill = $("dashFcPill");
+      pill.hidden = false;
+      pill.className = "dfc-pill";
+      if (pct === null) {
+        pill.textContent = isToday ? "No sales recorded today yet" : "No sales on selected date";
+      } else if (Math.abs(pct) < 1) {
+        pill.textContent = isToday ? "About the same as today" : "About the same as selected day";
+        pill.classList.add("flat");
+      } else {
+        pill.textContent = `${ pct > 0 ? "▲ " : "▼ " }${ Math.abs(pct).toFixed(1) }% ${ pct > 0 ? "higher" : "lower" } than ${ isToday ? "today" : "selected day" }`;
+        pill.classList.add(pct > 0 ? "up" : "down");
+      }
+
+      let foot = "Estimated using historical daily sales data.";
+      if (next.complete === false && next.days_found != null && next.expected_days != null) {
+        foot += ` Forecast uses ${ next.days_found } of ${ next.expected_days } days.`;
+      }
+      $("dashFcFoot").textContent = foot;
+
+      let actTitle = "Steady pace expected";
+      let actDesc = "Tomorrow’s predicted sales are close to today. Normal staffing and stock levels should be enough.";
+      let actWarn = false;
+      if (pct === null) {
+        actTitle = "Normal weekday variation";
+        actDesc = `No sales recorded yet for ${ isToday ? "today" : "the selected date" }. Once orders come in, tomorrow’s projection will compare automatically.`;
+      } else if (pct <= -15) {
+        actTitle = "Expected dip below today";
+        actDesc = "Tomorrow’s predicted sales are significantly lower. Consider running a weekday promo or scheduling lighter shift hours.";
+        actWarn = true;
+      } else if (pct >= 15) {
+        actTitle = "Stronger day ahead";
+        actDesc = "Higher sales are predicted tomorrow. Ensure sufficient detergent, fabric conditioner, and staff coverage.";
+      }
+      $("dashFcAction").innerHTML = `<div class="dfc-act${ actWarn ? " warn" : "" }">` +
+        `<div class="dfc-act-t"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>${ actTitle }</div>` +
+        `<div class="dfc-act-d">${ actDesc }</div></div>`;
+    } catch (err) {
+      if (reqId !== dashboardForecastReq) return;
+      countUp($("dashFc"), 0);
+      countUp($("dashFcActual"), fallbackActual);
+      countUp($("dashFcNext"), 0);
+      $("dashFcPill").hidden = true;
+      $("dashFcFoot").textContent = "Unable to load daily forecast.";
+      $("dashFcAction").innerHTML = "";
     }
-    const maxAmount = Math.max(1, ...forecast.map(row => Number(row.amount)));
-    $("chart").innerHTML = forecast.map((row, index) => {
-      const amount = Number(row.amount);
-      const height = amount / maxAmount * 95;
-      const month = new Date(row.month + "-01T12:00:00");
-      return `<button type="button" class="col" aria-label="${ FULL_MONTHS[month.getMonth()] } ${ month.getFullYear() } forecast: ${ peso(amount) }" data-month="${ FULL_MONTHS[month.getMonth()] } ${ month.getFullYear() }" data-forecast="${ amount }"><i data-height="${ Math.min(96, height * 0.94) }" style="height:${ reducedMotion ? Math.min(96, height * 0.94) + "%" : "0%" }"></i><small>${ index % 3 === 0 ? MON[month.getMonth()] : "" }</small></button>`;
-    }).join("");
-    if (!reducedMotion)
-      requestAnimationFrame(() => requestAnimationFrame(() => $("chart").querySelectorAll(".col i").forEach(bar => {
-        bar.style.height = `${ bar.dataset.height }%`;
-      })));
-    $("fcTitle").textContent = "Monthly forecast";
   }
   // Stock Manager V4: three mutually exclusive states and urgency-first priorities.
   // Inventory is current branch stock, not a historical snapshot by date.
@@ -685,10 +749,11 @@ const ADJUSTMENT_HISTORY_URL = PW_PATHS.history;
       return;
     }
     if (action === "forecast") {
-      if (PW.config.stockOverviewPath)
-        location.assign(PW.config.stockOverviewPath);
-      else
-        toast("Stock Overview is not available yet.");
+      const target = new URL(PW_PATHS["sales-overview"], location.href);
+      if (state.branch && state.branch !== "All Branches") {
+        target.searchParams.set("branch", state.branch);
+      }
+      location.assign(target.href);
       return;
     }
     toast(({
@@ -717,29 +782,6 @@ const ADJUSTMENT_HISTORY_URL = PW_PATHS.history;
     "Move the pointer to inspect a specific hour"
   ], plot.getBoundingClientRect().left, plot.getBoundingClientRect().top));
   plot.addEventListener("blur", hideTooltip);
-  $("chart").addEventListener("pointermove", event => {
-    const button = event.target.closest(".col");
-    if (ROLE !== "admin" || !button)
-      return hideTooltip();
-    if (event.pointerType === "touch")
-      return;
-    showTooltip(button.dataset.month, [
-      `Projected sales: ${ peso(button.dataset.forecast) }`,
-      "Sales forecast"
-    ], event.clientX, event.clientY);
-  });
-  $("chart").addEventListener("pointerleave", hideTooltip);
-  $("chart").addEventListener("focusin", event => {
-    const button = event.target.closest(".col");
-    if (!button)
-      return;
-    const rect = button.getBoundingClientRect();
-    showTooltip(button.dataset.month, [
-      `Projected sales: ${ peso(button.dataset.forecast) }`,
-      "Sales forecast"
-    ], rect.left + rect.width / 2, rect.top);
-  });
-  $("chart").addEventListener("focusout", hideTooltip);
   // Initial skeleton only. Branch/date changes do NOT trigger skeletons.
   renderSafe().finally(() => {
     $("dashboardGrid").classList.remove("is-loading");
