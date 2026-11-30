@@ -55,6 +55,12 @@ $pageContext = require_page('activity-log');
             Point of Sale
           </a>
           </li>
+          <li>
+          <a href="../04%20-%20Sales%20Overview/sales_overview.php" class="pw-nav-link" data-page="sales-overview">
+            <img class="pw-nav-icon" src="../Assets/sidebar/sales-overview.svg" alt="" aria-hidden="true">
+            Sales Overview
+          </a>
+        </li>
         </ul>
         <!-- ANALYTICS -->
         <p class="pw-nav-section-label">Analytics</p>

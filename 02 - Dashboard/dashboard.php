@@ -71,6 +71,12 @@ function dashboard_skeleton(string $kind): void {
             Point of Sale
           </a>
           </li>
+          <li>
+            <a href="../04%20-%20Sales%20Overview/sales_overview.php" class="pw-nav-link" data-page="sales-overview">
+              <img class="pw-nav-icon" src="../Assets/sidebar/sales-overview.svg" alt="" aria-hidden="true">
+              Sales Overview
+            </a>
+          </li>
         </ul>
         <!-- ANALYTICS -->
         <p class="pw-nav-section-label">Analytics</p>
@@ -358,22 +364,42 @@ function dashboard_skeleton(string $kind): void {
           </section>
           <!-- Owner dashboard -->
           <section class="card g-fc admin-only">
-            <?php dashboard_skeleton('chart'); ?>
+            <?php dashboard_skeleton('settlement'); ?>
             <div class="card__top">
               <div>
                 <h2>Sales Forecast</h2>
-                <p>Projected sales for the next 12 months</p>
               </div>
               <button type="button" class="link" data-action="forecast">View Details</button>
             </div>
-            <div class="chart" id="chart" aria-label="Estimated 12-month sales forecast"></div>
-            <div class="fnote">
-              <span class="ico">↗</span>
-              <div>
-                <b id="fcTitle">—</b>
-                <small>Estimate based on the last 90 days of recorded sales.</small>
+            <div class="dfc-when">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4M8 3v4M3 11h18" />
+              </svg>
+              <span id="dashFcSub">Tomorrow · Next day projection</span>
+            </div>
+            <div class="dfc-main">
+              <strong id="dashFc">₱0</strong>
+              <span class="dfc-pill" id="dashFcPill" hidden></span>
+            </div>
+            <div class="dfc-rows">
+              <div class="dfc-row">
+                <span class="dfc-ico a" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 21V10M12 21V4M19 21v-7" /></svg>
+                </span>
+                <span class="dfc-lbl" id="dashFcActualLbl">Today’s actual sales</span>
+                <b id="dashFcActual">₱0</b>
+              </div>
+              <div class="dfc-row">
+                <span class="dfc-ico p" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" /></svg>
+                </span>
+                <span class="dfc-lbl" id="dashFcNextLbl">Tomorrow’s predicted sales</span>
+                <b id="dashFcNext">₱0</b>
               </div>
             </div>
+            <small class="dfc-foot" id="dashFcFoot">Estimated using historical daily sales data.</small>
+            <div id="dashFcAction"></div>
           </section>
           <!-- Cashier dashboard -->
           <section class="card g-shift cashier-only">

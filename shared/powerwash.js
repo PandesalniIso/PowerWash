@@ -7,6 +7,7 @@
     login: "../01 - Login/index.php",
     dashboard: "../02 - Dashboard/dashboard.php",
     pos: "../03 - Point of Sale/pos.php",
+    "sales-overview": "../04 - Sales Overview/sales_overview.php",
     "sales-activity": "../05 - Sales Activity/sales_activity.php",
     reports: "../06 - Reports/reports.php",
     stock: "../07 - Stock Management/stock-management.php",
@@ -654,6 +655,25 @@
         };
         window.setInterval(heartbeat, 20000);
         document.addEventListener("visibilitychange", heartbeat);
+      }
+      if (PW_USER.allowed.includes("sales-overview")) {
+        const posItem = document.querySelector('.pw-nav-link[data-page="pos"]')?.closest('li');
+        if (posItem && !document.querySelector('.pw-nav-link[data-page="sales-overview"]')) {
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.className = 'pw-nav-link' + (page === 'sales-overview' ? ' is-active' : '');
+          link.dataset.page = 'sales-overview';
+          link.href = paths["sales-overview"];
+          if (page === 'sales-overview') link.setAttribute('aria-current', 'page');
+          const icon = document.createElement('img');
+          icon.className = 'pw-nav-icon';
+          icon.src = '../Assets/sidebar/sales-activity.svg';
+          icon.alt = '';
+          icon.setAttribute('aria-hidden', 'true');
+          link.append(icon, document.createTextNode('Sales Overview'));
+          li.append(link);
+          posItem.after(li);
+        }
       }
       if (PW_USER.isManager) {
         const list = document.querySelector('.pw-nav-link[data-page="transactions"]')?.closest('ul');
