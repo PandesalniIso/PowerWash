@@ -10,7 +10,7 @@ $pageContext = require_page('items');
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
     <title>Item Management</title>
     <link rel="stylesheet" href="item_management.css?v=6.10.1">
-    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.9">
+    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.10.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body class="item-management-page im-is-loading pw-system" data-pw-page="items">

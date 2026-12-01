@@ -17,7 +17,7 @@ $pageContext = require_page('stock');
     <meta name="csrf-token" content="">
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
     <link rel="stylesheet" href="style.css?v=6.10">
-    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.9">
+    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.10.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   
