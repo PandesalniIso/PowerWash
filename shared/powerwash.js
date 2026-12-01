@@ -657,8 +657,8 @@
         document.addEventListener("visibilitychange", heartbeat);
       }
       if (PW_USER.allowed.includes("sales-overview")) {
-        const posItem = document.querySelector('.pw-nav-link[data-page="pos"]')?.closest('li');
-        if (posItem && !document.querySelector('.pw-nav-link[data-page="sales-overview"]')) {
+        const salesActivityItem = document.querySelector('.pw-nav-link[data-page="sales-activity"]')?.closest('li');
+        if (salesActivityItem && !document.querySelector('.pw-nav-link[data-page="sales-overview"]')) {
           const li = document.createElement('li');
           const link = document.createElement('a');
           link.className = 'pw-nav-link' + (page === 'sales-overview' ? ' is-active' : '');
@@ -672,7 +672,7 @@
           icon.setAttribute('aria-hidden', 'true');
           link.append(icon, document.createTextNode('Sales Overview'));
           li.append(link);
-          posItem.after(li);
+          salesActivityItem.before(li);
         }
       }
       if (PW_USER.isManager) {

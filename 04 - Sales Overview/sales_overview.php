@@ -57,16 +57,16 @@ $pageContext = require_page('sales-overview');
             Point of Sale
           </a>
         </li>
+      </ul>
+      <!-- ANALYTICS -->
+      <p class="pw-nav-section-label">Analytics</p>
+      <ul class="pw-nav-list">
         <li>
           <a href="../04%20-%20Sales%20Overview/sales_overview.php" class="pw-nav-link" data-page="sales-overview">
             <img class="pw-nav-icon" src="../Assets/sidebar/sales-activity.svg" alt="" aria-hidden="true">
             Sales Overview
           </a>
         </li>
-      </ul>
-      <!-- ANALYTICS -->
-      <p class="pw-nav-section-label">Analytics</p>
-      <ul class="pw-nav-list">
         <li>
           <a href="../05%20-%20Sales%20Activity/sales_activity.php" class="pw-nav-link" data-page="sales-activity">
             <img class="pw-nav-icon" src="../Assets/sidebar/sales-activity.svg" alt="" aria-hidden="true">
