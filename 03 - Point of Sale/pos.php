@@ -486,10 +486,9 @@ $pageContext = require_page('pos');
         </div>
         <!-- GCASH -->
         <div id="gcashDetails" class="wm-gcash-details hidden">
-          <div class="wm-qr-placeholder" role="img" aria-label="GCash QR placeholder">
-            <span>GCash QR</span>
-            <small>QR image here</small>
-          </div>
+          <button type="button" class="pw-gcash-qr" style="display:block;width:145px;height:205px;max-width:145px;margin:10px auto 18px;padding:0;overflow:hidden;border:1px solid #cfdeeb;border-radius:12px;background:white;cursor:zoom-in" data-gcash-qr aria-label="Expand GCash QR code">
+            <img src="../Assets/QR-Sample.jpg" style="display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit" alt="GCash payment QR code">
+          </button>
           <div class="field">
             <label for="gcashReference">
                         GCash Reference Number *
@@ -566,7 +565,8 @@ $pageContext = require_page('pos');
     </div>
     
     <div id="posToast" class="wm-pos-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="pos_script.js?v=6.7"></script>
+    <script src="../shared/gcash-qr.js?v=2"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="pos_script.js?v=7.3"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

@@ -276,3 +276,40 @@ body.pw-system :is(
 body.pw-system .list > .item {
   animation-name: pwListItemIn;
 }
+
+/* Give search controls a visible boundary on both page and card surfaces. */
+body.pw-system {
+  --pw-search-fill: #fff;
+  --pw-search-border: #7489a2;
+  --pw-search-focus: #1767a5;
+  --pw-search-placeholder: #536983;
+}
+
+body.pw-system :is(.card, .cm-card, .th-table-card, .history-card, .im-catalog, .al-content, dialog, [role="dialog"], #customerNormal) {
+  --pw-search-fill: #f1f6fc;
+}
+
+body.pw-system .pw-search-field,
+body.pw-system input[data-stock-search] {
+  background-color: var(--pw-search-fill);
+  border: 1px solid var(--pw-search-border);
+  min-height: var(--pw-control-height, 38px);
+}
+
+body.pw-system .pw-search-field input::placeholder,
+body.pw-system input[data-stock-search]::placeholder {
+  color: var(--pw-search-placeholder);
+  opacity: 1;
+}
+
+body.pw-system .pw-search-field:focus-within,
+body.pw-system input[data-stock-search]:focus-visible {
+  border-color: var(--pw-search-focus);
+  box-shadow: 0 0 0 1px var(--pw-search-focus);
+}
+
+body.pw-system .pw-search-field:has(input:disabled),
+body.pw-system input[data-stock-search]:disabled {
+  background-color: #e9eef4;
+  border-color: #b4c1cf;
+}

@@ -266,7 +266,8 @@ $pageContext = require_page('transactions');
       </form>
     </dialog>
     <script src="../shared/form-select.js?v=6.9"></script>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="transac_his_script.js?v=6.9"></script>
+    <script src="../shared/gcash-qr.js?v=2"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="transac_his_script.js?v=7.4"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

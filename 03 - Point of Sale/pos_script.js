@@ -1949,7 +1949,6 @@ $("searchCustomer").addEventListener("input", event => {
         return `
         <button data-cindex="${ index }">
           ${ esc(customer.name) } · ${ esc(customer.phone) }
-          ${ customer.latestBranch ? `<small>${ esc(customer.latestBranch) }</small>` : "" }
         </button>
       `;
       }).join("");

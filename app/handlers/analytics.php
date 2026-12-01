@@ -5,6 +5,7 @@ function report_data(?int $bid,string $from,string $to): array {
     [$s,$p]=branch_scope('o.branch_id');
     $s.=" AND o.status='paid' AND o.archived=0 AND ((o.paid_at>=? AND o.paid_at<DATE_ADD(?, INTERVAL 1 DAY))
         OR (o.paid_at IS NULL AND o.created_at>=? AND o.created_at<DATE_ADD(?, INTERVAL 1 DAY)))";
+    $dateOffset=count($p);
     array_push($p,$from,$to,$from,$to);
     if($bid){
         $s.=' AND o.branch_id=?';
@@ -13,7 +14,7 @@ function report_data(?int $bid,string $from,string $to): array {
     $v=one('SELECT COALESCE(SUM(o.total),0) total,COUNT(*) orders FROM orders o WHERE '.$s,$p);
     $total=(float)$v['total'];
     $count=(int)$v['orders'];
-    $days=all('SELECT DATE(COALESCE(o.paid_at,o.created_at)) date,SUM(o.total) amount FROM orders o WHERE '.$s.' GROUP BY date',$p);
+    $days=all('SELECT DATE(COALESCE(o.paid_at,o.created_at)) date,SUM(o.total) amount,COUNT(*) orders FROM orders o WHERE '.$s.' GROUP BY date',$p);
     // Group existing spreadsheet SKUs and newly configured loads under the same bundle.
     $grouped=all("SELECT l.kind,l.name,l.catalog_id,pr.kind source_kind,
         CASE WHEN l.kind='Bundle' THEN JSON_UNQUOTE(JSON_EXTRACT(l.details_json,'$.laundry')) END laundry,
@@ -23,6 +24,7 @@ function report_data(?int $bid,string $from,string $to): array {
         WHERE $s AND (l.kind IN ('Service','Bundle','Additional Service') OR pr.sku LIKE 'SRV-%' OR pr.kind='Additional Service')
         GROUP BY l.kind,l.name,l.catalog_id,pr.kind,laundry,comfort",$p);
     $groups=[];
+    $laundrySales=['Full Service'=>[], 'Self Service'=>[]];
     foreach ($grouped as $line) {
         $name=$line['name'];
         $type=null;
@@ -39,6 +41,18 @@ function report_data(?int $bid,string $from,string $to): array {
             $type=str_starts_with($name,'Wash & Dry')?'Mixed Clothes (max 7 kg)':preg_replace('/^.*?\\s[–-]\\s/u','',$name,1);
         }
         $key=$bundle?'bundle:'.($line['catalog_id'] && !in_array($line['catalog_id'],['bundle-full','bundle-self'],true)?$line['catalog_id']:$bundle):'service:'.$name;
+        $service=$bundle;
+        if ($line['kind']==='Bundle' && !isset($laundrySales[$service ?? ''])) {
+            if (preg_match('/^(full|self)[ -]+service\b/i',$name,$match)) {
+                $service=strtolower($match[1])==='full'?'Full Service':'Self Service';
+            }
+        }
+        if ($type!==null && isset($laundrySales[$service])) {
+            $type=trim(preg_replace('/\s*\(max\s+[^)]+\)/i','',$type));
+            $type=preg_replace('/^Comforter\s*[-–—]?\s*(Single|Queen\s*\/\s*Double|King)$/i','Comforter $1',$type);
+            $type=preg_replace('/\s*\/\s*/','/',$type);
+            $laundrySales[$service][$type]=($laundrySales[$service][$type]??0)+(float)$line['amount'];
+        }
         $groups[$key]??=['name'=>$bundle?:$name,'amount'=>0,'types'=>[]];
         $groups[$key]['amount']+=(float)$line['amount'];
         if ($type!==null) $groups[$key]['types'][$type]=($groups[$key]['types'][$type]??0)+(float)$line['amount'];
@@ -47,8 +61,23 @@ function report_data(?int $bid,string $from,string $to): array {
     usort($services,fn($a,$b)=>($b['amount']<=>$a['amount'])?:strcmp($a['name'],$b['name']));
     foreach ($services as &$service) arsort($service['types']);
     unset($service);
-    $customers=all("SELECT o.customer_id customerId,COALESCE(MAX(c.name),MIN(o.customer_name)) name,COUNT(*) orders,SUM(o.total) spent FROM orders o LEFT JOIN customers c ON c.id=o.customer_id WHERE $s GROUP BY o.customer_id,IF(o.customer_id IS NULL,o.customer_name,'') ORDER BY spent DESC LIMIT 100",$p);
-    return ['total'=>$total,'orders'=>$count,'average'=>$count?$total/$count:0,'days'=>$days,'services'=>$services,'customers'=>$customers];
+    $customers=all("SELECT o.customer_id customerId,COALESCE(MAX(c.name),MIN(o.customer_name)) name,MAX(c.locality) locality,COUNT(*) orders,SUM(o.total) spent FROM orders o LEFT JOIN customers c ON c.id=o.customer_id WHERE $s GROUP BY o.customer_id,IF(o.customer_id IS NULL,o.customer_name,'') ORDER BY spent DESC LIMIT 100",$p);
+    $branches=all("SELECT b.id,b.name,b.municipality,COALESCE(t.total,0) total,COALESCE(t.orders,0) orders
+        FROM branches b LEFT JOIN (SELECT o.branch_id,SUM(o.total) total,COUNT(*) orders FROM orders o
+        WHERE $s GROUP BY o.branch_id) t ON t.branch_id=b.id".($bid?' WHERE b.id=?':'').' ORDER BY b.name',
+        $bid?array_merge($p,[$bid]):$p);
+    $first=new DateTimeImmutable($from);
+    $length=$first->diff(new DateTimeImmutable($to))->days+1;
+    $previousFrom=$first->modify("-$length days")->format('Y-m-d');
+    $previousTo=$first->modify('-1 day')->format('Y-m-d');
+    $previousParams=$p;
+    array_splice($previousParams,$dateOffset,4,[$previousFrom,$previousTo,$previousFrom,$previousTo]);
+    $previous=one('SELECT COALESCE(SUM(o.total),0) total,COUNT(*) orders FROM orders o WHERE '.$s,$previousParams);
+    $customerCount=one("SELECT COUNT(*) total FROM (SELECT o.customer_id FROM orders o WHERE $s
+        GROUP BY o.customer_id,IF(o.customer_id IS NULL,o.customer_name,'')) customers",$p);
+    return ['total'=>$total,'orders'=>$count,'average'=>$count?$total/$count:0,'days'=>$days,'services'=>$services,
+        'customers'=>$customers,'customerCount'=>(int)$customerCount['total'],'branches'=>$branches,
+        'laundrySales'=>$laundrySales,'previous'=>$previous+['from'=>$previousFrom,'to'=>$previousTo]];
 }
 function sales_data(): array {
     $day=selected_day($_GET['asOf']??null);
@@ -92,20 +121,5 @@ function dashboard_data(): array {
         [$s,$p]=branch_scope('a.branch_id');
         $adjustments=all('SELECT b.name branch,a.product_name product,a.reason action,CONCAT(a.quantity_change," ",a.unit_name) qty,a.created_at `when` FROM stock_adjustments a JOIN branches b ON b.id=a.branch_id WHERE '.$s.' ORDER BY a.id DESC LIMIT 3',$p);
     }
-    $forecast = [];
-    if (in_array($role, ['Owner','Admin'], true)) {
-        $totals = all("SELECT b.name, COALESCE(SUM(o.total),0) amount FROM branches b
-            LEFT JOIN orders o ON o.branch_id=b.id AND o.status='paid'
-            AND o.created_at>=DATE_SUB(CURDATE(), INTERVAL 90 DAY) AND o.created_at<DATE_ADD(CURDATE(), INTERVAL 1 DAY)
-            GROUP BY b.id,b.name");
-        $totals[] = ['name'=>'All Branches','amount'=>array_sum(array_column($totals, 'amount'))];
-        foreach ($totals as $branch) {
-            for ($i=1; $i<=12; $i++) {
-                $month = strtotime('first day of +'.$i.' month');
-                $forecast[] = ['branch'=>$branch['name'],'month'=>date('Y-m',$month),
-                    'amount'=>round($branch['amount']/90*(int)date('t',$month),2)];
-            }
-        }
-    }
-    return ['transactions'=>$orders,'stockItems'=>$stocks,'adjustments'=>$adjustments,'forecast'=>$forecast];
+    return ['transactions'=>$orders,'stockItems'=>$stocks,'adjustments'=>$adjustments];
 }

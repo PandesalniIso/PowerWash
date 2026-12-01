@@ -405,9 +405,11 @@ SECTION 2. REPORT PAGE
   needs the full list to group the bars correctly. */
   function fillMissingDays(days, from, to) {
     const amounts = {};
+    const orders = {};
     days.forEach(function (day) {
       const key = toISO(day.date);
       amounts[key] = (amounts[key] || 0) + day.amount;
+      orders[key] = (orders[key] || 0) + day.orders;
     });
     const filled = [];
     const count = daysBetween(from, to);
@@ -415,7 +417,8 @@ SECTION 2. REPORT PAGE
       const date = addDays(from, i);
       filled.push({
         date: date,
-        amount: amounts[toISO(date)] || 0
+        amount: amounts[toISO(date)] || 0,
+        orders: orders[toISO(date)] || 0
       });
     }
     return filled;
@@ -426,10 +429,15 @@ SECTION 2. REPORT PAGE
       total: Number(data.total) || 0,
       orders: Number(data.orders) || 0,
       average: Number(data.average) || 0,
+      branches: data.branches,
+      previous: data.previous,
+      laundrySales: data.laundrySales,
+      customerCount: data.customerCount,
       days: (data.days || []).map(function (day) {
         return {
           date: parseDate(day.date),
-          amount: Number(day.amount) || 0
+          amount: Number(day.amount) || 0,
+          orders: Number(day.orders) || 0
         };
       }),
       services: (data.services || []).map(function (service) {
@@ -442,6 +450,7 @@ SECTION 2. REPORT PAGE
       customers: (data.customers || []).map(function (customer) {
         return {
           name: customer.name,
+          locality: customer.locality || "",
           orders: Number(customer.orders) || 0,
           spent: Number(customer.spent) || 0
         };
@@ -1083,96 +1092,33 @@ SECTION 2. REPORT PAGE
     }
     generateReport(true);
   });
-  /* ==========================================================
-  EXPORT (downloads a CSV file you can open in Excel)
-  TODO (backend): if you want PDF/Excel, ask your API for the file instead.
-  ========================================================== */
-  /* Makes one value safe for a CSV file (adds quotes when it has a comma, quote, or new line). */
-  function csvCell(value) {
-    const text = String(value);
-    return /[",\n]/.test(text) ? "\"" + text.replace(/"/g, "\"\"") + "\"" : text;
-  }
-  /* Builds the text of the exported CSV file from the report on the screen: totals, sales per day/week/month, sales by service, and top customers. */
-  function buildCsv() {
+  exportBtn.addEventListener("click", async function () {
+    if (!currentReport) return;
     const report = currentReport.data;
-    const branchName = getBranchName(currentReport.branchKey);
-    const rows = [
-      ["PowerWash Sales Report"],
-      [
-        "Branch",
-        branchName
-      ],
-      [
-        "Period",
-        formatRange(currentReport.from, currentReport.to)
-      ],
-      [],
-      [
-        "Total sales (PHP)",
-        report.total
-      ],
-      [
-        "Orders",
-        report.orders
-      ],
-      [
-        "Average order (PHP)",
-        report.average
-      ],
-      [],
-      ["Sales per " + currentReport.group],
-      [
-        "Period",
-        "Sales (PHP)"
-      ]
-    ];
-    /* One row per bar: a day, a week (start to end), or a month */
-    currentReport.bars.forEach(function (bar) {
-      let period = toISO(bar.start);
-      if (currentReport.group === "week") {
-        period = toISO(bar.start) + " to " + toISO(bar.end);
-      } else if (currentReport.group === "month") {
-        period = toISO(bar.start).slice(0, 7);
-      }
-      rows.push([
-        period,
-        bar.amount
-      ]);
-    });
-    rows.push([]);
-    rows.push(["Sales by service"]);
-    rows.push([
-      "Service",
-      "Sales (PHP)"
-    ]);
-    report.services.forEach(function (service) {
-      rows.push([
-        service.name,
-        service.amount
-      ]);
-    });
-    const bySpend = customerSort === "spent";
-    rows.push([]);
-    rows.push(["Suki customers (top " + TOP_CUSTOMERS + " by " + (bySpend ? "spend" : "orders") + ")"]);
-    rows.push([
-      "Rank",
-      "Customer",
-      "Orders",
-      "Spent (PHP)"
-    ]);
-    getTopCustomers(report.customers, customerSort).forEach(function (customer, index) {
-      rows.push([
-        index + 1,
-        customer.name,
-        customer.orders,
-        customer.spent
-      ]);
-    });
-    return rows.map(function (row) {
-      return row.map(csvCell).join(",");
-    }).join("\r\n");
-  }
-  /* Export button: no download for now. The button stays on the page; it does nothing when clicked. */
+    if (!Array.isArray(report.branches) || !report.previous || !report.laundrySales) {
+      showToast("The export data is unavailable. Check that the report update is installed.", true);
+      return;
+    }
+    try {
+      exportBtn.disabled = true;
+      exportBtn.textContent = "Downloading…";
+      await downloadSalesReport({
+        report,
+        allBranches: currentReport.branchKey === "all",
+        scope: getBranchName(currentReport.branchKey),
+        period: formatRange(currentReport.from, currentReport.to),
+        from: toISO(currentReport.from),
+        to: toISO(currentReport.to),
+        customers: getTopCustomers(report.customers, customerSort),
+        customerSort
+      });
+    } catch (error) {
+      showToast(error.message || "Could not download the report.", true);
+    } finally {
+      exportBtn.disabled = false;
+      exportBtn.textContent = "Export PDF";
+    }
+  });
   /* ==========================================================
   EVENTS FROM THE SIDEBAR SECTION BELOW
   ========================================================== */

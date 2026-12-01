@@ -278,8 +278,8 @@ $pageContext = require_page('reports');
             <h2 class="summary-title" id="summaryTitle">Sales Summary</h2>
             <p class="summary-range" id="summaryRange"></p>
           </div>
-          <!-- Export: the CSV file is made in the browser from the report on the screen (no API call). -->
-          <button type="button" class="btn btn-save btn-export" id="exportBtn">Export</button>
+          <!-- The preview uses the most recently generated report. -->
+          <button type="button" class="btn btn-save btn-export" id="exportBtn">Export PDF</button>
         </div>
         <div class="stat-grid">
           <div class="stat-tile">
@@ -328,7 +328,8 @@ $pageContext = require_page('reports');
       </section>
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="reports.js?v=6.7"></script>
+    <script src="sales-report-preview.js?v=2"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="reports.js?v=7.2"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

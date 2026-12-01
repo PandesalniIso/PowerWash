@@ -920,11 +920,9 @@ function showPaymentForm() {
       </select>
 
       <div id="thGCashFields" class="hidden">
-        <div class="th-qr-placeholder" role="img"
-             aria-label="GCash QR placeholder">
-          <strong>GCash QR</strong>
-          <small>QR image here</small>
-        </div>
+        <button type="button" class="pw-gcash-qr" style="display:block;width:145px;height:205px;max-width:145px;margin:10px auto 18px;padding:0;overflow:hidden;border:1px solid #cfdeeb;border-radius:12px;background:white;cursor:zoom-in" data-gcash-qr aria-label="Expand GCash QR code">
+            <img src="../Assets/QR-Sample.jpg" style="display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit" alt="GCash payment QR code">
+          </button>
 
         <label for="thGCashReference">
           GCash Reference Number *
@@ -1029,137 +1027,8 @@ async function confirmTransactionPayment() {
 /* =========================================
 PRINT RECEIPT
 ========================================= */
-async function printTransactionReceipt() {
-  const t = selectedTransaction;
-  if (!t || t.status !== "paid")
-    return;
-  const receiptWindow = window.open("", "_blank", "width=420,height=650");
-  if (!receiptWindow) {
-    alert("Please allow pop-ups to print the receipt.");
-    return;
-  }
-  receiptWindow.document.write(`
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-            <meta charset="UTF-8">
-            <title>Receipt - ${ escapeHTML(t.order) }</title>
-
-            <style>
-                body {
-                    font-family: Arial, sans-serif;
-                    max-width: 320px;
-                    margin: 30px auto;
-                    color: #142c4c;
-                    font-size: 13px;
-                }
-
-                h1, .thanks {
-                    text-align: center;
-                }
-
-                h1 {
-                    color: #0c2a59;
-                }
-
-                .line {
-                    display: flex;
-                    justify-content: space-between;
-                    gap: 12px;
-                    margin: 12px 0;
-                }
-
-                hr {
-                    border: 0;
-                    border-top: 1px dashed #aaa;
-                }
-
-                .total {
-                    font-weight: bold;
-                    font-size: 17px;
-                }
-
-                .thanks {
-                    margin-top: 35px;
-                }
-            </style>
-        </head>
-
-        <body>
-            <h1>POWERWASH</h1>
-            <p style="text-align:center">
-                <strong>PAID RECEIPT</strong>
-            </p>
-            <p style="text-align:center">
-                ${ escapeHTML(t.branch) }
-            </p>
-
-            <hr>
-
-            <p>Order: ${ escapeHTML(t.order) }</p>
-            <p>Customer: ${ escapeHTML(t.customer) }</p>
-            <p>Date: ${ escapeHTML(t.date) } · ${ escapeHTML(t.time) }</p>
-
-            <hr>
-
-            <div>${ showLineItems(t) }</div>
-            <p>
-                ${ escapeHTML(t.laundryType || "Laundry") }
-                · ${ escapeHTML(t.weight ?? "\u2014") } kg
-            </p>
-            <p>Detergent: ${ escapeHTML(t.detergent || "None") }</p>
-            <p>Fabric Conditioner:
-                ${ escapeHTML(t.fabricConditioner || "None") }
-            </p>
-
-            <hr>
-
-            <div class="line total">
-                <span>Total</span>
-                <span>${ thMoney(t.amount) }</span>
-            </div>
-
-            <div class="line">
-                <span>Payment Status</span>
-                <span>Paid</span>
-            </div>
-
-            <div class="line">
-                <span>Payment Method</span>
-                <span>${ escapeHTML(t.paymentMethod || "\u2014") }</span>
-            </div>
-
-            ${ t.gcashReference ? `
-                    <div class="line">
-                        <span>GCash Reference</span>
-                        <span>${ escapeHTML(t.gcashReference) }</span>
-                    </div>
-                  ` : "" }
-
-            <p class="thanks">
-                Thank you for choosing POWERWASH!
-            </p>
-        </body>
-        </html>
-    `);
-  receiptWindow.document.close();
-  receiptWindow.focus();
-  try {
-    receiptWindow.print();
-  } catch (error) {
-    console.error("Unable to open the print dialog:", error);
-    return;
-  }
-  if (busyRecords.has(t.order))
-    return;
-  const before = structuredClone(t);
-  // Tracks the print-dialog attempt, not physical printing.
-  t.receiptPrints = (Number(t.receiptPrints) || 0) + 1;
-  const firstIssue = !t.receiptIssued;
-  t.receiptIssued = true;
-  thLog(t, firstIssue ? "Receipt print dialog opened" : "Receipt reprint dialog opened");
-  await saveTransaction(t, "receipt-attempt", {}, before);
-  renderTransactionPanel();
+function printTransactionReceipt() {
+  // The receipt control is reserved until the printer format is finalized.
 }
 /* =========================================
 REFUND / ARCHIVE / RESTORE

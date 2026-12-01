@@ -119,17 +119,15 @@ function pos_customer_search(): array {
     $bid=branch_id($_GET['branch']??actor()['branch_id']);if($bid!==null)check_branch($bid);
     $p=[];$scope='c.deleted_at IS NULL';
     foreach(preg_split('/\s+/u',$q,-1,PREG_SPLIT_NO_EMPTY)as $word){
-        $scope.=" AND CONCAT_WS(' ',c.name,c.phone,c.email,c.address) LIKE ? ESCAPE '!'";$p[]='%'.search_literal($word).'%';
+        $scope.=" AND CONCAT_WS(' ',c.name,c.phone) LIKE ? ESCAPE '!'";$p[]='%'.search_literal($word).'%';
     }
-    [$rank,$rp]=search_order($q,['c.name','c.phone','c.email']);
-    // Exact identity matches always lead. Broad matches use branch frequency;
-    // multi-word/contact queries use text relevance before branch frequency.
-    $specific=count(preg_split('/\s+/u',$q,-1,PREG_SPLIT_NO_EMPTY))>1 || str_contains($q,'@') || (bool)preg_match('/[0-9]{4}/',$q);
-    $exact="CASE WHEN LOWER(c.name)=LOWER(?) OR c.phone=? OR LOWER(c.email)=LOWER(?) THEN 0 ELSE 1 END";
-    $ordering=$specific ? "$rank,COALESCE(visits.total,0) DESC" : "COALESCE(visits.total,0) DESC,$rank";
+    [$rank,$rp]=search_order($q,['c.name','c.phone']);
+    // Exact identities lead; other matches prioritize visits at the selected branch.
+    $exact="CASE WHEN LOWER(c.name)=LOWER(?) OR c.phone=? THEN 0 ELSE 1 END";
+    $ordering="COALESCE(visits.total,0) DESC,$rank";
     $rows=all('SELECT c.id,c.name,c.phone,c.email,c.address,lb.name latestBranch,COALESCE(visits.total,0) branchTransactions FROM customers c
         LEFT JOIN (SELECT customer_id,COUNT(*) total FROM orders WHERE branch_id=? GROUP BY customer_id) visits ON visits.customer_id=c.id
         LEFT JOIN orders latest ON latest.id=(SELECT lo.id FROM orders lo WHERE lo.customer_id=c.id ORDER BY lo.created_at DESC,lo.id DESC LIMIT 1)
-        LEFT JOIN branches lb ON lb.id=latest.branch_id WHERE '.$scope.' ORDER BY '.$exact.','.$ordering.',c.name,c.id LIMIT 30',array_merge([$bid],$p,[$q,$q,$q],$rp));
+        LEFT JOIN branches lb ON lb.id=latest.branch_id WHERE '.$scope.' ORDER BY '.$exact.','.$ordering.',c.name,c.id LIMIT 30',array_merge([$bid],$p,[$q,$q],$rp));
     return ['customers'=>$rows];
 }
