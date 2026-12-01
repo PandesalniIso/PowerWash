@@ -3953,3 +3953,34 @@ body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) {
 body.pw-system .pw-nav-link.active .pw-nav-icon {
   filter: brightness(0);
 }
+
+/* v6.10.3 Archived Accounts button = Stock Management "Archived Items" button (.btn.btn-outline).
+   Cause: it used the Employee .btn--outline recipe (13px/600, 1.5px border, border turns navy on hover,
+   transform: scale(.96) on click). Stock uses 12px/700, 38px min-height, #e1e8f3 border, and a light blue
+   (#f1f5fb) fill on hover/click with no movement. Scoped to #viewArchives only. */
+body.pw-system #viewArchives {
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1px solid #e1e8f3;
+  border-radius: 8px;
+  background: #fff;
+  color: #0c1d4b;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: none;
+  transform: none;
+  transition: background .15s, border-color .15s, opacity .15s;
+}
+
+body.pw-system #viewArchives:hover:not(:disabled),
+body.pw-system #viewArchives:active:not(:disabled) {
+  border-color: #e1e8f3;
+  background: #f1f5fb;
+  box-shadow: none;
+  transform: none;
+}
+
+body.pw-system #viewArchives:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}

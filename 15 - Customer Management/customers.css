@@ -1012,3 +1012,50 @@ body.customer-page:has(.cm-dialog[open]) {
   #customerDetails .cm-orders td:nth-child(4),
   #customerDetails .cm-orders td:nth-child(5) { padding: 0; text-align: right; }
 }
+
+/* v6.10.3 Add Customer button = Add Employee button (Employee Management #addBtn).
+   Cause: it used the generic .cm-button recipe (13px/600, 40px, #102e60) and inherited the global
+   button:hover { translateY(-1px) } plus .cm-button:active { scale(.97) }. Add Employee is 38px, 12px/700,
+   #082b59 -> #0b417b on hover, no movement, with a plus icon. Scoped to #addCustomer; the click handler
+   (openForm) and the modal are untouched. */
+body.pw-system #addCustomer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #082b59;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: none;
+  transform: none;
+  transition: background .15s, border-color .15s, opacity .15s;
+}
+
+body.pw-system #addCustomer:hover:not(:disabled),
+body.pw-system #addCustomer:active:not(:disabled) {
+  background: #0b417b;
+  box-shadow: none;
+  transform: none;
+}
+
+body.pw-system #addCustomer:focus-visible {
+  outline: 2px solid #258ed8;
+  outline-offset: 2px;
+}
+
+body.pw-system #addCustomer > img {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  filter: brightness(0) invert(1);
+  transform: none;
+  transition: none;
+}

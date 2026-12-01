@@ -4480,3 +4480,24 @@ body.pw-system #laundryModal .im-dialog {
   #laundryModal .im-pricing-table :is(td:first-child, td:nth-child(2), td) { width: auto; min-width: 0; border: 0; text-align: left; }
   #laundryModal .im-pricing-table td::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 11px; color: #526d89; }
 }
+
+/* v6.10.3 Dropdown consistency - Sales Activity is the reference.
+   Cause: the global button:hover:not(:disabled) { transform: translateY(-1px) } lifted the trigger on hover/click,
+   and .im-branch-trigger:hover/.is-open painted a full-strength blue border with a larger glow than Sales.
+   Triggers: never move or scale; hover = light-blue border/background (shared rule);
+   open = soft blue border + glow that stays after the pointer leaves, exactly like
+   .sa-picker.is-open .sa-picker-trigger. Menus and options are unchanged. */
+body.pw-system :is(.im-branch-trigger),
+body.pw-system :is(.im-branch-trigger):is(:hover, :active, :focus, :focus-visible) {
+  transform: none;
+}
+
+body.pw-system :is(.im-branch-trigger):hover:not([aria-expanded="true"]) {
+  box-shadow: none;
+}
+
+body.pw-system :is(.im-branch-trigger)[aria-expanded="true"] {
+  border-color: #8bbdea;
+  background-color: #fff;
+  box-shadow: 0 3px 12px rgba(50, 179, 242, .11);
+}

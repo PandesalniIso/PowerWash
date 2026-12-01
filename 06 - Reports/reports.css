@@ -3367,3 +3367,15 @@ body.pw-system .pw-profile-link.active :is(.pw-user-name, .pw-user-role) {
 body.pw-system .pw-nav-link.active .pw-nav-icon {
   filter: brightness(0);
 }
+
+/* v6.10.4 Reports dropdowns - Sales Activity is the reference.
+   Cause: the open state ("branch-picker.is-open .branch-trigger") painted a bright #3aaefc border with a 3px ring, and the
+   date triggers had no open state at all, so the blue border/glow differed from Sales and disappeared when the pointer left.
+   Open now = the Sales Activity soft blue border + glow (.sa-picker.is-open .sa-picker-trigger). Hover, focus, menus and
+   the invalid/loading states are untouched; specificity stays below the shared hover rule so hovering an open trigger
+   keeps the normal hover colours, as in Sales Activity. */
+body[data-pw-page="reports"] :is(.branch-trigger, .report-date-trigger)[aria-expanded="true"] {
+  border-color: #8bbdea;
+  background-color: #fff;
+  box-shadow: 0 3px 12px rgba(50, 179, 242, .11);
+}
