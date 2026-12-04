@@ -29,7 +29,11 @@ function static_svg(string $bytes): string {
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
     }
-    $image = base64_encode($bytes);
+    $sanitizer = new \enshrined\svgSanitize\Sanitizer();
+    $sanitizer->removeRemoteReferences(true);
+    $clean = $sanitizer->sanitize($bytes);
+    need(is_string($clean) && $clean !== '', 'Unsupported SVG content.');
+    $image = base64_encode($clean);
     return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'.$width.
         '" height="'.$height.'" viewBox="0 0 '.$width.' '.$height.'"><image width="'.$width.'" height="'.$height.
         '" xlink:href="data:image/svg+xml;base64,'.$image.'"/></svg>';

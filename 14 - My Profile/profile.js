@@ -831,8 +831,8 @@ const PROFILE_CONFIG = {
       photoError("Choose a PNG, JPG, WebP or SVG image.");
       return;
     }
-    if (file.size > 20 * 1024 * 1024) {
-      photoError("Maximum photo size is 20 MB.");
+    if (file.size > 5 * 1024 * 1024) {
+      photoError("Maximum photo size is 5 MB.");
       return;
     }
     const previewUrl = URL.createObjectURL(file);

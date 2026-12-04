@@ -3,7 +3,7 @@ function transaction_data(array $o,bool $details=false): array {
     $lines=$details?all('SELECT * FROM order_items WHERE order_id=? ORDER BY id',[$o['id']]):[];
     $summary=$o['services']??query("SELECT GROUP_CONCAT(CONCAT(TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM quantity)),' × ',name) SEPARATOR ', ') FROM order_items WHERE order_id=?",[$o['id']])->fetchColumn();
     $p=array_key_exists('payment_method',$o)?['method'=>$o['payment_method'],'amount_received'=>$o['amount_received'],'reference_no'=>$o['reference_no']]:one('SELECT * FROM payments WHERE order_id=?',[$o['id']]);
-    $r=['order'=>$o['order_no'],'customer'=>$o['customer_name'],'phone'=>$o['phone']??'','email'=>$o['email']??'','address'=>$o['customer_address']??'','branch'=>$o['branch_name']??one('SELECT name FROM branches WHERE id=?',[$o['branch_id']])['name'],'cashier'=>$o['cashier_name'],'date'=>substr($o['created_at'],0,10),'time'=>date('g:i A',strtotime($o['created_at'])),'createdAt'=>iso($o['created_at']),'paidAt'=>iso($o['paid_at']),'amount'=>(float)$o['total'],'status'=>$o['status'],'paymentMethod'=>$p['method']??null,'amountReceived'=>isset($p['amount_received'])?(float)$p['amount_received']:null,'gcashReference'=>$p['reference_no']??'','services'=>$summary?:'','laundryType'=>'','weight'=>'','detergent'=>'','fabricConditioner'=>'','collectionMethod'=>$o['collection_method'],'collectionDetail'=>$o['collection_detail'],'returnMethod'=>$o['return_method'],'returnDetail'=>$o['return_detail'],'collectionFee'=>(float)$o['collection_fee'],'returnFee'=>(float)$o['return_fee'],'archived'=>(bool)$o['archived'],'archiveReason'=>$o['archive_reason'],'refundedAt'=>iso($o['refunded_at']),'refundReason'=>$o['refund_reason'],'receiptIssued'=>(bool)$o['receipt_issued'],'receiptPrints'=>(int)$o['receipt_prints'],'laundryStatus'=>$o['laundry_status'],'version'=>(int)$o['version'],'activity'=>decode($o['activity_json']),'paymentMissing'=>(bool)$o['payment_missing']];
+    $r=['order'=>$o['order_no'],'customer'=>$o['customer_name'],'phone'=>$o['phone']??'','email'=>$o['email']??'','address'=>$o['customer_address']??'','branch'=>$o['branch_name']??one('SELECT name FROM branches WHERE id=?',[$o['branch_id']])['name'],'cashierCode'=>$o['cashier_code']??'','cashier'=>$o['cashier_name'],'date'=>substr($o['created_at'],0,10),'time'=>date('g:i A',strtotime($o['created_at'])),'createdAt'=>iso($o['created_at']),'paidAt'=>iso($o['paid_at']),'amount'=>(float)$o['total'],'status'=>$o['status'],'paymentMethod'=>$p['method']??null,'amountReceived'=>isset($p['amount_received'])?(float)$p['amount_received']:null,'gcashReference'=>$p['reference_no']??'','services'=>$summary?:'','laundryType'=>'','weight'=>'','detergent'=>'','fabricConditioner'=>'','collectionMethod'=>$o['collection_method'],'collectionDetail'=>$o['collection_detail'],'returnMethod'=>$o['return_method'],'returnDetail'=>$o['return_detail'],'collectionFee'=>(float)$o['collection_fee'],'returnFee'=>(float)$o['return_fee'],'archived'=>(bool)$o['archived'],'archiveReason'=>$o['archive_reason'],'refundedAt'=>iso($o['refunded_at']),'refundReason'=>$o['refund_reason'],'receiptIssued'=>(bool)$o['receipt_issued'],'receiptPrints'=>(int)$o['receipt_prints'],'laundryStatus'=>$o['laundry_status'],'version'=>(int)$o['version'],'activity'=>decode($o['activity_json']),'paymentMissing'=>(bool)$o['payment_missing']];
     if($details){
         $r['lines']=array_map(fn($l)=>['itemId'=>$l['catalog_id']??$l['product_sku'],'name'=>$l['name'],'kind'=>$l['kind'],'quantity'=>(float)$l['quantity'],'price'=>(float)$l['unit_price'],'lineTotal'=>(float)$l['line_total']]+decode($l['details_json']),$lines);
         foreach($r['lines']as $l){
@@ -18,10 +18,16 @@ function transaction_data(array $o,bool $details=false): array {
 }
 function order_route(array $b,bool $review=false): array {
     $u=actor();
+    query('SELECT id FROM users WHERE id=? FOR UPDATE',[$u['id']]);
+    $u=actor();
     need(in_array($u['role'],['Owner','Admin','Cashier'],true),'POS access required.',403);
     $bid=branch_id($b['branch']??null);
     need($bid!==null,'Select a branch.');
     check_branch($bid);
+    $draftKey = $b['draftKey'] ?? '';
+    need(is_string($draftKey) && preg_match('/^[a-zA-Z0-9-]{16,100}$/D', $draftKey) === 1, 'Reserve an order number before checkout.');
+    $reservation = one('SELECT * FROM pos_drafts WHERE draft_key=? FOR UPDATE', [$draftKey]);
+    need($reservation && (int)$reservation['user_id'] === (int)$u['id'] && (int)$reservation['branch_id'] === $bid, 'Order reservation does not match this account and branch.', 409);
     $key=$_SERVER['HTTP_IDEMPOTENCY_KEY']??'';
     if(!$review) {
     need(strlen($key)>=16&&strlen($key)<=100,'Missing checkout request key.');
@@ -32,10 +38,11 @@ function order_route(array $b,bool $review=false): array {
     need(empty($k['deleted_order_no']),'This checkout was already saved and its archived record was deleted. Start a new order.',409);
     if($k['order_id'])return ['transaction'=>transaction_data(one('SELECT * FROM orders WHERE id=?',[$k['order_id']]),true)];
     }
+    need(empty($reservation['committed_at']), 'This order number was already used. Start a new order.', 409);
     need(is_array($b['lines']??null)&&count($b['lines'])>0&&count($b['lines'])<=200,'Add at least one item.');
     $prepared=[];
     $uses=[];
-    $subtotal=0;
+    $subtotalMoney=pw_pesos(0);
     $returnRequired=false;
     $branchName=one('SELECT name FROM branches WHERE id=?',[$bid])['name'];
     foreach($b['lines']as $line){
@@ -91,8 +98,9 @@ function order_route(array $b,bool $review=false): array {
         }
         $price=num($price,'price');
         need(abs((float)($line['price']??-1)-$price)<.01,'Price changed. Refresh the catalog.',409);
-        $total=round($quantity*$price,2);
-        $subtotal+=$total;
+        $lineMoney=pw_pesos($price)->multipliedBy((string)$quantity, \Brick\Math\RoundingMode::HalfUp);
+        $total=(string)$lineMoney->getAmount();
+        $subtotalMoney=$subtotalMoney->plus($lineMoney);
         $prepared[]=[$id,$i['sku'],$i['name'],$i['category'],$quantity,$price,$total,$line];
     }
     $collection=$b['collection']??[];
@@ -104,8 +112,10 @@ function order_route(array $b,bool $review=false): array {
     need(($return['method']??'')!=='other'||text($return['detail']??'',500)!=='','Specify the return method.');
     $cf=in_array($collection['method'],['pickup','other'],true)?num($collection['fee']??0,'collection fee'):0;
     $rf=in_array($return['method']??'', ['delivery','other'],true)?num($return['fee']??0,'return fee'):0;
-    $total=round($subtotal+$cf+$rf,2);
-    need(abs(num($b['expectedTotal']??-1,'total')-$total)<.01,'The total changed. Review the order.',409);
+    $subtotal=(string)$subtotalMoney->getAmount();
+    $totalMoney=$subtotalMoney->plus(pw_pesos($cf))->plus(pw_pesos($rf));
+    $total=(string)$totalMoney->getAmount();
+    need(pw_pesos($b['expectedTotal']??-1)->isEqualTo($totalMoney),'The total changed. Review the order.',409);
     $payment=$b['payment']??[];
     $status=strtolower($payment['status']??'');
     need(in_array($status,['paid','unpaid'],true),'Invalid payment status.');
@@ -126,13 +136,14 @@ function order_route(array $b,bool $review=false): array {
         need($stock&&!$stock['deleted_at']&&(int)$stock['branch_id']===$bid,'Stock unavailable.');
         need((float)$stock['quantity']+0.000001 >= $amount,'Insufficient stock. Review the order.',409);
     }
-    if($review)return ['reviewed'=>true,'total'=>$total,'customer'=>['name'=>$customer['name'],'phone'=>$customer['phone'],'email'=>$customer['email'],'address'=>$customer['address']]];
+    if($review)return ['reviewed'=>true,'total'=>(float)$total,'customer'=>['name'=>$customer['name'],'phone'=>$customer['phone'],'email'=>$customer['email'],'address'=>$customer['address']]];
     $when=stamp();
-    $no='NEW-'.bin2hex(random_bytes(12));
+    $no=$reservation['order_no'];
     query('INSERT INTO orders(order_no,customer_id,branch_id,user_id,customer_name,phone,email,customer_address,cashier_name,created_at,paid_at,subtotal,total,status,collection_method,collection_detail,collection_fee,return_method,return_detail,return_fee,activity_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',[$no,$customer['id'],$bid,$u['id'],$customer['name'],$customer['phone'],$customer['email'],$customer['address'],full_name($u),$when,$status==='paid'?$when:null,$subtotal,$total,$status,$collection['method'],text($collection['detail']??'',500),$cf,$return['method']??'',text($return['detail']??'',500),$rf,'[]']);
     $order=(int)db()->lastInsertId();
-    $no='WM-'.str_pad((string)$order,5,'0',STR_PAD_LEFT);
-    query('UPDATE orders SET order_no=? WHERE id=?',[$no,$order]);
+    
+    query('UPDATE orders SET cashier_code=? WHERE id=?',[$u['user_code'],$order]);
+    query('UPDATE pos_drafts SET committed_at=NOW() WHERE draft_key=?',[$draftKey]);
     foreach($prepared as [$id,$sku,$name,$kind,$q,$price,$lineTotal,$line])query('INSERT INTO order_items(order_id,product_sku,catalog_id,name,kind,quantity,unit_price,line_total,details_json) VALUES(?,?,?,?,?,?,?,?,?)',[$order,$sku,$id,$name,$kind,$q,$price,$lineTotal,json_encode_safe($line)]);
     ksort($uses);
     foreach($uses as $sid=>$q){
@@ -140,18 +151,20 @@ function order_route(array $b,bool $review=false): array {
         need($s&&!$s['deleted_at']&&$s['branch_id']===$bid,'Stock unavailable.');
         adjust_stock($s,-$q,'POS order',$no,$order);
     }
-    query('INSERT INTO payments(order_id,method,status,amount_due,amount_paid,amount_received,change_amount,outstanding,reference_no,paid_at) VALUES(?,?,?,?,?,?,?,?,?,?)',[$order,$method,$status,$total,$status==='paid'?$total:0,$status==='paid'?$received:null,$status==='paid'?$received-$total:null,$status==='paid'?0:$total,$payment['reference']??'',$status==='paid'?$when:null]);
-    $activity = [['message'=>'Order processed · '.ucfirst($status), 'actor'=>full_name($u),
+    query('INSERT INTO payments(order_id,method,status,amount_due,amount_paid,amount_received,change_amount,outstanding,reference_no,paid_at) VALUES(?,?,?,?,?,?,?,?,?,?)',[$order,$method,$status,$total,$status==='paid'?$total:0,$status==='paid'?$received:null,$status==='paid'?(string)pw_pesos($received)->minus($totalMoney)->getAmount():null,$status==='paid'?0:$total,$payment['reference']??'',$status==='paid'?$when:null]);
+    $activity = [['message'=>'Order processed · '.ucfirst($status), 'actor'=>full_name($u), 'actorCode'=>$u['user_code'],
         'time'=>date('M j, Y g:i A',strtotime($when))]];
     query('UPDATE orders SET activity_json=? WHERE id=?',[json_encode_safe($activity),$order]);
     query('UPDATE idempotency_keys SET order_id=? WHERE request_key=?',[$order,$key]);
-    audit('Completed POS transaction','Sale','transaction',$no,$bid,'Recorded order '.$no.' for '.$customer['name'].'. Total ₱'.number_format($total,2).'. '.ucfirst($status).'.');
+    audit('Completed POS transaction','Sale','transaction',$no,$bid,'Recorded order '.$no.' for '.$customer['name'].'. Total ₱'.number_format((float)$total,2).'. '.ucfirst($status).'.');
     return ['transaction'=>transaction_data(one('SELECT * FROM orders WHERE id=?',[$order]),true)];
 }
 function transactions_route(string $method,array $parts,array $b): array {
     actor();
     $no=$parts[1]??null;
     if(!$no)return records_page();
+    $alias=one('SELECT o.order_no FROM order_number_aliases a JOIN orders o ON o.id=a.order_id WHERE a.alias=?',[$no]);
+    $no=$alias['order_no']??$no;
     $o=one('SELECT * FROM orders WHERE order_no=? FOR UPDATE',[$no]);
     need((bool)$o,'Transaction not found.',404);
     check_branch((int)$o['branch_id']);
@@ -185,7 +198,7 @@ function transactions_route(string $method,array $parts,array $b): array {
         need($received>=(float)$o['total'],'Insufficient payment.');
         need($method!=='GCash'||text($b['reference']??'')!=='','Enter GCash reference.');
         query("UPDATE orders SET status='paid',paid_at=NOW(),payment_missing=0 WHERE id=?",[$o['id']]);
-        query("INSERT INTO payments(order_id,method,status,amount_due,amount_paid,amount_received,change_amount,outstanding,reference_no,paid_at) VALUES(?,?,'paid',?,?,?,?,0,?,NOW()) ON DUPLICATE KEY UPDATE method=VALUES(method),status='paid',amount_paid=VALUES(amount_paid),amount_received=VALUES(amount_received),change_amount=VALUES(change_amount),outstanding=0,reference_no=VALUES(reference_no),paid_at=NOW()",[$o['id'],$method,$o['total'],$o['total'],$received,$received-$o['total'],$b['reference']??'']);
+        query("INSERT INTO payments(order_id,method,status,amount_due,amount_paid,amount_received,change_amount,outstanding,reference_no,paid_at) VALUES(?,?,'paid',?,?,?,?,0,?,NOW()) ON DUPLICATE KEY UPDATE method=VALUES(method),status='paid',amount_paid=VALUES(amount_paid),amount_received=VALUES(amount_received),change_amount=VALUES(change_amount),outstanding=0,reference_no=VALUES(reference_no),paid_at=NOW()",[$o['id'],$method,$o['total'],$o['total'],$received,(string)pw_pesos($received)->minus(pw_pesos($o['total']))->getAmount(),$b['reference']??'']);
         $message='Payment recorded';
     }
     elseif($action==='refund'){
@@ -208,7 +221,7 @@ function transactions_route(string $method,array $parts,array $b): array {
     }
     else fail(404,'Unknown transaction action.');
     $activity=decode($o['activity_json']);
-    array_unshift($activity,['message'=>$message,'actor'=>full_name(actor()),'time'=>date('M j, Y g:i A')]);
+    array_unshift($activity,['message'=>$message,'actor'=>full_name(actor()),'actorCode'=>actor()['user_code'],'time'=>date('M j, Y g:i A')]);
     query('UPDATE orders SET activity_json=?,version=version+1 WHERE id=?',[json_encode_safe($activity),$o['id']]);
     audit($message,'Transaction','transaction',$no,(int)$o['branch_id'],text($b['reason']??'',2000));
     return ['transaction'=>transaction_data(one('SELECT * FROM orders WHERE id=?',[$o['id']]),true)];

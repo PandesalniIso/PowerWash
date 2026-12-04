@@ -13,7 +13,7 @@ function adjust_stock(array $s,float $change,string $reason,?string $details=nul
     need($balance>=0,'Not enough stock for '.$s['name'].'.');
     $u=actor();
     query('UPDATE stock_items SET quantity=?,updated_at=NOW() WHERE id=?',[$balance,$s['id']]);
-    query('INSERT INTO stock_adjustments(stock_item_id,branch_id,adjusted_by,actor_name,product_name,unit_name,type,quantity_change,reason,reason_details,balance_before,balance_after,created_at,order_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',[$s['id'],$s['branch_id'],$u['id'],full_name($u),$s['name'],$s['unit_name'],$change>=0?'restock':'deduction',$change,$reason,$details,$s['quantity'],$balance,stamp(),$order]);
+    query('INSERT INTO stock_adjustments(stock_item_id,branch_id,adjusted_by,actor_name,product_name,unit_name,type,quantity_change,reason,reason_details,balance_before,balance_after,created_at,order_id,actor_code) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',[$s['id'],$s['branch_id'],$u['id'],full_name($u),$s['name'],$s['unit_name'],$change>=0?'restock':'deduction',$change,$reason,$details,$s['quantity'],$balance,stamp(),$order,$u['user_code']??null]);
     $id=(int)db()->lastInsertId();
     audit('Recorded stock adjustment','Stock adjustment','adjustment',(string)$id,(int)$s['branch_id'],$s['name'].' · '.$reason,[['label'=>'Stock balance','before'=>$s['quantity'],'after'=>$balance]]);
     return one('SELECT * FROM stock_adjustments WHERE id=?',[$id]);

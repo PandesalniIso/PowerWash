@@ -58,12 +58,17 @@ try {
         case 'stock':$result=stock_route($method,$parts,$body);
         break;
         case 'pos': need(in_array(actor()['role'],['Owner','Admin','Cashier'],true),'POS access required.',403);
+        if (($parts[1]??'')==='drafts') {
+            need($method==='POST', 'Unsupported reservation method.',405);
+            $result=pw81_retry_pos(fn()=>pw81_reserve_order($body));
+            break;
+        }
         if (($parts[1]??'')==='stock' && $method==='GET') { $result=['stockItems'=>stock_refs()]; break; }
         if(($parts[1]??'')==='checkouts' && $method==='GET') { $result=checkout_status($parts[2]??'');break; }
         if(($parts[1]??'')==='orders'){
             need($method==='POST','Unsupported order method.',405);
             need(in_array($parts[2]??'',['','review'],true),'Unknown checkout action.',404);
-            $result=order_route($body,($parts[2]??'')==='review');
+            $result=pw81_retry_pos(fn()=>order_route($body,($parts[2]??'')==='review'));
             break;
         }
         if (($parts[1]??'')==='customers' && $method==='GET') {

@@ -1,7 +1,10 @@
 <?php
-// Shared entry point for pages and API requests. Requires PHP 8.1+ and PDO MySQL.
+// Shared entry point for pages and API requests. Requires PHP 8.2+ and PDO MySQL.
 declare(strict_types=1);
 const PW_ROOT = __DIR__ . '/..';
+require_once PW_ROOT.'/vendor/autoload.php';
+require_once __DIR__.'/v8.php';
+require_once __DIR__.'/identity.php';
 require_once __DIR__.'/env.php';
 $pwConfig = require PW_ROOT . '/config/app.php';
 if(getenv('PW_MAIL_TRANSPORT')!==false)$pwConfig['mail_transport']=getenv('PW_MAIL_TRANSPORT');

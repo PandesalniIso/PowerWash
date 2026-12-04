@@ -394,7 +394,8 @@ window.PW_sharedSelect = function(config) {
       <dl class="al-meta-grid">
         ${ metaField("Activity Reference", entry.id) }
         ${ metaField("Date & Time", formatDateTime(entry.timestamp)) }
-        ${ metaField("Performed by", user?.name || "Unknown user") }
+        ${ metaField("Performed by", entry.actorName || user?.name || "Unknown user") }
+        ${ metaField("User ID", entry.actorCode || "—") }
         ${ metaField("Branch", entry.branch) }
 
         ${ source ? metaField("Original Record Reference", source) : "" }

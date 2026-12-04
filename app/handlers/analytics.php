@@ -1,7 +1,7 @@
 <?php
 function report_data(?int $bid,string $from,string $to): array {
     check_branch($bid);
-    need(preg_match('/^\d{4}-\d{2}-\d{2}$/',$from)&&preg_match('/^\d{4}-\d{2}-\d{2}$/',$to)&&$from<=$to,'Invalid date range.');
+    need(preg_match('/^\d{4}-\d{2}-\d{2}$/',$from)&&preg_match('/^\d{4}-\d{2}-\d{2}$/',$to)&&checkdate((int)substr($from,5,2),(int)substr($from,8,2),(int)substr($from,0,4))&&checkdate((int)substr($to,5,2),(int)substr($to,8,2),(int)substr($to,0,4))&&$from<=$to,'Invalid date range.');
     [$s,$p]=branch_scope('o.branch_id');
     $s.=" AND o.status='paid' AND o.archived=0 AND ((o.paid_at>=? AND o.paid_at<DATE_ADD(?, INTERVAL 1 DAY))
         OR (o.paid_at IS NULL AND o.created_at>=? AND o.created_at<DATE_ADD(?, INTERVAL 1 DAY)))";
@@ -66,10 +66,10 @@ function report_data(?int $bid,string $from,string $to): array {
         FROM branches b LEFT JOIN (SELECT o.branch_id,SUM(o.total) total,COUNT(*) orders FROM orders o
         WHERE $s GROUP BY o.branch_id) t ON t.branch_id=b.id".($bid?' WHERE b.id=?':'').' ORDER BY b.name',
         $bid?array_merge($p,[$bid]):$p);
-    $first=new DateTimeImmutable($from);
-    $length=$first->diff(new DateTimeImmutable($to))->days+1;
-    $previousFrom=$first->modify("-$length days")->format('Y-m-d');
-    $previousTo=$first->modify('-1 day')->format('Y-m-d');
+    $first=\Carbon\CarbonImmutable::parse($from, 'Asia/Manila');
+    $length=(int)$first->diffInDays(\Carbon\CarbonImmutable::parse($to, 'Asia/Manila'))+1;
+    $previousFrom=$first->subDays($length)->format('Y-m-d');
+    $previousTo=$first->subDay()->format('Y-m-d');
     $previousParams=$p;
     array_splice($previousParams,$dateOffset,4,[$previousFrom,$previousTo,$previousFrom,$previousTo]);
     $previous=one('SELECT COALESCE(SUM(o.total),0) total,COUNT(*) orders FROM orders o WHERE '.$s,$previousParams);

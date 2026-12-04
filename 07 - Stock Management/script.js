@@ -925,8 +925,8 @@ SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
   window.PowerWash = window.PowerWash || {};
   const utils = window.PowerWash.utils;
   const api = window.PowerWash.api;
-  const MAX_PHOTO_SIZE = 20 * 1024 * 1024;
-  // 20 MB
+  const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+  // 5 MB
   const ALLOWED_PHOTO_TYPES = PW.imageTypes;
   let lookups = {
     branches: [],
@@ -1212,7 +1212,7 @@ SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
   });
   /* "Remove photo" clears the chosen photo. */
   photoRemove.addEventListener("click", resetPhoto);
-  /* A photo was chosen: check type (PNG, JPG, WebP or SVG) and size (20 MB), then show a preview. */
+  /* A photo was chosen: check type (PNG, JPG, WebP or SVG) and size (5 MB), then show a preview. */
   photoInput.addEventListener("change", function() {
     const file = photoInput.files[0];
     if (!file) {
@@ -1225,7 +1225,7 @@ SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
     }
     if (file.size > MAX_PHOTO_SIZE) {
       resetPhoto();
-      showPhotoError("The photo is too large. Maximum size is 20 MB.");
+      showPhotoError("The photo is too large. Maximum size is 5 MB.");
       return;
     }
     /* Keep the file: in real mode it is sent to the server inside the
@@ -1416,8 +1416,8 @@ SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
     const file = editPhotoInput.files[0];
     if (!file)
       return;
-    if (!PW.imageTypes.includes(file.type) || file.size > 20 * 1024 * 1024) {
-      editPhotoError.textContent = "Choose a PNG, JPG, WebP or SVG image up to 20 MB.";
+    if (!PW.imageTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+      editPhotoError.textContent = "Choose a PNG, JPG, WebP or SVG image up to 5 MB.";
       editPhotoInput.value = "";
       return;
     }
@@ -2585,7 +2585,7 @@ SECTION 9. HISTORY PAGE
       return "<tr>" + "<td class=\"cell-muted\">" + utils.escapeHtml(utils.formatDateTime(row.created_at)) +
         "</td>" + "<td class=\"cell-strong\">" + utils.escapeHtml(row.product_name) + "</td>" + "<td>" +
         renderAmount(row) + "</td>" + "<td>" + renderReason(row) + "</td>" + "<td>" + utils.escapeHtml(row
-          .adjusted_by_name) + "</td>" + "<td>" + utils.escapeHtml(row.branch_name) + "</td>" +
+          .adjusted_by_name) + "<small class=\"pw-user-code\">" + utils.escapeHtml(row.actor_code || "") + "</small></td>" + "<td>" + utils.escapeHtml(row.branch_name) + "</td>" +
         "<td class=\"cell-muted\">" + utils.escapeHtml(utils.formatQuantity(row.balance_before, row.unit_name)) +
         "</td>" + "<td class=\"cell-strong\">" + utils.escapeHtml(utils.formatQuantity(row.balance_after, row
           .unit_name)) + "</td>" + "</tr>";

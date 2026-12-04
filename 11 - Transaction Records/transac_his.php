@@ -11,7 +11,7 @@ $pageContext = require_page('transactions');
     <title>Transaction Records</title>
     <!-- SHARED CSS -->
     <link rel="stylesheet" href="th.css?v=6.10">
-    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.10.2">
+    <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body class="transactions-page th-is-loading pw-system" data-pw-page="transactions">
@@ -267,7 +267,7 @@ $pageContext = require_page('transactions');
     </dialog>
     <script src="../shared/form-select.js?v=6.9"></script>
     <script src="../shared/gcash-qr.js?v=2"></script>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="transac_his_script.js?v=7.4"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="transac_his_script.js?v=8.1.2"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

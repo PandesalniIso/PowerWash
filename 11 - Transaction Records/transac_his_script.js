@@ -684,6 +684,7 @@ function renderTransactionPanel() {
           Made by:
           <strong>
             ${ escapeHTML(item.actor || "Not recorded") }
+            <small class="pw-user-code">${ escapeHTML(item.actorCode || "") }</small>
           </strong>
         </span>
 
@@ -753,6 +754,7 @@ function renderTransactionPanel() {
               <div class="th-detail-row">
                 <span>Cashier</span>
                 <strong>${ escapeHTML(t.cashier) }</strong>
+                </div><div class="th-detail-row"><span>User ID</span><strong class="pw-identifier">${ escapeHTML(t.cashierCode || "—") }</strong>
               </div>
             </section>
 
@@ -1505,6 +1507,7 @@ function renderOtherDetails(t) {
 
                 ${ thOtherDetailRow("Branch", t.branch) }
                 ${ thOtherDetailRow("Cashier", t.cashier) }
+                ${ thOtherDetailRow("User ID", t.cashierCode || "—") }
             </section>
 
             <section>
@@ -1565,6 +1568,7 @@ function renderOtherDetails(t) {
                             Moved by:
                             <strong>
                                 ${ escapeHTML(item.actor || "Not recorded") }
+            <small class="pw-user-code">${ escapeHTML(item.actorCode || "") }</small>
                             </strong>
                         </span>
 

@@ -17,7 +17,7 @@ $pageContext = require_page('profile');
     <meta content="" name="csrf-token">
     <link href="../Assets/powerwash-logo.png" rel="icon" type="image/png">
     <link href="profile.css?v=6.7" rel="stylesheet">
-    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.10.2">
+    <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <!--
@@ -465,7 +465,7 @@ $pageContext = require_page('profile');
     <!-- Small pop-up message (saved, errors, etc.), controlled by js/profile.js -->
     <div aria-live="polite" class="toast" id="toast" role="status"></div>
     <!-- Load order matters: api.js first (config + helper), then the page scripts. -->
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="profile.js?v=6.7"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="profile.js?v=8"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

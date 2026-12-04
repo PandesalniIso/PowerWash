@@ -56,6 +56,7 @@ function order_select(): string {
 function records_page(): array {
     [$scope,$params]=filtered_branch('o.branch_id');
     $other=$_GET['other']??'';
+    $countKey=$other;
     if ($other!=='') {
         manager();
         need(in_array($other,['refunded','archived'],true),'Unknown record category.');
@@ -73,7 +74,7 @@ function records_page(): array {
         }
         $scope.=" AND o.archived=0 AND o.status IN ('paid','unpaid')";
         $counts=one("SELECT COUNT(*) `all`, COUNT(IF(o.status='paid',1,NULL)) paid, COUNT(IF(o.status='unpaid',1,NULL)) unpaid FROM orders o WHERE $scope",$params);
-        $status=$_GET['status']??'all';
+        $countKey=$status=$_GET['status']??'all';
         if ($status!=='all') {
             need(in_array($status,['paid','unpaid'],true),'Unknown payment status.');
             $scope.=' AND o.status=?';
@@ -81,12 +82,16 @@ function records_page(): array {
         }
     }
     $search=trim($_GET['q']??'');
+    if ($search !== '') {
+        $alias=one('SELECT o.order_no FROM order_number_aliases a JOIN orders o ON o.id=a.order_id WHERE a.alias=?',[$search]);
+        $search=$alias['order_no']??$search;
+    }
     foreach (preg_split('/\s+/u',text($search,200),-1,PREG_SPLIT_NO_EMPTY) as $word) {
-        $scope.=" AND (CONCAT_WS(' ',o.customer_name,o.order_no,o.cashier_name,o.total,CONCAT('₱',FORMAT(o.total,2)),o.status,b.name,p.method,o.refund_reason,o.archive_reason) LIKE ? ESCAPE '!' OR EXISTS(SELECT 1 FROM order_items l WHERE l.order_id=o.id AND CONCAT_WS(' ',l.name,l.quantity,CONCAT(l.quantity,' ×'),l.details_json,IF(JSON_EXTRACT(l.details_json,'$.weight') IS NOT NULL,CONCAT(JSON_UNQUOTE(JSON_EXTRACT(l.details_json,'$.weight')),' kg'),'')) LIKE ? ESCAPE '!'))";
+        $scope.=" AND (CONCAT_WS(' ',o.customer_name,o.order_no,o.cashier_name,o.cashier_code,o.total,CONCAT('₱',FORMAT(o.total,2)),o.status,b.name,p.method,o.refund_reason,o.archive_reason) LIKE ? ESCAPE '!' OR EXISTS(SELECT 1 FROM order_items l WHERE l.order_id=o.id AND CONCAT_WS(' ',l.name,l.quantity,CONCAT(l.quantity,' ×'),l.details_json,IF(JSON_EXTRACT(l.details_json,'$.weight') IS NOT NULL,CONCAT(JSON_UNQUOTE(JSON_EXTRACT(l.details_json,'$.weight')),' kg'),'')) LIKE ? ESCAPE '!'))";
         array_push($params,'%'.search_literal($word).'%','%'.search_literal($word).'%');
     }
     $from=' FROM orders o JOIN branches b ON b.id=o.branch_id LEFT JOIN payments p ON p.order_id=o.id ';
-    $total = $search === '' ? (int)$counts[$other ?: $status]
+    $total = $search === '' ? (int)$counts[$countKey]
         : (int)query('SELECT COUNT(*)'.$from.'WHERE '.$scope,$params)->fetchColumn();
     $perPage=$other?20:5;
     $page=max(1,min((int)($_GET['page']??1),max(1,(int)ceil($total/$perPage))));

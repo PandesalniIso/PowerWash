@@ -48,8 +48,12 @@ function employees_route(string $method,array $parts,array $b): array {
     $last=text($b['lastName']??'',100);
     need($first!==''&&$last!=='','First and last names are required.');
     $email=text($b['email']??($target['email']??''),190);
-    need(($target && $email==='') || (bool)filter_var($email,FILTER_VALIDATE_EMAIL),'Enter a valid email.');
+    need(($target && $email==='') || pw_email_valid($email),'Enter a valid email.');
     $phone=text($b['phone']??($target['phone']??''),40);
+    if ($phone !== '' && $phone !== ($target['phone'] ?? '')) {
+        $phone = pw_phone($phone) ?? '';
+        need($phone !== '', 'Invalid phone number.');
+    }
     if($target) {
         if($target['email_verified'])need(strcasecmp($email,$target['email']??'')===0,'Verified email cannot be changed here.');
         if($target['phone_verified']||$target['phone_confirmed'])need($phone===($target['phone']??''),'Verified phone cannot be changed here.');
@@ -61,8 +65,11 @@ function employees_route(string $method,array $parts,array $b): array {
         $id=(int)db()->lastInsertId();
     }
     $fresh=one('SELECT * FROM users WHERE id=?',[$id]);
+    $code = pw81_user_code(db(), $id, $fresh['role'], $fresh['branch_id'] ? (int)$fresh['branch_id'] : null);
+    query('UPDATE users SET user_code=? WHERE id=?', [$code, $id]);
+    $fresh['user_code'] = $code;
     if(!$target||($target['status']==='pending'&&$target['email']!==$email))invitation($fresh);
-    audit(!$target?'Created employee account':'Updated employee account','Account','account','account-'.$id,$bid,full_name($fresh),changes_between($target,$fresh,['first_name'=>'First name','middle_name'=>'Middle name','last_name'=>'Last name','email'=>'Email','phone'=>'Phone','role'=>'Role','branch_id'=>'Branch ID']));
+    audit(!$target?'Created employee account':'Updated employee account','Account','account','account-'.$id,$bid,full_name($fresh),changes_between($target,$fresh,['first_name'=>'First name','middle_name'=>'Middle name','last_name'=>'Last name','email'=>'Email','phone'=>'Phone','role'=>'Role','branch_id'=>'Branch ID','user_code'=>'User ID']));
     return ['account'=>account($fresh)];
 }
 function auth_route(string $method,array $parts,array $b): array {
@@ -74,10 +81,11 @@ function auth_route(string $method,array $parts,array $b): array {
     if($action==='heartbeat'||$action==='interaction') { actor(); if($action==='interaction') $_SESSION['last_interaction']=time()-min(30,max(0,(int)($b['idleFor']??0))); return []; }
     if($action==='login') {
         $login=strtolower(trim($b['login']??$b['email']??''));
+        pw_limit('login', $_SERVER['REMOTE_ADDR'] ?? 'local', 120);
         $bucket=hash('sha256',($_SERVER['REMOTE_ADDR']??'local').'|'.$login);
         $rate=one('SELECT * FROM login_attempts WHERE bucket=?',[$bucket]);
         need(!$rate||(int)$rate['attempts']<10||strtotime($rate['last_attempt'])<time()-900,'Too many attempts. Try again later.',429);
-        $phone = preg_replace('/[^0-9]/','',$login);
+        $phone = pw_phone($login) ?? preg_replace('/[^0-9]/','',$login);
         if (str_starts_with($phone,'63') && strlen($phone)===12) $phone='0'.substr($phone,2);
         $candidates = str_contains($login,'@')
             ? all('SELECT * FROM users WHERE LOWER(email)=? AND deleted_at IS NULL',[$login])
@@ -114,6 +122,7 @@ function auth_route(string $method,array $parts,array $b): array {
         return [];
     }
     if($action==='forgot-password') {
+        pw_limit('reset', $_SERVER['REMOTE_ADDR'] ?? 'local', 8);
         $email=text($b['email']??'',190);
         $u=one("SELECT * FROM users WHERE email=? AND status='activated' AND deleted_at IS NULL",[$email]);
         if($u){
@@ -163,6 +172,7 @@ function phone_challenge(int $id): array {
     return ['challengeId'=>$token,'phone'=>$u['phone']];
 }
 function confirm_phone(string $challenge,string $code,int $id): bool {
+    pw_limit('verify', (string)$id, 10);
     $t=get_token($challenge,'phone-code');
     need((int)$t['user_id']===$id,'Invalid verification.',403);
     $payload=decode($t['payload_json']);
@@ -240,8 +250,11 @@ function profile_route(string $method,array $parts,array $b): array {
         need((int)$t['user_id']===$id&&decode($t['payload_json'])['session']===session_id(),'Authorization expired.',403);
         $value=text($b['newValue']??'',190);
         need($value!==($u[$type]??''),'Enter a different contact.');
-        if($type==='email')need((bool)filter_var($value,FILTER_VALIDATE_EMAIL),'Invalid email.');
-        else need((bool)preg_match('/^[+0-9 ()-]{7,40}$/',$value),'Invalid phone.');
+        if($type==='email')need(pw_email_valid($value),'Invalid email.');
+        else {
+            $value = pw_phone($value) ?? '';
+            need($value !== '', 'Invalid phone.');
+        }
         $v=['type'=>$type,'newValue'=>$value];
     }
     $token=issue_token($id,'change-'.$type,$v);

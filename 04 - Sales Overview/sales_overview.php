@@ -10,7 +10,7 @@ $pageContext = require_page('sales-overview');
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
   <title>Sales Overview</title>
-  <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.9">
+  <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.2">
   <link rel="stylesheet" href="sales_overview.css?v=3.0">
   <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
 </head>

@@ -113,11 +113,11 @@ function toggleSidebar(force) {
 function renderTable(opts = {}) {
   const animate = opts.animate !== false;
   const employeeQuery = $("employeeSearch").value.trim();
-  const rows = employees.filter(account => PW.matches(employeeQuery, account.name, account.email, account.phone, account
+  const rows = employees.filter(account => PW.matches(employeeQuery, account.userCode, account.name, account.email, account.phone, account
     .role, account.branch, cap(account.status), lastActive(account.last), onlineLabel(account)) && String(account
     .role).toLowerCase() !== "owner" && account.status === "deactivated" === showArchivedAccounts);
   rows.sort((a, b) => Number(String(b.id) === String(PW_USER.id)) - Number(String(a.id) === String(PW_USER.id)) || PW
-    .searchRank(employeeQuery, a.name, a.email) - PW.searchRank(employeeQuery, b.name, b.email) || PW.compareNew(
+    .searchRank(employeeQuery, a.userCode, a.name, a.email) - PW.searchRank(employeeQuery, b.userCode, b.name, b.email) || PW.compareNew(
       "employees", a.id, b.id) || a.name.localeCompare(b.name));
   document.querySelector(".team__head h2").textContent = showArchivedAccounts ? "Archived accounts" : "Team members";
   document.querySelector(".team__head p").textContent = showArchivedAccounts ?
@@ -132,7 +132,7 @@ function renderTable(opts = {}) {
         <td>
           <div class="emp-cell">
             <span class="emp-avatar">${ avatarContent(e) }</span>
-            <div><strong>${ esc(e.name) }${ String(e.id) === String(PW_USER.id) ? " (you)" : "" }</strong><small>${ esc(e.email) }</small></div>
+            <div><strong class="emp-name">${ esc(e.name) }${ String(e.id) === String(PW_USER.id) ? " (you)" : "" }</strong><small class="emp-code">${ esc(e.userCode || '—') }</small><small class="emp-email">${ esc(e.email || 'No email recorded') }</small></div>
           </div>
         </td>
         <td>${ esc(e.role) }</td>
@@ -171,9 +171,9 @@ $("tableBody").addEventListener("click", e => {
     openProfile(employees.find(x => x.id === +row.dataset.id)); // click kahit saan sa row = profile
 });
 $("tableBody").addEventListener("keydown", e => {
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-id]")) {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-id], .emp-name")) {
     e.preventDefault();
-    openProfile(employees.find(x => x.id === +e.target.dataset.id));
+    openProfile(employees.find(x => x.id === +e.target.closest("tr[data-id]").dataset.id));
   }
 });
 // =========================================================
@@ -749,6 +749,17 @@ function avatarContent(emp) {
   return esc(initials(emp.name));
 }
 
+function renderProfileActivity(employee) {
+  const activities = (employee.activity || []).slice(0, 1);
+  const signature = JSON.stringify(activities);
+  const list = $("pActivity");
+  if (list.dataset.activitySignature === signature) return;
+  list.innerHTML = activities.length
+    ? activities.map(a => `<li>${esc(a.t)}<small>${esc(a.w)}</small></li>`).join("")
+    : '<li class="pact--empty">No activity yet</li>';
+  list.dataset.activitySignature = signature;
+}
+
 function openProfile(emp) {
   if (!emp || emp.role === "Owner")
     return;
@@ -761,6 +772,7 @@ function openProfile(emp) {
   $("pAvatar").innerHTML = avatarContent(emp);
   $("pName").textContent = emp.name;
   $("pRole").textContent = emp.role;
+  $("pUserCode").textContent = emp.userCode || '—';
   $("pEmail").textContent = emp.email;
   $("pPhone").textContent = emp.phone;
   $("pBranch").textContent = emp.branch;
@@ -770,8 +782,7 @@ function openProfile(emp) {
   // Presence badge: Online (green) or Offline (muted red)
   $("pPresence").classList.toggle("is-on", on);
   $("pPresenceTxt").textContent = onlineLabel(emp);
-  $("pActivity").innerHTML = emp.activity && emp.activity.length ? emp.activity.slice(0, 1).map(a =>
-    `<li>${ esc(a.t) }<small>${ esc(a.w) }</small></li>`).join("") : `<li class="pact--empty">No activity yet</li>`;
+  renderProfileActivity(emp);
   $("pStatus").className = "status status--" + emp.status;
   $("pStatus").textContent = cap(emp.status);
   profileOverlay.classList.add("is-open");
@@ -844,8 +855,7 @@ async function refreshPresence() {
     if (profile && profileOverlay.classList.contains("is-open")) {
       $("pPresence").classList.toggle("is-on", isOnline(profile));
       $("pPresenceTxt").textContent = onlineLabel(profile);
-      $("pActivity").innerHTML = profile.activity.map(a => `<li>${esc(a.t)}<small>${esc(a.w)}</small></li>`).join(
-        "") || "<li>No activity yet</li>";
+      renderProfileActivity(profile);
     }
   } catch (error) {
     console.error("Employee presence refresh failed", error);

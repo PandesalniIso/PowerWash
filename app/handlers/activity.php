@@ -57,7 +57,7 @@ function activity_event(array $a, array $typeNames): array {
         }
         array_push($changes,...field_changes($change['label']??'Change',$before,$after,$typeNames));
     }
-    return ['id'=>'ACT-'.$a['id'],'kind'=>'user','actorId'=>'account-'.$a['actor_id'],'actorName'=>$a['actor_name'],'branch'=>$a['branch_name']?:'All Branches','timestamp'=>iso($a['occurred_at']),'title'=>$a['title'],'action'=>$a['action'],'sourceRef'=>$ref,'description'=>$a['description']??'','changes'=>$changes,'originalRecordUrl'=>$url,'originalRecordState'=>$availability,'isImport'=>(bool)$a['is_import']];
+    return ['id'=>'ACT-'.$a['id'],'kind'=>'user','actorId'=>'account-'.$a['actor_id'],'actorCode'=>$a['actor_code']??'','actorName'=>$a['actor_name'],'branch'=>$a['branch_name']?:'All Branches','timestamp'=>iso($a['occurred_at']),'title'=>$a['title'],'action'=>$a['action'],'sourceRef'=>$ref,'description'=>$a['description']??'','changes'=>$changes,'originalRecordUrl'=>$url,'originalRecordState'=>$availability,'isImport'=>(bool)$a['is_import']];
 }
 function activity_data(): array {
     manager();
@@ -72,7 +72,7 @@ function activity_data(): array {
     }
     $from=' FROM activity_log a LEFT JOIN users u ON u.id=a.actor_id LEFT JOIN branches b ON b.id=a.branch_id ';
     foreach (preg_split('/\s+/u',text($_GET['q']??'',200),-1,PREG_SPLIT_NO_EMPTY) as $term) {
-        $scope.=" AND CONCAT_WS(' ',CONCAT('ACT-',a.id),a.actor_name,u.first_name,u.middle_name,u.last_name,u.role,b.name,a.title,a.action,a.description,a.source_ref) LIKE ? ESCAPE '!'";
+        $scope.=" AND CONCAT_WS(' ',CONCAT('ACT-',a.id),a.actor_name,a.actor_code,u.first_name,u.middle_name,u.last_name,u.role,b.name,a.title,a.action,a.description,a.source_ref) LIKE ? ESCAPE '!'";
         $p[]='%'.search_literal($term).'%';
     }
     $query=text($_GET['q']??'',200);

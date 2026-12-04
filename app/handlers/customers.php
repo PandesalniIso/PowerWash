@@ -41,12 +41,15 @@ function customers_ready(): void {
     need((bool)one("SELECT value FROM app_meta WHERE name='revision_customers_v6'"),
         'Customer setup is required. Run php tools/upgrade_customers_v6.php.',503);
 }
-function customer_input(array $b): array {
+function customer_input(array $b, ?string $previousPhone=null): array {
     $name=text($b['name']??'',200);$phone=text($b['phone']??'',40);
     $email=text($b['email']??'',190);$address=text($b['address']??'',500);
     need($name!==''&&$phone!==''&&$address!=='','Name, phone number and address are required.');
-    need((bool)preg_match('/^\+?[0-9 ().-]+$/D',$phone)&&strlen(customer_phone($phone))>=7&&strlen(customer_phone($phone))<=15,'Enter a valid phone number.');
-    need($email===''||(bool)filter_var($email,FILTER_VALIDATE_EMAIL),'Enter a valid email address.');
+    if ($phone !== $previousPhone) {
+        $phone = pw_phone($phone) ?? '';
+        need($phone !== '', 'Enter a valid phone number.');
+    }
+    need($email===''||pw_email_valid($email),'Enter a valid email address.');
     return [$name,$phone,$email?:null,$address,customer_locality($address),customer_identity($name,$phone)];
 }
 function customer_create(array $b): array {
@@ -101,7 +104,7 @@ function customers_route(string $method,array $parts,array $b): array {
     }
     need((int)($b['version']??0)===(int)$c['version'],'Customer changed. Reopen the details before saving.',409);
     if($method==='PUT'){
-        [$name,$phone,$email,$address,$locality,$key]=customer_input($b);
+        [$name,$phone,$email,$address,$locality,$key]=customer_input($b,$c['phone']);
         need(!one('SELECT id FROM customers WHERE name_key=? AND id<>? AND deleted_at IS NULL',[$key,$id]),'A customer with this name and phone already exists.',409);
         query('UPDATE customers SET name=?,phone=?,email=?,address=?,locality=?,name_key=?,version=version+1 WHERE id=?',[$name,$phone,$email,$address,$locality,$key,$id]);
         audit('Updated customer','Customer','customer',(string)$id,null,$name,changes_between($c,['name'=>$name,'phone'=>$phone,'email'=>$email,'address'=>$address],['name'=>'Name','phone'=>'Phone','email'=>'Email','address'=>'Address']));

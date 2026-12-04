@@ -13,7 +13,7 @@ $pageContext = require_page('employees');
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="icon" href="../Assets/powerwash-logo.png">
     <link rel="stylesheet" href="employee.css?v=6.8">
-    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.10.2">
+    <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.3">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body data-pw-page="employees" class="pw-system">
@@ -173,7 +173,7 @@ $pageContext = require_page('employees');
           <div class="table-wrap">
             <table class="emp-table">
               <colgroup>
-                <col style="width:26%">
+                <col style="width:25%">
                 <col style="width:12%">
                 <col style="width:16%">
                 <col style="width:13%">
@@ -305,6 +305,7 @@ $pageContext = require_page('employees');
         </div>
         <div class="profile__body">
           <div class="pgrid">
+              <div class="pitem"><small>User ID</small><strong id="pUserCode" class="pw-identifier"></strong></div>
             <div class="pitem">
               <small>Email</small>
               <strong id="pEmail"></strong>
@@ -318,12 +319,12 @@ $pageContext = require_page('employees');
               <strong id="pPhone"></strong>
             </div>
             <div class="pitem">
-              <small>Account status</small>
-              <span class="status" id="pStatus"></span>
-            </div>
-            <div class="pitem">
               <small>Member since</small>
               <strong id="pSince"></strong>
+            </div>
+            <div class="pitem">
+              <small>Account status</small>
+              <span class="status" id="pStatus"></span>
             </div>
           </div>
           <p class="section-label profile__label">Last activity</p>
@@ -350,7 +351,7 @@ $pageContext = require_page('employees');
     <!-- Shared animated dropdown menu, positioned inside the viewport -->
     <div class="emp-choice-popup" id="empChoicePopup" role="listbox" aria-label="Choose an option" hidden></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="employee.js?v=6.7"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="employee.js?v=8.1.2"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

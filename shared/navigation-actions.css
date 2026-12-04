@@ -313,3 +313,256 @@ body.pw-system input[data-stock-search]:disabled {
   background-color: #e9eef4;
   border-color: #b4c1cf;
 }
+
+/* V8.1: the search container owns the complete focus treatment. */
+body.pw-system .pw-search-field,
+body.pw-system input[data-stock-search] {
+  outline: none !important;
+  box-shadow: none !important;
+}
+body.pw-system .pw-search-field:focus-within,
+body.pw-system input[data-stock-search]:is(:focus, :focus-visible) {
+  outline: none !important;
+  border-color: var(--pw-search-focus);
+  box-shadow: inset 0 0 0 1px var(--pw-search-focus) !important;
+}
+body.pw-system .pw-search-field input,
+body.pw-system .pw-search-field input:is(:focus, :focus-visible) {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent;
+  border-radius: 0;
+  appearance: none;
+}
+body.pw-system .pw-search-field input::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/* Identifiers are always complete and stay on a single line. */
+body.pw-system .pw-identifier,
+body.pw-system .th-order-number,
+body.pw-system .th-detail-header h2,
+body.pw-system .th-other-item-main > strong {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+body.pw-system .pw-user-code {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: #536983;
+  white-space: nowrap;
+}
+/* Size each layout within its own content area. Customer tables also use
+   .th-table, so transaction sizing must remain scoped to that page. */
+body.pw-system .order-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1.25fr) minmax(0,1.25fr);
+  gap: clamp(8px,1vw,16px);
+  overflow: visible;
+  padding-bottom: 0;
+}
+body.pw-system .order-grid > div {
+  min-width: 0;
+}
+body.pw-system .order-grid b {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+body.pw-system[data-pw-page="employees"] .emp-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+body.pw-system[data-pw-page="employees"] .emp-table col:nth-child(1) { width: 23%; }
+body.pw-system[data-pw-page="employees"] .emp-table col:nth-child(2) { width: 11%; }
+body.pw-system[data-pw-page="employees"] .emp-table col:nth-child(3) { width: 18%; }
+body.pw-system[data-pw-page="employees"] .emp-table col:nth-child(4) { width: 13%; }
+body.pw-system[data-pw-page="employees"] .emp-table col:nth-child(5) { width: 11%; }
+body.pw-system[data-pw-page="employees"] .emp-table col:nth-child(6) { width: 13%; }
+body.pw-system[data-pw-page="employees"] .emp-table col:nth-child(7) { width: 11%; }
+body.pw-system[data-pw-page="employees"] .emp-cell > div {
+  min-width: 0;
+}
+body.pw-system[data-pw-page="employees"] .emp-code {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+body.pw-system[data-pw-page="employees"] #pActivity li,
+body.pw-system[data-pw-page="employees"] #pActivity li::before {
+  animation: none;
+}
+body.pw-system[data-pw-page="employees"] #pActivity li:not(.pact--empty)::before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #2db1ff;
+  box-shadow: 0 0 0 3px rgba(45,177,255,.22);
+}
+body.pw-system.transactions-page .th-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+body.pw-system.transactions-page .th-table th:nth-child(1) { width: 13%; }
+body.pw-system.transactions-page .th-table th:nth-child(2) { width: 12%; }
+body.pw-system.transactions-page .th-table th:nth-child(3) { width: 20%; }
+body.pw-system.transactions-page .th-table th:nth-child(4) { width: 15%; }
+body.pw-system.transactions-page .th-table th:nth-child(5) { width: 12%; }
+body.pw-system.transactions-page .th-table th:nth-child(6) { width: 13%; }
+body.pw-system.transactions-page .th-table th:nth-child(7) { width: 8%; }
+body.pw-system.transactions-page .th-table th:nth-child(8) { width: 7%; }
+body.pw-system.transactions-page .th-table :is(th,td) {
+  padding-left: clamp(6px,.65vw,10px);
+  padding-right: clamp(6px,.65vw,10px);
+}
+body.pw-system.transactions-page .th-order-number {
+  min-width: 0;
+}
+@media (max-width: 1250px) {
+  body.pw-system .order-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+}
+body.pw-system #orderNumberRetry[hidden] {
+  display: none;
+}
+@media (max-width: 1100px) {
+  body.pw-system .order-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+@media (max-width: 560px) {
+  body.pw-system .order-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+/* Narrow desktop tables still keep every column available. */
+@media (max-width: 1000px) {
+  body.pw-system[data-pw-page="employees"] .emp-table {
+    min-width: 760px;
+  }
+  body.pw-system.transactions-page .th-table {
+    min-width: 1000px;
+  }
+}
+body.pw-system .panel:has(> .order-grid) {
+  container-type: inline-size;
+}
+@container (max-width: 850px) {
+  body.pw-system .order-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+}
+@container (max-width: 570px) {
+  body.pw-system .order-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+@container (max-width: 360px) {
+  body.pw-system .order-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+/* Crossfade the secondary line with the employee page's existing easing. */
+body.pw-system[data-pw-page="employees"] .emp-cell > div {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+}
+body.pw-system[data-pw-page="employees"] .emp-name {
+  grid-area: 1 / 1;
+}
+body.pw-system[data-pw-page="employees"] .emp-cell :is(.emp-code,.emp-email) {
+  display: block;
+  grid-area: 2 / 1;
+  max-width: 100%;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity .2s var(--ease), transform .2s var(--ease), visibility 0s linear .2s;
+}
+body.pw-system[data-pw-page="employees"] .emp-code {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+body.pw-system[data-pw-page="employees"] .emp-email {
+  opacity: 0;
+  transform: translateY(3px);
+  visibility: hidden;
+}
+body.pw-system[data-pw-page="employees"] tr[data-id]:is(:hover,:focus-within) .emp-code {
+  opacity: 0;
+  transform: translateY(-3px);
+  visibility: hidden;
+  transition-delay: 0s, 0s, .2s;
+}
+body.pw-system[data-pw-page="employees"] tr[data-id]:is(:hover,:focus-within) .emp-email {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.pw-system[data-pw-page="employees"] .emp-cell :is(.emp-code,.emp-email) {
+    transition: none;
+    transform: none;
+  }
+}
+body.pw-system[data-pw-page="employees"] #pActivity li {
+  font-weight: 600;
+  transition: none;
+}
+body.pw-system[data-pw-page="employees"] #pActivity .pact--empty {
+  font-weight: 500;
+}
+body.pw-system[data-pw-page="employees"] #pActivity .pact--empty::before {
+  content: none;
+  display: none;
+}
+
+/* Extend the transaction highlight through the list's side padding. */
+body.pw-system[data-pw-page="dashboard"] #txList {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  overflow-x: hidden;
+}
+body.pw-system[data-pw-page="dashboard"] #txList .dashboard-order {
+  margin-inline: -8px;
+  padding: 10px 8px;
+  border-radius: 8px;
+}
+
+/* Contact fields fill the form, with more room for an email address. */
+body.customer-page .cm-form-fields {
+  grid-template-columns: minmax(0,1fr) minmax(0,2fr);
+}
+@media (max-width: 600px) {
+  body.customer-page .cm-form-fields {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+/* Editing uses a compact form width; the transaction-history view stays wide. */
+body.customer-page #customerDetails:has(> #customerForm) {
+  --cm-width: 560px;
+  --cm-block: 10px;
+}
+
+body.customer-page #customerDetails:has(> #customerForm) .cm-form-fields {
+  gap: 10px 16px;
+}
+body.customer-page #customerDetails:has(> #customerForm) #customerAddress {
+  height: 60px;
+  min-height: 60px;
+}

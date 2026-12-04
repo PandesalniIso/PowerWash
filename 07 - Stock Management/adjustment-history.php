@@ -17,7 +17,7 @@ $pageContext = require_page('history');
     <meta name="csrf-token" content="">
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
     <link rel="stylesheet" href="style.css?v=6.10">
-    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.10.2">
+    <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   
@@ -237,7 +237,7 @@ $pageContext = require_page('history');
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     
     <script src="../shared/form-select.js?v=6.9"></script>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="script.js?v=6.10"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="script.js?v=8.1"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

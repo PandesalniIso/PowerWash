@@ -1,0 +1,9 @@
+parameters:
+    level: 1
+    paths:
+        - app
+        - api
+        - database/migrations
+        - 06 - Reports/sales-report-pdf.php
+    scanFiles:
+        - app/bootstrap.php

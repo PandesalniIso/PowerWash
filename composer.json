@@ -1,0 +1,25 @@
+{
+    "name": "powerwash/application",
+    "description": "PowerWash branch management",
+    "type": "project",
+    "require": {
+        "php": "^8.2",
+        "ext-dom": "*",
+        "ext-gd": "*",
+        "ext-mbstring": "*",
+        "ext-pdo_mysql": "*",
+        "brick/money": "^0.10",
+        "dompdf/dompdf": "^3.1",
+        "enshrined/svg-sanitize": "^0.22 || ^1.0",
+        "giggsey/libphonenumber-for-php-lite": "^9",
+        "nesbot/carbon": "^3",
+        "robmorgan/phinx": "^0.16",
+        "symfony/cache": "^6.4",
+        "symfony/lock": "^6.4",
+        "symfony/rate-limiter": "^6.4",
+        "symfony/validator": "^6.4"
+    },
+    "require-dev": {"phpstan/phpstan": "^2.1"},
+    "config": {"platform": {"php": "8.2.12"}, "sort-packages": true},
+    "scripts": {"analyse": "phpstan analyse --no-progress"}
+}

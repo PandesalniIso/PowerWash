@@ -59,11 +59,11 @@ function account(array $u): array {
     $branch=$u['branch_id'] ? one('SELECT name FROM branches WHERE id=?',[$u['branch_id']])['name'] : 'All Branches';
     $recent=one("SELECT title,occurred_at FROM activity_log WHERE actor_id=? AND is_import=0 ORDER BY occurred_at DESC,id DESC LIMIT 1",[$u['id']]);
     $present=(bool)one("SELECT user_id FROM user_presence WHERE user_id=? AND seen_at>=DATE_SUB(NOW(),INTERVAL 60 SECOND) LIMIT 1",[$u['id']]);
-    return ['id'=>(int)$u['id'],'username'=>$u['username'],'firstName'=>$u['first_name'],'middleName'=>$u['middle_name'],'lastName'=>$u['last_name'],'name'=>full_name($u),'email'=>$u['email']??'','phone'=>$u['phone']??'','role'=>$u['role'],'branch'=>$branch,'status'=>$u['status'],'previousStatus'=>$u['previous_status'],'emailVerified'=>(bool)$u['email_verified'],'phoneVerified'=>(bool)$u['phone_verified'],'phoneConfirmedByUser'=>(bool)$u['phone_confirmed'],'since'=>substr($u['created_at'],0,10),'online'=>$u['status']==='activated' && $present,'last'=>$u['last_seen'] ?: 'Never','activity'=>$recent?[['t'=>$recent['title'],'w'=>date('M j, Y',strtotime($recent['occurred_at']))]]:[],'address'=>$u['address'],'photoUrl'=>$u['photo_url']];
+    return ['id'=>(int)$u['id'],'userCode'=>$u['user_code']??'','username'=>$u['username'],'firstName'=>$u['first_name'],'middleName'=>$u['middle_name'],'lastName'=>$u['last_name'],'name'=>full_name($u),'email'=>$u['email']??'','phone'=>$u['phone']??'','role'=>$u['role'],'branch'=>$branch,'status'=>$u['status'],'previousStatus'=>$u['previous_status'],'emailVerified'=>(bool)$u['email_verified'],'phoneVerified'=>(bool)$u['phone_verified'],'phoneConfirmedByUser'=>(bool)$u['phone_confirmed'],'since'=>substr($u['created_at'],0,10),'online'=>$u['status']==='activated' && $present,'last'=>$u['last_seen'] ?: 'Never','activity'=>$recent?[['t'=>$recent['title'],'w'=>date('M j, Y',strtotime($recent['occurred_at']))]]:[],'address'=>$u['address'],'photoUrl'=>$u['photo_url']];
 }
 function audit(string $title,string $action,string $type,?string $ref,?int $branch=null,string $description='',array $changes=[],?array $user=null): void {
     $u=$user ?: actor();
-    query('INSERT INTO activity_log(actor_id,actor_name,branch_id,title,action,source_type,source_ref,description,changes_json,occurred_at) VALUES(?,?,?,?,?,?,?,?,?,?)',[$u['id'],full_name($u),$branch,$title,$action,$type,$ref,$description,json_encode_safe($changes),stamp()]);
+    query('INSERT INTO activity_log(actor_id,actor_name,branch_id,title,action,source_type,source_ref,description,changes_json,occurred_at,actor_code) VALUES(?,?,?,?,?,?,?,?,?,?,?)',[$u['id'],full_name($u),$branch,$title,$action,$type,$ref,$description,json_encode_safe($changes),stamp(),$u['user_code']??null]);
 }
 function field_changes(string $label,$old,$new,array $names=[]): array {
     if ($old===$new || (is_numeric($old)&&is_numeric($new)&&(float)$old===(float)$new)) return [];
@@ -115,15 +115,15 @@ function base_url(): string {
 function absolute_url(string $path): string {
     return (!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off'?'https':'http').'://'.($_SERVER['HTTP_HOST']??'localhost').base_url().'/'.ltrim($path,'/');
 }
-const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 function upload_image(string $field='photo'): ?string {
     if (empty($_FILES[$field]) || $_FILES[$field]['error']===UPLOAD_ERR_NO_FILE) return null;
     $f=$_FILES[$field];
-    need($f['error']===UPLOAD_ERR_OK && $f['size']<=MAX_IMAGE_BYTES,'Photo must be at most 20 MB.');
+    need($f['error']===UPLOAD_ERR_OK && $f['size']<=MAX_IMAGE_BYTES,'Photo must be at most 5 MB.');
     return save_image(file_get_contents($f['tmp_name']));
 }
 function save_image(string $bytes): string {
-    need(strlen($bytes)<=MAX_IMAGE_BYTES,'Photo must be at most 20 MB.');
+    need(strlen($bytes)<=MAX_IMAGE_BYTES,'Photo must be at most 5 MB.');
     $info=@getimagesizefromstring($bytes);
     $ext=['image/png'=>'png','image/jpeg'=>'jpg','image/webp'=>'webp'][$info['mime']??'']??null;
     if (!$ext) {

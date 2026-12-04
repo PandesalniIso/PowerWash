@@ -1181,7 +1181,9 @@ function setBranch(branch) {
       return;
     }
   }
+  if (state.branch && branch !== state.branch) clearPendingCheckout(true);
   state.branch = branch;
+  refreshOrderNumber();
   ++customerGeneration;
   clearTimeout(customerTimer);
   $("results").classList.add("hidden");
@@ -1514,6 +1516,7 @@ function receipt() {
         ${ receiptLine("Order No.", esc($("orderNo").textContent)) }
         ${ receiptLine("Customer", esc(savedTransaction?.customer || state.customer?.name || "Walk-in")) }
         ${ receiptLine("Cashier", esc(savedTransaction?.cashier || PW_USER.name)) }
+        ${ receiptLine("User ID", esc(savedTransaction?.cashierCode || PW_USER.userCode || '—')) }
 
         <div class="separator"></div>
 
@@ -1548,6 +1551,10 @@ let checkoutUncertain = false;
 let recoveredCheckout = null;
 let posNewOrderTransitioning = false;
 const checkoutStorageKey = 'powerwash-checkout-v6:' + location.pathname + ':' + PW_USER.id;
+const draftStorageKey = 'powerwash-pos-draft-v81:' + location.pathname + ':' + PW_USER.id;
+let draftReservation = null;
+let reservationGeneration = 0;
+let reservationRequest = null;
 
 function orderLines() {
   return Object.entries(state.cart).filter(([, count]) => count > 0).map(([key, count]) => {
@@ -1565,14 +1572,92 @@ function orderLines() {
   });
 }
 
-function refreshOrderNumber() {
-  $('orderNo').textContent = 'New order';
+async function refreshOrderNumber() {
+  if (state.complete) return null;
+  if (!state.branch) {
+    $('orderNo').textContent = '—';
+    $('orderNumberRetry').hidden = true;
+    return null;
+  }
+  if (reservationRequest && draftReservation?.branch === state.branch) return reservationRequest;
+  const generation = ++reservationGeneration;
+  const branch = state.branch;
+  if (draftReservation?.branch !== branch) {
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(draftStorageKey) || 'null'); } catch {}
+    draftReservation = saved?.branch === branch && saved.key ? saved : { branch, key: crypto.randomUUID() };
+  }
+  const reservation = draftReservation;
+  $('orderNo').textContent = reservation.order || '—';
+  $('orderNumberRetry').hidden = true;
+  sessionStorage.setItem(draftStorageKey, JSON.stringify(reservation));
+  const request = (async () => {
+    try {
+      const result = await PW.request('POST', 'pos/drafts', { branch, draftKey: reservation.key });
+      if (generation !== reservationGeneration || state.branch !== branch) return null;
+      if (result.committed) throw new Error('This draft was already saved. Retrieve its checkout or start a new order.');
+      reservation.order = result.order;
+      $('orderNo').textContent = result.order;
+      $('confirmOrderNo').textContent = result.order;
+      savePosDraft();
+      return reservation;
+    } catch (error) {
+      if (generation === reservationGeneration) {
+        $('orderNumberRetry').hidden = false;
+        $('orderNumberRetry').title = error.message;
+      }
+      return null;
+    }
+  })();
+  reservationRequest = request;
+  try { return await request; } finally {
+    if (reservationRequest === request) reservationRequest = null;
+  }
 }
 
-function clearPendingCheckout() {
+function savePosDraft() {
+  if (!draftReservation || state.complete) return;
+  draftReservation.state = {
+    branch: state.branch, cart: state.cart, bundleDetails: state.bundleDetails,
+    bundleSequence: state.bundleSequence, customer: state.customer,
+    collection: state.collection, collectionChosen: state.collectionChosen,
+    return: state.return, status: state.status, method: state.method
+  };
+  sessionStorage.setItem(draftStorageKey, JSON.stringify(draftReservation));
+}
+
+async function initializePosDraft() {
+  let saved;
+  try { saved = JSON.parse(sessionStorage.getItem(draftStorageKey) || 'null'); } catch {}
+  const pending = sessionStorage.getItem(checkoutStorageKey);
+  if (!pending && saved?.state && PW_USER.canUseBranch(saved.branch)) {
+    draftReservation = saved;
+    Object.assign(state, saved.state, { complete: false });
+    $('branch').value = state.branch;
+    loadBranchCatalog(state.branch);
+    $('infoBranch').textContent = state.branch;
+    $('branchNotice').classList.add('hidden');
+    $('pos').classList.remove('no-branch');
+    $('subtitle').textContent = 'Create a new order for the ' + state.branch + ' branch.';
+    posBranchSync();
+    render();
+    if (state.collectionChosen) $('collectionModal').classList.add('hidden');
+  }
+  await recoverCheckout();
+  if (!state.complete && !checkoutUncertain) await refreshOrderNumber();
+}
+
+
+function clearPendingCheckout(discardDraft = false) {
   sessionStorage.removeItem(checkoutStorageKey);
   receiptDraft = null;
   orderKey = crypto.randomUUID();
+  if (discardDraft) {
+    sessionStorage.removeItem(draftStorageKey);
+    draftReservation = null;
+    ++reservationGeneration;
+    reservationRequest = null;
+  }
 }
 
 function persistCheckout(phase = 'review') {
@@ -1631,6 +1716,7 @@ function checkoutInput() {
   'Choose a customer and add an item.');
   return {
     branch: state.branch,
+    draftKey: draftReservation?.key,
     customer: state.customer,
     lines,
     collection: state.collection,
@@ -1722,6 +1808,8 @@ async function completeOrder() {
   $(errorId).textContent = '';
   try {
     if (checkoutStage === 1) {
+      const reserved = await refreshOrderNumber();
+      if (!reserved) throw new Error('Order number unavailable. Use Retry beside Order No.');
       const input = checkoutInput();
       const reviewed = await PW.request('POST', 'pos/orders/review', input);
       state.customer = {
@@ -1740,7 +1828,7 @@ async function completeOrder() {
       if (status === 'saved') return;
       if (status === 'deleted') {
         if (confirm('This saved order was deleted. Start a separate new order?')) {
-          clearPendingCheckout();
+          clearPendingCheckout(true);
           state.complete = true;
           location.reload();
         }
@@ -1843,7 +1931,11 @@ async function recoverCheckout() {
     if (pending.input && pending.snapshot) restoreCheckoutDraft(pending);
     if (status !== 'not_saved') throw new Error('The save result is still unknown. Check Status again.');
     if (!receiptDraft) throw new Error('No pending order details were found.');
+    const reserved = await refreshOrderNumber();
+    if (!reserved) throw new Error('Unable to restore the reserved order number.');
+    receiptDraft.draftKey = reserved.key;
     await PW.request('POST', 'pos/orders/review', receiptDraft);
+    checkoutUncertain = false;
     $('reviewError').textContent = 'Checkout restored. Review the details before confirming.';
   } catch (error) {
     $('reviewError').textContent = error.message + ' Your pending checkout has been kept.';
@@ -1855,7 +1947,7 @@ async function recoverCheckout() {
 async function startNext() {
   if (!state.complete || posNewOrderTransitioning) return;
   posNewOrderTransitioning = true;
-  clearPendingCheckout();
+  clearPendingCheckout(true);
   location.reload();
 }
 
@@ -2382,44 +2474,9 @@ document.querySelectorAll("[data-method]").forEach(button => {
 $("received").oninput = renderPayment;
 // Confirm transaction.
 $("finishOrder").onclick = completeOrder;
-// Print receipt.
-$("printReceipt").onclick = async () => {
-  if (!state.complete || !savedTransaction) return;
-  window.print();
-  try {
-    savedTransaction = (await PW.request("POST", "transactions/" + savedTransaction.order +
-      "/receipt-attempt", {
-        version: savedTransaction.version
-      })).transaction;
-  } catch (error) {
-    $("receiptError").textContent = "Receipt is saved. " + error.message;
-  }
-};
-// Email receipt using the computer's email application.
-$("emailReceipt").onclick = () => {
-  if (!state.complete || !savedTransaction) return;
-  const emailAddress = prompt("Enter receipt email address:", state.customer?.email || "");
-  if (!emailAddress) {
-    return;
-  }
-  const subject = `POWERWASH Receipt ${ $("orderNo").textContent }`;
-  const message = [
-    `POWERWASH ${savedTransaction.branch} Branch`,
-    `Order ${savedTransaction.order}`,
-    `Customer: ${savedTransaction.customer}`,
-    ...PW.orderGroups(savedTransaction.lines).flatMap(group => [
-      `${group.quantity} × ${group.name} · ${money(group.total)}`,
-      ...group.details.map(detail => '  ' + detail.text)
-    ]),
-    `Collection: ${collectionLabel()} · ${money(savedTransaction.collectionFee)}`,
-    ...(savedTransaction.returnMethod ? [
-      `Return: ${returnLabel()} · ${money(savedTransaction.returnFee)}`] : []),
-    `TOTAL ${money(savedTransaction.amount)}`,
-    savedTransaction.status === "paid" ? `Method: ${savedTransaction.paymentMethod}` : "Payment pending"
-  ].join("\n");
-  location.href = "mailto:" + encodeURIComponent(emailAddress) + "?subject=" + encodeURIComponent(subject) +
-    "&body=" + encodeURIComponent(message);
-};
+// Receipt controls remain available while delivery and printing are finalized.
+$("printReceipt").onclick = () => {};
+$("emailReceipt").onclick = () => {};
 // Start a new order.
 $("nextOrder").onclick = startNext;
 // ==============================================
@@ -2440,7 +2497,8 @@ $("orderDate").textContent = new Date().toLocaleString("en-PH", {
   hour: "numeric",
   minute: "2-digit"
 });
-refreshOrderNumber();
+$('orderUserCode').textContent = PW_USER.userCode || '—';
+$('orderNumberRetry').addEventListener('click', () => refreshOrderNumber());
 $("orderCashier").textContent = PW_USER.name;
 // Display initial POS interface.
 posCatalogRenderSafe(render);
@@ -2594,7 +2652,7 @@ document.addEventListener("click", event => {
     actionLabel: "Leave page",
     onDiscard: () => {
       if (checkoutUncertain) return;
-      clearPendingCheckout();
+      clearPendingCheckout(true);
       allowPosNavigation = true;
       link.click();
     }
@@ -2608,7 +2666,11 @@ window.addEventListener("beforeunload", event => {
 });
 // Require Collection Method selection first.
 startCollectionStep();
-recoverCheckout();
+initializePosDraft();
+document.addEventListener('input', savePosDraft);
+document.addEventListener('change', savePosDraft);
+document.addEventListener('click', () => queueMicrotask(savePosDraft));
+window.addEventListener('pagehide', savePosDraft);
 /* Page navigation uses the shared authenticated session. */
 (() => {
   "use strict";

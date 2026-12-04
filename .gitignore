@@ -12,7 +12,9 @@
 !/uploads/.htaccess
 
 # Local backups and temporary files
+/vendor/
 /backups/
+!/storage/v7_demo_data.json
 *.zip
 *.log
 *.tmp
@@ -25,4 +27,3 @@ Thumbs.db
 Desktop.ini
 .antigravityignore
 AGENTS.md
-FONT_LICENSE.txt

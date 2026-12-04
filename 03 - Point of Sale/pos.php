@@ -10,7 +10,7 @@ $pageContext = require_page('pos');
     <link rel="icon" type="image/png" href="../Assets/powerwash-logo.png">
     <title>Point of Sale</title>
     <link rel="stylesheet" href="pos.css?v=6.7">
-    <link rel="stylesheet" href="../shared/navigation-actions.css?v=6.10.2">
+    <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
   </head>
   <body data-pw-page="pos" class="pw-system">
@@ -212,19 +212,24 @@ $pageContext = require_page('pos');
             <div class="order-grid">
               <div>
                 <label>Order no.</label>
-                <b id="orderNo">New order</b>
+                <b id="orderNo" class="pw-identifier" aria-live="polite">—</b>
+                <button id="orderNumberRetry" type="button" hidden>Retry</button>
+              </div>
+              <div>
+                <label>Branch</label>
+                <b id="infoBranch">Not selected</b>
               </div>
               <div>
                 <label>Date &amp; time</label>
                 <b id="orderDate"></b>
               </div>
               <div>
-                <label>Cashier</label>
-                <b id="orderCashier"></b>
+                <label>User ID</label>
+                <b id="orderUserCode" class="pw-identifier"></b>
               </div>
               <div>
-                <label>Branch</label>
-                <b id="infoBranch">Not selected</b>
+                <label>Cashier</label>
+                <b id="orderCashier"></b>
               </div>
             </div>
           </section>
@@ -566,7 +571,7 @@ $pageContext = require_page('pos');
     
     <div id="posToast" class="wm-pos-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <script src="../shared/gcash-qr.js?v=2"></script>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="pos_script.js?v=7.3"></script>
+    <script src="../shared/powerwash.js?v=6.7" data-page-script="pos_script.js?v=8.1"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

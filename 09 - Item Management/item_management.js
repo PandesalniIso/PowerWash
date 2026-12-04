@@ -1022,7 +1022,7 @@ window.PW_sharedSelect = function(config) {
     };
     // Image validation
     if (imageUploadError) {
-      flag($("itemImage"), "Choose a PNG, JPG, WebP or SVG image up to 20 MB.");
+      flag($("itemImage"), "Choose a PNG, JPG, WebP or SVG image up to 5 MB.");
     }
     // Item name
     const nameField = $("itemName");
@@ -2060,9 +2060,9 @@ window.PW_sharedSelect = function(config) {
       const file = this.files?.[0];
       if (!file)
         return;
-      if (!PW.imageTypes.includes(file.type) || file.size > 20 * 1024 * 1024) {
+      if (!PW.imageTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
         imageUploadError = true;
-        showFieldError($("itemImage"), "Choose a PNG, JPG, WebP or SVG image up to 20 MB.");
+        showFieldError($("itemImage"), "Choose a PNG, JPG, WebP or SVG image up to 5 MB.");
         this.value = "";
         updateImagePreview();
         return;
