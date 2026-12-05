@@ -441,8 +441,8 @@ function openModal(mode, emp, from) {
   setTimeout(() => F.firstName.focus(), 280);
 }
 
-function closeModal(force = false) {
-  if (force !== true && snapshotEmployee() !== employeeSnapshot && !window.confirm(
+async function closeModal(force = false) {
+  if (force !== true && snapshotEmployee() !== employeeSnapshot && !await PW.confirm(
       "Discard your unsaved employee changes?"))
     return false;
   closeChoice();
@@ -454,22 +454,22 @@ function closeModal(force = false) {
     });
   return true;
 }
-$("modalBack").addEventListener("click", () => {
+$("modalBack").addEventListener("click", async () => {
   // balik sa profile
   const emp = employees.find(x => x.id === editingId);
   lastFocus = null;
-  if (!closeModal())
+  if (!await closeModal())
     return;
   setTimeout(() => openProfile(emp), 220);
 });
 $("addBtn").addEventListener("click", () => openModal("add"));
 $("modalClose").addEventListener("click", closeModal);
 $("cancelBtn").addEventListener("click", closeModal);
-modalOverlay.addEventListener("mousedown", e => {
+modalOverlay.addEventListener("mousedown", async e => {
   if (e.target === modalOverlay)
-    closeModal();
+    await closeModal();
 });
-document.addEventListener("keydown", e => {
+document.addEventListener("keydown", async e => {
   if (e.key !== "Escape" || $("accountConfirm").open)
     return;
   if (activeChoice) {
@@ -477,7 +477,7 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (modalOverlay.classList.contains("is-open"))
-    closeModal();
+    await closeModal();
   else if (profileOverlay.classList.contains("is-open"))
     closeProfile();
   else

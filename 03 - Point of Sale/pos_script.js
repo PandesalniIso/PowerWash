@@ -2658,6 +2658,47 @@ document.addEventListener("click", event => {
     }
   });
 }, true);
+
+// Browser Back/Forward controls do not dispatch click events. Catch same-tab
+// history traversal and show the same centered POS confirmation instead.
+// If the user cancels, restore the POS URL and keep the current order intact.
+(() => {
+  const posUrl = window.location.href;
+  let handlingHistoryNavigation = false;
+  window.addEventListener("popstate", event => {
+    if (allowPosNavigation || handlingHistoryNavigation || !hasPendingPosInformation())
+      return;
+
+    const destinationUrl = window.location.href;
+    handlingHistoryNavigation = true;
+    // Restore the POS entry before displaying the confirmation. This keeps
+    // the current page and draft in place while the user decides.
+    window.history.pushState({ ...(event.state || {}), __pwPosGuard: true }, "", posUrl);
+
+    showPosDiscard({
+      message: "Your current order has unsaved information. Do you really want to leave this page?",
+      actionLabel: "Leave page",
+      onDiscard: () => {
+        if (checkoutUncertain) {
+          handlingHistoryNavigation = false;
+          return;
+        }
+        clearPendingCheckout(true);
+        allowPosNavigation = true;
+        window.location.assign(destinationUrl);
+      }
+    });
+    // Let the guard accept another Back/Forward attempt after the modal closes.
+    const releaseGuard = () => {
+      if (!posDiscardRequest)
+        handlingHistoryNavigation = false;
+      else
+        requestAnimationFrame(releaseGuard);
+    };
+    requestAnimationFrame(releaseGuard);
+  });
+})();
+
 window.addEventListener("beforeunload", event => {
   if (allowPosNavigation || !hasPendingPosInformation())
     return;
