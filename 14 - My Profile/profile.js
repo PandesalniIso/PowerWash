@@ -893,19 +893,25 @@ const PROFILE_CONFIG = {
     "changePhoneBtn",
     "changePasswordBtn"
   ]);
-  document.addEventListener("click", event => {
+  let bypassDiscardClick = false;
+  document.addEventListener("click", async event => {
     const control = event.target.closest("button");
-    if (!control || !discardControls.has(control.id))
+    if (!control || !discardControls.has(control.id) || bypassDiscardClick)
       return;
-    if ((personalDirty() || contactDirty() || passwordDirty()) && !window.confirm("Discard your unsaved profile changes?")) {
+    if (personalDirty() || contactDirty() || passwordDirty()) {
       event.preventDefault();
       event.stopImmediatePropagation();
+      if (await PW.confirm("Discard your unsaved profile changes?")) {
+        bypassDiscardClick = true;
+        control.click();
+        bypassDiscardClick = false;
+      }
     }
   }, true);
-  document.addEventListener("keydown", event => {
+  document.addEventListener("keydown", async event => {
     if (event.key !== "Escape" || document.getElementById("pwSidebar").classList.contains("open"))
       return;
-    if ((personalDirty() || contactDirty() || passwordDirty()) && !window.confirm("Discard your unsaved profile changes?"))
+    if ((personalDirty() || contactDirty() || passwordDirty()) && !await PW.confirm("Discard your unsaved profile changes?"))
       return;
     if (editing) {
       populatePersonalFields();
