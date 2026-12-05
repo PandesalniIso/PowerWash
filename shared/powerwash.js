@@ -717,46 +717,9 @@
       document.body.replaceChildren(main);
     }
   }
-  // PowerWash centered alert/confirmation dialogs (Promise-based confirmations).
-  const pwDialogCss = `
-    dialog.pw-system-dialog{border:0;border-radius:18px;padding:0;width:min(430px,calc(100vw - 36px));max-width:calc(100vw - 36px);color:#17345f;background:#fff;box-shadow:0 24px 70px rgba(8,35,78,.28);margin:auto;}
-    dialog.pw-system-dialog::backdrop{background:rgba(8,25,54,.48);backdrop-filter:blur(3px)}
-    .pw-system-dialog__inner{padding:26px 26px 22px;font:inherit;text-align:center}
-    .pw-system-dialog__mark{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;margin:0 auto 13px;background:#eaf2ff;color:#174b91;font-size:24px;font-weight:800}
-    .pw-system-dialog h2{margin:0 0 9px;font-size:20px;font-weight:800;color:#153765}
-    .pw-system-dialog p{margin:0;color:#52647e;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-    .pw-system-dialog__actions{display:flex;justify-content:center;gap:10px;margin-top:22px}
-    .pw-system-dialog button{min-width:104px;border:0;border-radius:10px;padding:11px 18px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
-    .pw-system-dialog__cancel{background:#edf1f6;color:#34445d}.pw-system-dialog__ok{background:#174b91;color:#fff}
-  `;
-  const pwStyle=document.createElement('style'); pwStyle.textContent=pwDialogCss; document.head.append(pwStyle);
-  function pwDialog(message, needsChoice, title){
-    return new Promise(resolve=>{
-      const dialog=document.createElement('dialog'); dialog.className='pw-system-dialog';
-      const safeMessage=document.createElement('p'); safeMessage.textContent=String(message ?? '');
-      const inner=document.createElement('div'); inner.className='pw-system-dialog__inner';
-      const mark=document.createElement('div'); mark.className='pw-system-dialog__mark'; mark.textContent=needsChoice?'?':'!';
-      const heading=document.createElement('h2'); heading.textContent=title || (needsChoice?'Please confirm':'Notice');
-      const actions=document.createElement('div'); actions.className='pw-system-dialog__actions';
-      const ok=document.createElement('button'); ok.type='button'; ok.className='pw-system-dialog__ok'; ok.textContent=needsChoice?'Continue':'Okay';
-      actions.append(ok);
-      if(needsChoice){const cancel=document.createElement('button');cancel.type='button';cancel.className='pw-system-dialog__cancel';cancel.textContent='Cancel';cancel.addEventListener('click',()=>finish(false));actions.prepend(cancel);}
-      inner.append(mark,heading,safeMessage,actions);dialog.append(inner);document.body.append(dialog);
-      let done=false; function finish(value){if(done)return;done=true;try{dialog.close()}catch(_){}dialog.remove();resolve(value)}
-      ok.addEventListener('click',()=>finish(true));dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false)});
-      dialog.addEventListener('click',e=>{if(e.target===dialog && needsChoice)finish(false)});
-      dialog.showModal(); ok.focus();
-    });
-  }
-  const pwAlert = message => pwDialog(message,false,'Notice');
-  const pwConfirm = message => pwDialog(message,true,'Please confirm');
-  // Catch any remaining alert() calls on pages using the shared PowerWash loader.
-  window.alert = message => { void pwAlert(message); };
   window.PW_PATHS = Object.freeze(paths);
   window.PW = Object.freeze({
     imageTypes: Object.freeze(["image/jpeg", "image/png", "image/webp", "image/svg+xml"]),
-    alert: pwAlert,
-    confirm: pwConfirm,
     money,
     amountInput,
     stockStatus,
