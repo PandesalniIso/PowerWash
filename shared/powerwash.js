@@ -532,7 +532,7 @@
       await request("POST", "auth/logout", {});
       location.assign(paths.login);
     } catch (error) {
-      alert(error.message);
+      await systemAlert(error.message);
     }
   }
 
@@ -762,9 +762,109 @@
       document.body.replaceChildren(main);
     }
   }
+  // Explicit Promise-based dialogs. Native alert/confirm retain their semantics.
+  const dialogStyle = document.createElement("link");
+  dialogStyle.rel = "stylesheet";
+  dialogStyle.href = new URL("system-dialogs.css?v=9-robert-1", loader.src).href;
+  document.head.appendChild(dialogStyle);
+  let activeDialog = null;
+  let dialogSequence = 0;
+  let dialogQueue = Promise.resolve();
+
+  // Keep page-level shortcuts from acting on forms behind the modal.
+  document.addEventListener("keydown", event => {
+    if (!activeDialog?.open) return;
+    if (event.key === "Tab") {
+      const buttons = activeDialog.querySelectorAll("button");
+      const first = buttons[0], last = buttons[buttons.length - 1];
+      const outside = !activeDialog.contains(document.activeElement);
+      if (event.shiftKey && (outside || document.activeElement === first)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (outside || document.activeElement === last)) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    event.stopImmediatePropagation();
+  }, true);
+
+  function systemDialog(message, needsChoice, options = {}) {
+    const previousFocus = document.activeElement;
+    const show = () => new Promise(resolve => {
+      const dialog = document.createElement("dialog");
+      dialog.className = "pw-system-dialog";
+      dialog.setAttribute("aria-modal", "true");
+      const id = "pw-system-dialog-" + ++dialogSequence;
+      dialog.setAttribute("aria-labelledby", id + "-title");
+      dialog.setAttribute("aria-describedby", id + "-message");
+      const inner = document.createElement("div");
+      inner.className = "pw-system-dialog__inner";
+      const mark = document.createElement("div");
+      mark.className = "pw-system-dialog__mark";
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = needsChoice ? "?" : "!";
+      const heading = document.createElement("h2");
+      heading.id = id + "-title";
+      heading.textContent = options.title || (needsChoice ? "Please confirm" : "Notice");
+      const text = document.createElement("p");
+      text.id = id + "-message";
+      text.textContent = String(message ?? "");
+      const actions = document.createElement("div");
+      actions.className = "pw-system-dialog__actions";
+      const okay = document.createElement("button");
+      okay.type = "button";
+      okay.className = "pw-system-dialog__ok";
+      okay.textContent = options.confirmLabel || (needsChoice ? "Continue" : "Okay");
+      let cancel;
+      if (needsChoice) {
+        cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.className = "pw-system-dialog__cancel";
+        cancel.textContent = options.cancelLabel || "Cancel";
+        cancel.addEventListener("click", () => finish(false));
+        actions.append(cancel);
+      }
+      actions.append(okay);
+      inner.append(mark, heading, text, actions);
+      dialog.append(inner);
+      document.body.append(dialog);
+      activeDialog = dialog;
+      let done = false;
+      function finish(value) {
+        if (done) return;
+        done = true;
+        dialog.close();
+        dialog.remove();
+        activeDialog = null;
+        if (previousFocus?.isConnected && !previousFocus.closest("[inert]")) {
+          previousFocus.focus({ preventScroll: true });
+        }
+        resolve(value);
+      }
+      okay.addEventListener("click", () => finish(true));
+      dialog.addEventListener("cancel", event => {
+        event.preventDefault();
+        finish(false);
+      });
+      dialog.addEventListener("close", () => finish(false));
+      dialog.showModal();
+      // Destructive choices start on Cancel. Native dialog traps focus.
+      (cancel || okay).focus({ preventScroll: true });
+    });
+    const result = dialogQueue.then(show);
+    dialogQueue = result.catch(() => {});
+    return result;
+  }
+  const systemAlert = (message, options) => systemDialog(message, false, options);
+  const systemConfirm = (message, options) => systemDialog(message, true, options);
+
   window.PW_PATHS = Object.freeze(paths);
   window.PW = Object.freeze({
     imageTypes: Object.freeze(["image/jpeg", "image/png", "image/webp", "image/svg+xml"]),
+    alert: systemAlert,
+    confirm: systemConfirm,
+    get dialogOpen() { return Boolean(activeDialog?.open); },
     money,
     amountInput,
     stockStatus,

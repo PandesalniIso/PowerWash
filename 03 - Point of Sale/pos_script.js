@@ -1169,12 +1169,19 @@ function adjust(id, amount) {
   render();
 }
 // Change the currently selected branch.
-function setBranch(branch) {
+async function setBranch(branch) {
+  if (PW.dialogOpen) {
+    $("branch").value = state.branch;
+    posBranchSync();
+    return;
+  }
   if (!PW_USER.canUseBranch(branch))
     return;
   const hasItems = Object.keys(state.cart).length > 0;
   if (state.branch && branch !== state.branch && hasItems) {
-    const continueChange = confirm("Changing branches will clear the current order. Continue?");
+    const continueChange = await PW.confirm("Changing branches will clear the current order. Continue?", {
+      confirmLabel: "Change branch", cancelLabel: "Keep order"
+    });
     if (!continueChange) {
       $("branch").value = state.branch;
       posBranchSync();
@@ -1208,25 +1215,26 @@ function setBranch(branch) {
 // 8. PAYMENT AND RECEIPT
 // ==============================================
 // Open payment confirmation window.
-function openConfirm() {
+async function openConfirm() {
+  if (PW.dialogOpen) return;
   // Branch and products must be selected.
   if (!state.collectionChosen) {
-    alert("Please choose a Collection Method first.");
+    await PW.alert("Please choose a Collection Method first.");
     startCollectionStep();
     return;
   }
   if (!state.branch) {
-    alert("Please select a branch first.");
+    await PW.alert("Please select a branch first.");
     $("branch").focus();
     return;
   }
   if (!Object.values(state.cart).some(count => Number(count) > 0)) {
-    alert("Please add at least one item before checkout.");
+    await PW.alert("Please add at least one item before checkout.");
     return;
   }
   // Require a customer before checkout.
   if (!state.customer) {
-    alert("Please register or select a customer before checkout.");
+    await PW.alert("Please register or select a customer before checkout.");
     $("customerNormal").classList.add("hidden");
     $("customerForm").classList.remove("hidden");
     return;
@@ -1827,7 +1835,7 @@ async function completeOrder() {
       const status = await checkPendingCheckout();
       if (status === 'saved') return;
       if (status === 'deleted') {
-        if (confirm('This saved order was deleted. Start a separate new order?')) {
+        if (await PW.confirm('This saved order was deleted. Start a separate new order?', { confirmLabel: 'New order' })) {
           clearPendingCheckout(true);
           state.complete = true;
           location.reload();
@@ -2409,9 +2417,12 @@ $("branch").addEventListener("change", event => {
   setBranch(event.target.value);
 });
 // Clear all products from current order.
-$("clearOrder").onclick = () => {
+$("clearOrder").onclick = async () => {
+  if (PW.dialogOpen) return;
   const hasItems = Object.keys(state.cart).length > 0;
-  if (!hasItems || confirm("Clear all items from this order?")) {
+  if (!hasItems || await PW.confirm("Clear all items from this order?", {
+    confirmLabel: "Clear items", cancelLabel: "Keep order"
+  })) {
     state.cart = {};
     state.bundleDetails = {};
     render();

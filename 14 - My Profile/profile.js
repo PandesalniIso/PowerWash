@@ -893,19 +893,37 @@ const PROFILE_CONFIG = {
     "changePhoneBtn",
     "changePasswordBtn"
   ]);
-  document.addEventListener("click", event => {
+  let profileDiscardPending = false;
+  let replayDiscardControl = false;
+  async function confirmProfileDiscard() {
+    if (profileDiscardPending) return false;
+    profileDiscardPending = true;
+    try {
+      return await PW.confirm("Discard your unsaved profile changes?", {
+        confirmLabel: "Discard changes", cancelLabel: "Keep editing"
+      });
+    } finally {
+      profileDiscardPending = false;
+    }
+  }
+  document.addEventListener("click", async event => {
     const control = event.target.closest("button");
-    if (!control || !discardControls.has(control.id))
+    if (!control || !discardControls.has(control.id) || replayDiscardControl)
       return;
-    if ((personalDirty() || contactDirty() || passwordDirty()) && !window.confirm("Discard your unsaved profile changes?")) {
+    if (personalDirty() || contactDirty() || passwordDirty()) {
       event.preventDefault();
       event.stopImmediatePropagation();
+      if (await confirmProfileDiscard() && control.isConnected && !control.disabled) {
+        replayDiscardControl = true;
+        try { control.click(); } finally { replayDiscardControl = false; }
+      }
     }
   }, true);
-  document.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || document.getElementById("pwSidebar").classList.contains("open"))
+  document.addEventListener("keydown", async event => {
+    if (event.key !== "Escape" || PW.dialogOpen || document.getElementById("pwSidebar").classList.contains("open"))
       return;
-    if ((personalDirty() || contactDirty() || passwordDirty()) && !window.confirm("Discard your unsaved profile changes?"))
+    event.preventDefault();
+    if ((personalDirty() || contactDirty() || passwordDirty()) && !await confirmProfileDiscard())
       return;
     if (editing) {
       populatePersonalFields();

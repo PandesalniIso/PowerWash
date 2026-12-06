@@ -1,0 +1,70 @@
+/* Robert's centered PowerWash dialogs, adapted for V9. */
+dialog.pw-system-dialog {
+  border: 0;
+  border-radius: 18px;
+  padding: 0;
+  width: min(430px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  color: #17345f;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(8, 35, 78, .28);
+  margin: auto;
+  font-family: inherit;
+}
+.pw-system-dialog::backdrop {
+  background: rgba(8, 25, 54, .48);
+  backdrop-filter: blur(3px);
+}
+.pw-system-dialog[open] {
+  animation: pw-dialog-enter .18s cubic-bezier(.2, .7, .3, 1) both;
+}
+.pw-system-dialog__inner { padding: 26px; text-align: center; }
+.pw-system-dialog__mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 13px;
+  background: #eaf2ff;
+  color: #174b91;
+  font-size: 24px;
+  font-weight: 800;
+}
+.pw-system-dialog h2 { margin: 0 0 9px; font-size: 20px; font-weight: 800; color: #153765; }
+.pw-system-dialog p {
+  margin: 0;
+  color: #52647e;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pw-system-dialog__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+.pw-system-dialog button {
+  min-width: 104px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 18px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .18s ease;
+}
+.pw-system-dialog__cancel { background: #edf1f6; color: #34445d; }
+.pw-system-dialog__cancel:hover { background: #e1e8f1; }
+.pw-system-dialog__ok { background: #174b91; color: #fff; }
+.pw-system-dialog__ok:hover { background: #123c75; }
+.pw-system-dialog button:focus-visible { outline: 3px solid #1679b6; outline-offset: 3px; }
+@keyframes pw-dialog-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pw-system-dialog[open] { animation: none; }
+  .pw-system-dialog button { transition: none; }
+}

@@ -579,7 +579,7 @@ $fixedStaffBranch = in_array($pageContext['user']['role'], ['Cashier','Stock Man
     
     <div id="posToast" class="wm-pos-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <script src="../shared/gcash-qr.js?v=2"></script>
-    <script src="../shared/powerwash.js?v=9.1" data-page-script="pos_script.js?v=8.1"></script>
+    <script src="../shared/powerwash.js?v=9-robert-1" data-page-script="pos_script.js?v=9-robert-1"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

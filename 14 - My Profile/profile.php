@@ -465,7 +465,7 @@ $pageContext = require_page('profile');
     <!-- Small pop-up message (saved, errors, etc.), controlled by js/profile.js -->
     <div aria-live="polite" class="toast" id="toast" role="status"></div>
     <!-- Load order matters: api.js first (config + helper), then the page scripts. -->
-    <script src="../shared/powerwash.js?v=9.1" data-page-script="profile.js?v=8"></script>
+    <script src="../shared/powerwash.js?v=9-robert-1" data-page-script="profile.js?v=9-robert-1"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>
