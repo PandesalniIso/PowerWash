@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../app/bootstrap.php';
 $pageContext = require_page('sales-activity');
+$fixedStaffBranch = in_array($pageContext['user']['role'], ['Cashier','Stock Manager'], true);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -13,6 +14,7 @@ $pageContext = require_page('sales-activity');
   <link rel="stylesheet" href="sales_activity.css?v=6.7">
   <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.2">
   <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
+    <link rel="stylesheet" href="../shared/employee-branch.css?v=9.2">
   </head>
 
 <body class="sales-activity-page pw-system sa-is-loading" data-pw-page="sales-activity">
@@ -155,7 +157,13 @@ $pageContext = require_page('sales-activity');
       <div class="sa-top-filters">
         <!-- Branch Activity-style dropdown; original select keeps the sales filter working. -->
         <span class="sa-sr-only" id="saBranchDescription">Select branch</span>
-        <div class="sa-picker sa-branch-picker" id="saBranchPicker">
+        <?php if ($fixedStaffBranch): ?>
+          <div class="pw-fixed-branch" aria-label="Assigned branch">
+            <img src="../Assets/repeated-icons/branch.svg" alt="" aria-hidden="true">
+            <span><?= page_text($pageContext['user']['branch']) ?></span>
+          </div>
+          <?php endif; ?>
+          <div class="sa-picker sa-branch-picker" id="saBranchPicker" <?= $fixedStaffBranch ? 'data-pw-staff-picker hidden inert' : '' ?>>
           <button type="button" class="sa-picker-trigger" id="saBranchTrigger" aria-haspopup="listbox"
             aria-expanded="false" aria-controls="saBranchMenu" aria-labelledby="saBranchDescription saBranchLabel"
             data-pw-control="select">
@@ -180,7 +188,7 @@ $pageContext = require_page('sales-activity');
             aria-expanded="false" aria-controls="saDateCalendar" aria-labelledby="saDateDescription saDateLabel">
             <img src="../Assets/repeated-icons/calendar.svg" class="pw-external-icon pw-branch-icon" alt=""
               aria-hidden="true">
-            <span class="sa-picker-label" id="saDateLabel">Choose date</span>
+            <span class="sa-picker-label" id="saDateLabel"><?= date('M j, Y') ?></span>
             <span class="pw-control-caret" aria-hidden="true"></span>
           </button>
           <div class="sa-calendar" id="saDateCalendar" role="dialog" aria-label="Select sales date" hidden></div>
@@ -408,7 +416,7 @@ $pageContext = require_page('sales-activity');
     </section>
   </main>
   <!-- ONLY ONE JAVASCRIPT FILE -->
-  <script src="../shared/powerwash.js?v=6.7" data-page-script="sales.js?v=6.7"></script>
+  <script src="../shared/powerwash.js?v=9.1" data-page-script="sales.js?v=6.7"></script>
   <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
 </body>
 

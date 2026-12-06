@@ -225,7 +225,7 @@ $pageContext = require_page('branches');
         </section>
       </main>
     </div>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="branch_activity.js?v=6.7"></script>
+    <script src="../shared/powerwash.js?v=9.1" data-page-script="branch_activity.js?v=6.7"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

@@ -1,0 +1,15 @@
+/* Rendered by PHP before asynchronous lookups: fixed employee assignments. */
+html { scrollbar-gutter: stable; }
+[data-pw-staff-picker] { display: none !important; }
+body.pw-system .pw-fixed-branch {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 34px;
+  padding: 9px 14px; border: 1px solid #dce5ef; border-radius: 8px;
+  background: #fff; color: #123452; font: 500 13px Inter, "Segoe UI", Arial, sans-serif;
+  white-space: nowrap; opacity: 1; cursor: default; flex-shrink: 0;
+}
+body.pw-system .pw-fixed-branch img { display: block; width: 16px; height: 16px; flex: 0 0 16px; }
+body.pw-system .pw-fixed-branch:is(:hover,:active,:focus) {
+  background: #fff; color: #123452; border-color: #dce5ef;
+  opacity: 1; transform: none; box-shadow: none; cursor: default;
+}
+@media (max-width: 480px) { body.pw-system .pw-fixed-branch { max-width: 100%; white-space: normal; } }

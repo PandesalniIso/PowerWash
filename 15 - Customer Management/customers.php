@@ -290,6 +290,6 @@ $pageContext = require_page('customers');
     </dialog>
     <div id="customerToast" class="th-toast" role="status" aria-live="polite"></div>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="customers.js?v=6.7"></script>
+    <script src="../shared/powerwash.js?v=9.1" data-page-script="customers.js?v=6.7"></script>
   </body>
 </html>

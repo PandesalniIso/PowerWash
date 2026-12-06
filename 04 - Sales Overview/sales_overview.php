@@ -13,6 +13,7 @@ $pageContext = require_page('sales-overview');
   <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.2">
   <link rel="stylesheet" href="sales_overview.css?v=3.0">
   <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
+<link rel="stylesheet" href="../shared/v93-layout.css?v=9.3">
 </head>
 
 <body class="sales-activity-page sales-overview-page pw-system sa-is-loading" data-pw-page="sales-overview">
@@ -330,7 +331,7 @@ $pageContext = require_page('sales-overview');
     </div>
   </div>
 
-  <script src="../shared/powerwash.js?v=6.8" data-page-script="sales_overview.js?v=2.1"></script>
+  <script src="../shared/powerwash.js?v=9.1" data-page-script="sales_overview.js?v=9.3"></script>
   <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
 </body>
 

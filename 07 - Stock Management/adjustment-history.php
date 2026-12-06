@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../app/bootstrap.php';
 $pageContext = require_page('history');
+$fixedStaffBranch = in_array($pageContext['user']['role'], ['Cashier','Stock Manager'], true);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -19,6 +20,7 @@ $pageContext = require_page('history');
     <link rel="stylesheet" href="style.css?v=6.10">
     <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
+    <link rel="stylesheet" href="../shared/employee-branch.css?v=9.2">
   </head>
   
   <body data-pw-page="history" class="pw-system">
@@ -162,7 +164,13 @@ $pageContext = require_page('history');
         (sent to the API as "up_to").
       -->
         <div class="page-filters">
-          <div class="dropdown" id="branchDropdown">
+          <?php if ($fixedStaffBranch): ?>
+          <div class="pw-fixed-branch" aria-label="Assigned branch">
+            <img src="../Assets/repeated-icons/branch.svg" alt="" aria-hidden="true">
+            <span><?= page_text($pageContext['user']['branch']) ?></span>
+          </div>
+          <?php endif; ?>
+          <div class="dropdown" id="branchDropdown" <?= $fixedStaffBranch ? 'data-pw-staff-picker hidden inert' : '' ?>>
             <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
               <img src="../Assets/repeated-icons/branch.svg" class="pw-external-icon pw-branch-icon" alt="" aria-hidden="true">
               <span class="dropdown-label"></span>
@@ -173,7 +181,7 @@ $pageContext = require_page('history');
           <div class="date-chip pw-date-root">
             <button type="button" class="pw-date-trigger" aria-label="Show adjustments up to date" aria-haspopup="dialog" aria-expanded="false" aria-controls="historyCalendar">
               <img src="../Assets/repeated-icons/calendar.svg" class="pw-external-icon pw-branch-icon" alt="" aria-hidden="true">
-              <span class="date-label"></span>
+              <span class="date-label"><?= date('M j, Y') ?></span>
               <span class="pw-control-caret" aria-hidden="true"></span>
             </button>
             <input type="date" id="dateInput" hidden aria-label="Choose a date">
@@ -237,7 +245,7 @@ $pageContext = require_page('history');
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     
     <script src="../shared/form-select.js?v=6.9"></script>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="script.js?v=8.1"></script>
+    <script src="../shared/powerwash.js?v=9.1" data-page-script="script.js?v=9.2"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

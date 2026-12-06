@@ -1,6 +1,6 @@
 Options -Indexes
 RewriteEngine On
-RewriteRule ^(?:vendor|db)(?:/|$) - [F,L]
+RewriteRule ^(?:vendor|db|database)(?:/|$) - [F,L]
 <FilesMatch "^(composer\.(json|lock)|phinx\.php|phpstan\.neon)$">
     Require all denied
 </FilesMatch>
@@ -18,3 +18,7 @@ DirectoryIndex index.php
     php_value post_max_size 32M
     php_value memory_limit 384M
 </IfModule>
+
+# Local XAMPP project URL. Update both paths if the project folder is renamed.
+ErrorDocument 403 /powerwash/error.php?code=403
+ErrorDocument 404 /powerwash/error.php?code=404

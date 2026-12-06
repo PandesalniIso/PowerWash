@@ -1,0 +1,33 @@
+/* Branch labels with a fixed staff assignment are informational, not pickers. */
+body.pw-system :is(#staffBranchLabel, .staff-branch),
+body.pw-system :is(#staffBranchLabel, .staff-branch):is(:hover,:active,:focus) {
+  cursor: default !important;
+  background: #fff !important;
+  border-color: #dce5ef !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+body.pw-system .role-locked :is(button, .select-btn):disabled {
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+.pw-idle-notice[hidden] { display: none !important; }
+.pw-idle-notice {
+  position: fixed; right: 24px; bottom: 24px; z-index: 12000;
+  width: min(390px, calc(100vw - 32px)); padding: 22px;
+  border: 1px solid #cbdff1; border-radius: 14px; background: #fff;
+  box-shadow: 0 10px 36px #102e6026; color: #14395f; font-family: Inter, Arial, sans-serif;
+  animation: pw-idle-enter .2s cubic-bezier(.4,0,.2,1);
+}
+.pw-idle-notice h2 { margin: 0 24px 10px 0; font-size: 17px; line-height: 1.4; }
+.pw-idle-notice p { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: #526a83; }
+.pw-idle-close { position: absolute; right: 12px; top: 12px; border: 0; background: transparent; color: #526a83; width: 32px; height: 32px; font-size: 24px; cursor: pointer; }
+.pw-idle-stay { border: 0; border-radius: 8px; background: #102e60; color: #fff; padding: 11px 16px; font: 600 14px Inter, Arial, sans-serif; cursor: pointer; }
+.pw-idle-notice button:focus-visible { outline: 3px solid #2ba9e0; outline-offset: 3px; }
+.pw-idle-notice[data-stage="warning"] { border-color: #dbb66b; }
+.pw-idle-signed-out { padding: 12px 14px; border-radius: 9px; background: #eaf6ff; color: #14395f; font-size: 14px; line-height: 1.5; margin: 12px 0 20px; }
+@keyframes pw-idle-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width:600px) { .pw-idle-notice { right: 16px; bottom: 16px; padding: 20px; } }
+@media (prefers-reduced-motion:reduce) { .pw-idle-notice { animation: none; } }

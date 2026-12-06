@@ -76,9 +76,9 @@ function auth_route(string $method,array $parts,array $b): array {
     $action=$parts[1]??'session';
     if($action==='session') {
         $u=current_user();
-        return ['user'=>$u&&$u['status']==='activated'?account($u):null,'csrfToken'=>$_SESSION['csrf']];
+        return ['user'=>$u&&$u['status']==='activated'?account($u):null,'csrfToken'=>$_SESSION['csrf'],'idleNotice'=>!empty($_SESSION['idle_notice'])];
     }
-    if($action==='heartbeat'||$action==='interaction') { actor(); if($action==='interaction') $_SESSION['last_interaction']=time()-min(30,max(0,(int)($b['idleFor']??0))); return []; }
+    if($action==='heartbeat'||$action==='interaction') { actor(); if($action==='interaction') $_SESSION['last_interaction']=time()-min(30,max(0,(int)($b['idleFor']??0))); return ['lastInteraction'=>(int)($_SESSION['last_interaction']??time())]; }
     if($action==='login') {
         $login=strtolower(trim($b['login']??$b['email']??''));
         pw_limit('login', $_SERVER['REMOTE_ADDR'] ?? 'local', 120);
@@ -102,6 +102,7 @@ function auth_route(string $method,array $parts,array $b): array {
         query('DELETE FROM login_attempts WHERE bucket=?',[$bucket]);
         query('DELETE FROM user_presence WHERE session_key=? OR seen_at<DATE_SUB(NOW(),INTERVAL 1 DAY)',[hash('sha256',session_id())]);
         session_regenerate_id(true);
+        unset($_SESSION['idle_notice']);
         $_SESSION['user_id']=(int)$u['id'];
         $_SESSION['auth_version']=(int)$u['auth_version'];
         $_SESSION['started']=time();

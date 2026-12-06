@@ -51,60 +51,104 @@
     return stockRefresh;
   }
 
+  // Shared styling is loaded once on every page using this client.
+  const sessionStyle = document.createElement("link");
+  sessionStyle.rel = "stylesheet";
+  sessionStyle.href = new URL("session-notices.css?v=9.1", loader.src).href;
+  document.head.appendChild(sessionStyle);
+
+  function showSignedOutNotice() {
+    if (document.getElementById("pwIdleSignedOut")) return;
+    const notice = document.createElement("p");
+    notice.id = "pwIdleSignedOut";
+    notice.className = "pw-idle-signed-out";
+    notice.setAttribute("role", "status");
+    notice.textContent = "You were automatically signed out after 30 minutes of inactivity. Please sign in again.";
+    const target = document.querySelector("#loginView .intro") || document.querySelector("#loginForm");
+    if (target) target.insertAdjacentElement("afterend", notice);
+  }
+
   function startIdleTimer(session) {
     const limit = (session.idleSeconds || 1800) * 1000;
     const key = "pw-interaction-" + session.user.id;
-    let last = Number(session.lastInteraction || 0) * 1000 || Date.now(),
-      sent = 0,
-      ending = false;
+    let last = Number(session.lastInteraction || 0) * 1000 || Date.now(), sent = 0, ending = false;
     let trailing;
     try {
-      localStorage.setItem(key, String(last));
+      const stored = Number(localStorage.getItem(key));
+      // Do not let stale/future storage extend an expired server session.
+      if (stored > last && stored <= Date.now() && Date.now() - last < limit) last = stored;
     } catch {}
-
+    const notice = document.createElement("section");
+    notice.id = "pwIdleNotice";
+    notice.className = "pw-idle-notice";
+    notice.hidden = true;
+    notice.setAttribute("role", "status");
+    notice.setAttribute("aria-live", "polite");
+    notice.innerHTML = '<button type="button" class="pw-idle-close" aria-label="Stay signed in and close notice">×</button><h2>Are you still there?</h2><p></p><button type="button" class="pw-idle-stay">Stay signed in</button>';
+    document.body.appendChild(notice);
+    const message = notice.querySelector("p");
+    let stage = "";
+    function publish() {
+      try { localStorage.setItem(key, String(last)); } catch {}
+    }
     function notify() {
       sent = Date.now();
-      try {
-        localStorage.setItem(key, String(last));
-      } catch {}
-      request("POST", "auth/interaction", {
-        idleFor: Math.floor((Date.now() - last) / 1000)
-      }).catch(() => {});
+      publish();
+      request("POST", "auth/interaction", {idleFor: Math.max(0, Math.floor((Date.now() - last) / 1000))}).catch(() => {});
     }
-
-    function sync(event) {
+    function reset(event, immediate = false) {
       if (event && !event.isTrusted) return;
-      if (Date.now() - last >= limit) {
-        expire();
-        return;
-      }
+      if (ending || Date.now() - last >= limit) { expire(); return; }
       last = Date.now();
+      notice.hidden = true;
+      stage = "";
       clearTimeout(trailing);
-      if (last - sent >= 15000) notify();
+      publish();
+      if (immediate || last - sent >= 15000) notify();
       else trailing = setTimeout(notify, 15000 - (last - sent));
     }
-
+    notice.querySelectorAll("button").forEach(button => button.addEventListener("click", event => reset(event, true)));
+    function toLogin() { location.replace(paths.login + "?reason=inactive"); }
     function expire() {
       if (ending) return;
       ending = true;
-      // PHP performs the expiry check and records the automatic logout.
-      request("POST", "auth/heartbeat", {}).catch(() => {}).finally(() => location.replace(paths.login));
+      notice.hidden = true;
+      clearTimeout(trailing);
+      // Server expiry performs session cleanup and records the automatic logout.
+      request("POST", "auth/heartbeat", {}).then(result => {
+        if (result.lastInteraction && Date.now() - result.lastInteraction * 1000 < limit) {
+          last = result.lastInteraction * 1000;
+          ending = false;
+          tick();
+        } else toLogin();
+      }).catch(toLogin);
+    }
+    function tick() {
+      if (ending) return;
+      const remaining = limit - (Date.now() - last);
+      if (remaining <= 0) { expire(); return; }
+      if (remaining > 300000) { notice.hidden = true; stage = ""; return; }
+      notice.hidden = false;
+      const next = remaining <= 120000 ? "warning" : "check";
+      if (stage !== next) {
+        stage = next;
+        notice.dataset.stage = stage;
+        notice.querySelector("h2").textContent = next === "warning" ? "You’ll be signed out soon" : "Are you still there?";
+        message.textContent = next === "warning"
+          ? "Your session will end within two minutes due to inactivity. Close this notice or choose Stay signed in to reset the timer."
+          : "Close this notice or choose Stay signed in to keep your session active.";
+      }
     }
     for (const event of ["pointerdown", "keydown", "scroll", "touchstart"]) {
-      document.addEventListener(event, sync, {
-        passive: true,
-        capture: true
-      });
+      document.addEventListener(event, event => reset(event), {passive: true, capture: true});
     }
     window.addEventListener("storage", event => {
-      if (event.key === key && Number(event.newValue) > last) last = Number(event.newValue);
+      const value = Number(event.newValue);
+      if (event.key === key && value > last && value <= Date.now()) { last = value; tick(); }
     });
-    window.setInterval(() => {
-      if (Date.now() - last >= limit) expire();
-    }, 1000);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && Date.now() - last >= limit) expire();
-    });
+    setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    tick();
   }
 
   function amountInput(value) {
@@ -609,6 +653,7 @@
       const page = document.body.dataset.pwPage;
       const embedded = document.getElementById("pwSession");
       const session = embedded ? JSON.parse(embedded.textContent) : await request("GET", "auth/session");
+      if (page === "login" && (session.idleNotice || new URLSearchParams(location.search).get("reason") === "inactive")) showSignedOutNotice();
       branchNames = Object.freeze(session.branches || []);
       csrf = session.csrfToken;
       if (!session.user && page !== "login") {

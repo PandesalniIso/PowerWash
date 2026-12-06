@@ -93,7 +93,7 @@ function records_page(): array {
     $from=' FROM orders o JOIN branches b ON b.id=o.branch_id LEFT JOIN payments p ON p.order_id=o.id ';
     $total = $search === '' ? (int)$counts[$countKey]
         : (int)query('SELECT COUNT(*)'.$from.'WHERE '.$scope,$params)->fetchColumn();
-    $perPage=$other?20:5;
+    $perPage=$other?20:6;
     $page=max(1,min((int)($_GET['page']??1),max(1,(int)ceil($total/$perPage))));
     $offset=($page-1)*$perPage;
     $order=$other==='refunded'?'o.refunded_at':'o.created_at';

@@ -1,8 +1,9 @@
 <?php
 require_once __DIR__ . '/../app/bootstrap.php';
 $pageContext = require_page('dashboard');
+$fixedStaffBranch = in_array($pageContext['user']['role'], ['Cashier','Stock Manager'], true);
 function dashboard_skeleton(string $kind): void {
-    ?>
+?>
     <div class="dash-skeleton" aria-hidden="true">
       <i class="sk-line sk-title"></i>
       <?php if ($kind === 'metric' || $kind === 'settlement'): ?><i class="sk-line sk-amount"></i><?php endif; ?>
@@ -28,6 +29,8 @@ function dashboard_skeleton(string $kind): void {
     <link rel="stylesheet" href="dashboard.css?v=6.7">
     <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
+    <link rel="stylesheet" href="../shared/employee-branch.css?v=9.2">
+    <link rel="stylesheet" href="../shared/stock-dashboard-layout.css?v=9.2.5">
   </head>
   <body data-dashboard-role="<?= in_array($pageContext['user']['role'], ['Owner','Admin'], true) ? 'admin' : strtolower(str_replace(' ', '_', $pageContext['user']['role'])) ?>" data-pw-page="dashboard" class="pw-system">
     <header class="pw-topbar">
@@ -163,7 +166,13 @@ function dashboard_skeleton(string $kind): void {
           </div>
           <div class="filters">
             <!-- Admin can filter branches; Cashier and Stock Manager are fixed to the assigned branch. -->
-            <div class="dropdown branch-dropdown admin-only" id="branchDropdown">
+            <?php if ($fixedStaffBranch): ?>
+          <div class="pw-fixed-branch" aria-label="Assigned branch">
+            <img src="../Assets/repeated-icons/branch.svg" alt="" aria-hidden="true">
+            <span><?= page_text($pageContext['user']['branch']) ?></span>
+          </div>
+          <?php endif; ?>
+          <div class="dropdown branch-dropdown admin-only" id="branchDropdown" <?= $fixedStaffBranch ? 'data-pw-staff-picker hidden inert' : '' ?>>
               <button type="button" class="select-btn" id="branchBtn" aria-expanded="false" aria-controls="branchMenu" aria-haspopup="listbox" data-pw-control="select">
                 <img src="../Assets/repeated-icons/branch.svg" class="pw-external-icon pw-branch-icon" alt="" aria-hidden="true">
                 <span id="branchLbl">All Branches</span>
@@ -171,7 +180,7 @@ function dashboard_skeleton(string $kind): void {
               </button>
               <ul class="menu branch-menu" id="branchMenu" role="listbox" aria-label="Select branch"></ul>
             </div>
-            <div class="select-btn staff-branch non-admin-only" id="staffBranchLabel">
+            <div class="select-btn staff-branch non-admin-only" id="staffBranchLabel" hidden inert data-pw-staff-picker>
               <img src="../Assets/repeated-icons/branch.svg" class="pw-external-icon pw-branch-icon" alt="">
               <span id="staffBranchText"><?= page_text($pageContext['user']['branch']) ?></span>
             </div>
@@ -478,7 +487,7 @@ function dashboard_skeleton(string $kind): void {
             <div class="card__top">
               <div>
                 <h2 id="smCurrentTitle">Current Stock Status</h2>
-                <p>All registered products · <span id="smCurrentBranch">Assigned branch</span>
+                <p>Showing <span id="smCurrentBranch">Assigned branch</span>
                 </p>
               </div>
               <button type="button" class="link" data-action="stock-page">View Stock</button>
@@ -556,7 +565,7 @@ function dashboard_skeleton(string $kind): void {
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="chart-tooltip" id="chartTooltip" hidden></div>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="dashboard.js?v=6.7"></script>
+    <script src="../shared/powerwash.js?v=9.1" data-page-script="dashboard.js?v=9.2"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

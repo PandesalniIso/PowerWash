@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../app/bootstrap.php';
 $pageContext = require_page('transactions');
+$fixedStaffBranch = in_array($pageContext['user']['role'], ['Cashier','Stock Manager'], true);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -13,6 +14,7 @@ $pageContext = require_page('transactions');
     <link rel="stylesheet" href="th.css?v=6.10">
     <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
+    <link rel="stylesheet" href="../shared/employee-branch.css?v=9.2">
   </head>
   <body class="transactions-page th-is-loading pw-system" data-pw-page="transactions">
     <header class="pw-topbar">
@@ -151,7 +153,13 @@ $pageContext = require_page('transactions');
         </div>
         <div class="th-top-filters">
           <!-- Keep original inputs as the source of truth for transaction filtering -->
-          <div class="th-picker" id="thBranchPicker">
+          <?php if ($fixedStaffBranch): ?>
+          <div class="pw-fixed-branch" aria-label="Assigned branch">
+            <img src="../Assets/repeated-icons/branch.svg" alt="" aria-hidden="true">
+            <span><?= page_text($pageContext['user']['branch']) ?></span>
+          </div>
+          <?php endif; ?>
+          <div class="th-picker" id="thBranchPicker" <?= $fixedStaffBranch ? 'data-pw-staff-picker hidden inert' : '' ?>>
             <button type="button" class="th-picker-trigger" id="thBranchTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="thBranchMenu" data-pw-control="select">
               <img src="../Assets/repeated-icons/branch.svg" class="pw-external-icon pw-branch-icon" alt="" aria-hidden="true">
               <span class="th-picker-label" id="thBranchLabel"><?= page_text($pageContext['user']['branch']) ?></span>
@@ -267,7 +275,7 @@ $pageContext = require_page('transactions');
     </dialog>
     <script src="../shared/form-select.js?v=6.9"></script>
     <script src="../shared/gcash-qr.js?v=2"></script>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="transac_his_script.js?v=8.1.2"></script>
+    <script src="../shared/powerwash.js?v=9.1" data-page-script="transac_his_script.js?v=9.3"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

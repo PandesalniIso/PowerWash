@@ -157,6 +157,6 @@ require_once __DIR__ . '/../app/bootstrap.php';
         </section>
       </section>
     </main>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="script.js?v=6.7"></script>
+    <script src="../shared/powerwash.js?v=9.1" data-page-script="script.js?v=6.7"></script>
   </body>
 </html>

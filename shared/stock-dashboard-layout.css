@@ -1,0 +1,43 @@
+/* Keep the Stock Manager's lower cards aligned with consistent content rows. */
+body[data-dashboard-role="stock_manager"] :is(.g-sm-history,.g-sm-actions) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+body[data-dashboard-role="stock_manager"] :is(.g-sm-history,.g-sm-actions) > .card__top {
+  margin: 0;
+  flex: none;
+}
+body[data-dashboard-role="stock_manager"] :is(.g-sm-history > .sm-history,.g-sm-actions > .sm-actions) {
+  margin: 0;
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(3,minmax(56px,1fr));
+  gap: 8px;
+  width: 100%;
+}
+body[data-dashboard-role="stock_manager"] .g-sm-history .sm-history-row {
+  min-width: 0;
+  padding: 8px 0;
+  margin: 0;
+}
+body[data-dashboard-role="stock_manager"] .g-sm-history .sm-history-row > div { min-width: 0; }
+body[data-dashboard-role="stock_manager"] .g-sm-history .sm-history-row b { overflow-wrap: anywhere; }
+body[data-dashboard-role="stock_manager"] .g-sm-actions .sm-action {
+  height: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+}
+body[data-dashboard-role="stock_manager"] .g-sm-history .sm-history > .empty {
+  grid-row: 1 / -1;
+  margin: 0;
+  align-self: center;
+}
+@media (max-width: 700px) {
+  body[data-dashboard-role="stock_manager"] :is(.g-sm-history > .sm-history,.g-sm-actions > .sm-actions) {
+    flex: none;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(56px,auto);
+  }
+}

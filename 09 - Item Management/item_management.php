@@ -436,7 +436,7 @@ $pageContext = require_page('items');
     <!-- Nonblocking confirmation messages for changes saved in this browser. -->
     <div class="im-toast" id="imToast" role="status" aria-live="polite" aria-atomic="true"></div>
     <script src="../shared/form-select.js?v=6.9"></script>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="item_management.js?v=8"></script>
+    <script src="../shared/powerwash.js?v=9.1" data-page-script="item_management.js?v=8"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

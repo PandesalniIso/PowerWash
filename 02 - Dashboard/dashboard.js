@@ -140,7 +140,7 @@ const ADJUSTMENT_HISTORY_URL = PW_PATHS.history;
     }
     $("todayLabel").textContent = fmt(parse(nowISO));
     $("dateSel").value = state.date;
-    $("staffBranchText").textContent = `${ STAFF.branch } Branch`;
+    $("staffBranchText").textContent = STAFF.branch;
     const branchDropdown = $("branchDropdown"),
       dateDropdown = $("dateDropdown");
     const branchBtn = $("branchBtn"),
@@ -604,6 +604,7 @@ const ADJUSTMENT_HISTORY_URL = PW_PATHS.history;
       }
     }
     // Stock Manager V4: three mutually exclusive states and urgency-first priorities.
+    let stockPreview = null;
     // Inventory is current branch stock, not a historical snapshot by date.
     function renderStockManager(items) {
       const inStock = items.filter(item => item.qty > item.reorder);
@@ -614,9 +615,17 @@ const ADJUSTMENT_HISTORY_URL = PW_PATHS.history;
       numeric("smInStock", inStock.length);
       numeric("smLow", low.length);
       numeric("smOut", out.length);
-      // Complete current stock list: quantities and mutually exclusive states.
-      $("smCurrentBranch").textContent = STAFF.branch;
-      $("smStockRows").innerHTML = items.length ? items.map((item, index) => {
+      // Shuffle once per page load; keep the six-row preview stable during re-renders.
+      if (stockPreview === null) {
+        stockPreview = [...items];
+        for (let i = stockPreview.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [stockPreview[i], stockPreview[j]] = [stockPreview[j], stockPreview[i]];
+        }
+        stockPreview = stockPreview.slice(0, 6);
+      }
+      $("smCurrentBranch").textContent = `${Math.min(6, items.length)} of ${items.length} products · ${STAFF.branch}`;
+      $("smStockRows").innerHTML = items.length ? stockPreview.map((item, index) => {
         const kind = item.qty <= 0 ? "out" : item.qty <= item.reorder ? "low" : "in";
         const status = kind === "out" ? "Out of stock" : kind === "low" ? "Low stock" : "In stock";
         return `<tr style="animation-delay:${ index * 45 }ms">

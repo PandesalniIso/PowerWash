@@ -774,6 +774,13 @@ function openProfile(emp) {
   $("pRole").textContent = emp.role;
   $("pUserCode").textContent = emp.userCode || '—';
   $("pEmail").textContent = emp.email;
+  const emailMeasure = document.createElement("canvas").getContext("2d");
+  if (emailMeasure) {
+    const emailStyle = getComputedStyle($("pEmail"));
+    emailMeasure.font = `${emailStyle.fontWeight} ${emailStyle.fontSize} ${emailStyle.fontFamily}`;
+    const width = Math.max(520, Math.ceil(emailMeasure.measureText(emp.email || "").width) * 2 + 76);
+    $("profile").style.setProperty("--pw-profile-width", width + "px");
+  }
   $("pPhone").textContent = emp.phone;
   $("pBranch").textContent = emp.branch;
   $("pSince").textContent = fmtISO(emp.since);

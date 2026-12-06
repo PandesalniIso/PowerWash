@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../app/bootstrap.php';
 $pageContext = require_page('stock');
+$fixedStaffBranch = in_array($pageContext['user']['role'], ['Cashier','Stock Manager'], true);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -19,6 +20,7 @@ $pageContext = require_page('stock');
     <link rel="stylesheet" href="style.css?v=6.10">
     <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
+    <link rel="stylesheet" href="../shared/employee-branch.css?v=9.2">
   </head>
   
   <body data-pw-page="stock" class="pw-system">
@@ -161,7 +163,13 @@ $pageContext = require_page('stock');
       -->
         <div class="page-filters">
           <button class="btn btn-outline" type="button" id="archiveStockView" aria-pressed="false">Archived Items</button>
-          <div class="dropdown" id="branchDropdown">
+          <?php if ($fixedStaffBranch): ?>
+          <div class="pw-fixed-branch" aria-label="Assigned branch">
+            <img src="../Assets/repeated-icons/branch.svg" alt="" aria-hidden="true">
+            <span><?= page_text($pageContext['user']['branch']) ?></span>
+          </div>
+          <?php endif; ?>
+          <div class="dropdown" id="branchDropdown" <?= $fixedStaffBranch ? 'data-pw-staff-picker hidden inert' : '' ?>>
             <button type="button" class="dropdown-trigger" aria-haspopup="listbox" aria-expanded="false">
               <img src="../Assets/repeated-icons/branch.svg" class="pw-external-icon pw-branch-icon" alt="" aria-hidden="true">
               <span class="dropdown-label"></span>
@@ -258,7 +266,7 @@ $pageContext = require_page('stock');
           </div>
           <div class="modal-heading">
             <h2 class="modal-title" id="addItemTitle">Add item</h2>
-            <p class="modal-subtitle">Add a new product to your inventory.</p>
+            <p class="modal-subtitle"><?= $fixedStaffBranch ? 'Add a new product to the '.page_text($pageContext['user']['branch']).' inventory.' : 'Add a new product to your inventory.' ?></p>
           </div>
           <button type="button" class="modal-close" data-close aria-label="Close">
             <img src="../Assets/repeated-icons/close.svg" class="pw-external-icon " alt="" aria-hidden="true">
@@ -324,14 +332,14 @@ $pageContext = require_page('stock');
           Branch checklist: tick one, two or more branches (or "All branches").
           One stock item is created for each ticked branch.
         -->
-            <div class="field">
+            <div class="field" <?= $fixedStaffBranch ? 'hidden' : '' ?>>
               <fieldset id="addBranchChoices" class="stock-branch-choices">
                 <legend>Branch availability</legend>
                 <div class="stock-branch-grid"></div>
               </fieldset>
               <p class="field-error"></p>
             </div>
-            <p class="modal-hint">The quantity and reorder level are saved for every ticked branch. You will get a low stock alert when the quantity reaches the reorder level.</p>
+            <p class="modal-hint"><?= $fixedStaffBranch ? 'This item will be saved to your assigned branch. You will get a low stock alert when the quantity reaches the reorder level.' : 'The quantity and reorder level are saved for every ticked branch. You will get a low stock alert when the quantity reaches the reorder level.' ?></p>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-outline" data-close>Cancel</button>
@@ -542,7 +550,7 @@ $pageContext = require_page('stock');
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     
     <script src="../shared/form-select.js?v=6.9"></script>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="script.js?v=8.1"></script>
+    <script src="../shared/powerwash.js?v=9.1" data-page-script="script.js?v=9.2"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

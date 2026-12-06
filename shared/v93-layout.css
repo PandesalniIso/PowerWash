@@ -1,0 +1,14 @@
+body.pw-system[data-pw-page="employees"] #profile {
+  width: min(var(--pw-profile-width,520px),900px,calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  container-type: inline-size;
+}
+body.pw-system[data-pw-page="employees"] #profile #pEmail { white-space: nowrap; }
+@media (max-width: 800px) {
+  body.pw-system[data-pw-page="employees"] #profile .pgrid { grid-template-columns: minmax(0,1fr); }
+  body.pw-system[data-pw-page="employees"] #profile #pEmail { white-space: normal; overflow-wrap: anywhere; }
+}
+body[data-pw-page="sales-overview"] #saBranchTrigger,
+body[data-pw-page="sales-overview"] #saBranchTrigger:is(:hover,:active,:focus) { transform: none; }
+body[data-pw-page="sales-overview"] #saBranchTrigger .pw-control-caret { transition: transform 180ms cubic-bezier(.4,0,.2,1); }
+@media (prefers-reduced-motion: reduce) { body[data-pw-page="sales-overview"] #saBranchTrigger .pw-control-caret { transition: none; } }

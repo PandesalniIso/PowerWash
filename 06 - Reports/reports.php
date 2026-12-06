@@ -329,7 +329,7 @@ $pageContext = require_page('reports');
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="sales-report-preview.js?v=8"></script>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="reports.js?v=7.2"></script>
+    <script src="../shared/powerwash.js?v=9.1" data-page-script="reports.js?v=7.2"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

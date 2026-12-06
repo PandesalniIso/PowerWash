@@ -213,7 +213,7 @@ async function saveTransaction(transaction, action, payload, before) {
 // =====================================
 let activeStatus = "all";
 let currentPage = 1;
-const rowsPerPage = 5;
+const rowsPerPage = 6;
 // Get the total number of pages.
 function getTotalPages(transactionCount) {
   return Math.max(1, Math.ceil(transactionCount / rowsPerPage));
@@ -811,7 +811,7 @@ function renderTransactionPanel() {
               ${ paymentSection }
             </section>
 
-            <section class="th-detail-section th-record-actions">
+            ${ PW_USER.isManager ? `<section class="th-detail-section th-record-actions">
                 <h3>Transaction Actions</h3>
 
                 <p class="th-detail-note">
@@ -840,7 +840,7 @@ function renderTransactionPanel() {
                 </button>
               ` : "" }
               ${ PW_USER.isManager && t.archived ? `<button type="button" class="th-record-refund-btn" data-th-action="delete-record">Delete Record</button>` : '' }
-            </section>
+            </section>` : "" }
 
           ` : `
             <section class="th-detail-section">

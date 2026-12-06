@@ -17,12 +17,21 @@ window.PW_sharedSelect = function(config) {
     return Array.from(menu.querySelectorAll("[role=\"option\"]"));
   }
 
+  let pickerMotion = null;
+  let closing = false;
+  const animatePicker = () => root.id === "saBranchPicker" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   function close(focus = false) {
-    menu.hidden = true;
-    root.classList.remove("is-open");
+    if (menu.hidden || closing) return;
+    closing = true;
+    pickerMotion?.cancel();
     trigger.setAttribute("aria-expanded", "false");
-    if (focus)
-      trigger.focus({ preventScroll: true });
+    const finish = () => { menu.hidden = true; root.classList.remove("is-open"); closing = false; };
+    if (animatePicker()) {
+      const motion = menu.animate([{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(-4px)"}], {duration:140,easing:"cubic-bezier(.4,0,.2,1)"});
+      pickerMotion = motion;
+      motion.onfinish = () => { if (pickerMotion === motion) { finish(); motion.cancel(); pickerMotion = null; } };
+    } else finish();
+    if (focus) trigger.focus({preventScroll:true});
   }
 
   function sync() {
@@ -65,11 +74,15 @@ window.PW_sharedSelect = function(config) {
       return;
     document.dispatchEvent(new CustomEvent("pw:picker-open", { detail: menu }));
     config.beforeOpen?.();
+    pickerMotion?.cancel();
+    pickerMotion = null;
+    closing = false;
     sync();
     menu.hidden = false;
     root.classList.add("is-open");
     trigger.setAttribute("aria-expanded", "true");
     position();
+    if (animatePicker()) pickerMotion = menu.animate([{opacity:0,transform:"translateY(-4px)"},{opacity:1,transform:"translateY(0)"}], {duration:180,easing:"cubic-bezier(.4,0,.2,1)"});
     if (focus) {
       const items = choices();
       (last ? items.at(-1) : items.find(item => item.dataset.value === select.value) || items[0])?.focus();
@@ -85,7 +98,7 @@ window.PW_sharedSelect = function(config) {
     close(true);
   }
 
-  trigger.addEventListener("click", () => menu.hidden ? open() : close());
+  trigger.addEventListener("click", () => menu.hidden || closing ? open() : close());
   trigger.addEventListener("keydown", event => {
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
       event.preventDefault();

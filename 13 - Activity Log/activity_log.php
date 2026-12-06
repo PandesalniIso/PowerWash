@@ -270,7 +270,7 @@ $pageContext = require_page('activity-log');
         <footer class="al-dialog-footer" id="detailsModalActions"></footer>
       </section>
     </div>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="activity_log.js?v=8.1"></script>
+    <script src="../shared/powerwash.js?v=9.1" data-page-script="activity_log.js?v=8.1"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>

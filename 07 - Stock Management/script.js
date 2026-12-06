@@ -1167,6 +1167,7 @@ SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
   const branchGrid = addBranchTrigger.querySelector(".stock-branch-grid");
   const addBranchDropdown = {
     getValues() {
+      if (PW_USER.role === "stock_manager") return lookups.branches.map(branch => String(branch.id));
       return [...branchGrid.querySelectorAll("input:checked")].map(input => input.value);
     },
     setValues(values) {
@@ -1176,6 +1177,7 @@ SECTION 7. STOCK WINDOWS (Add item, Edit item, Restock list, Delete)
       });
     },
     setOptions(options, values) {
+      if (PW_USER.role === "stock_manager") { branchGrid.replaceChildren(); return; }
       branchGrid.replaceChildren(...options.map(option => {
         const label = document.createElement("label");
         const input = document.createElement("input");

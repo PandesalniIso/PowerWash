@@ -24,6 +24,7 @@ else {
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/error-pages.php';
 const PW_IDLE_SECONDS = 1800;
 if (PHP_SAPI !== 'cli' && !empty($_SESSION['user_id'])) {
     $lastInteraction = (int)($_SESSION['last_interaction']??$_SESSION['started']??time());
@@ -34,7 +35,7 @@ if (PHP_SAPI !== 'cli' && !empty($_SESSION['user_id'])) {
             audit('Logged out after inactivity','Session','account','account-'.$expiredUser['id'],
                 $expiredUser['branch_id']?(int)$expiredUser['branch_id']:null,'Session ended after 30 minutes without interaction.',[],$expiredUser);
         }
-        $_SESSION = ['csrf'=>bin2hex(random_bytes(32))];
+        $_SESSION = ['csrf'=>bin2hex(random_bytes(32)), 'idle_notice'=>true];
         session_regenerate_id(true);
     }
 }
@@ -45,18 +46,17 @@ function require_page(string $page): array {
         header('Location: ../01%20-%20Login/index.php');
         exit;
     }
+    if ($u['status'] !== 'activated') {
+        unset($_SESSION['user_id']);
+        header('Location: ../01%20-%20Login/index.php');
+        exit;
+    }
     $allowed = [
         'Cashier' => ['dashboard', 'pos', 'sales-activity', 'transactions', 'profile'],
         'Stock Manager' => ['dashboard', 'stock', 'history', 'profile']
     ];
     if (isset($allowed[$u['role']]) && !in_array($page, $allowed[$u['role']], true)) {
-        header('Location: ../02%20-%20Dashboard/dashboard.php');
-        exit;
-    }
-    if ($u['status'] !== 'activated') {
-        unset($_SESSION['user_id']);
-        header('Location: ../01%20-%20Login/index.php');
-        exit;
+        pw_render_error(403, base_url());
     }
     $_SESSION['last_interaction'] = time();
     $user = account($u);

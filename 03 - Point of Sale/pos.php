@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../app/bootstrap.php';
 $pageContext = require_page('pos');
+$fixedStaffBranch = in_array($pageContext['user']['role'], ['Cashier','Stock Manager'], true);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -12,6 +13,7 @@ $pageContext = require_page('pos');
     <link rel="stylesheet" href="pos.css?v=6.7">
     <link rel="stylesheet" href="../shared/navigation-actions.css?v=8.1.2">
     <script type="application/json" id="pwSession"><?= json_encode($pageContext, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS | JSON_THROW_ON_ERROR) ?></script>
+    <link rel="stylesheet" href="../shared/employee-branch.css?v=9.2">
   </head>
   <body data-pw-page="pos" class="pw-system">
     <header class="pw-topbar">
@@ -144,7 +146,13 @@ $pageContext = require_page('pos');
           <h1>Point of Sale</h1>
           <p class="sub" id="subtitle">Choose a branch to begin a new order.</p>
         </div>
-        <div class="branch-wrap wm-pos-branch-wrap" id="posBranchPicker">
+        <?php if ($fixedStaffBranch): ?>
+          <div class="pw-fixed-branch" aria-label="Assigned branch">
+            <img src="../Assets/repeated-icons/branch.svg" alt="" aria-hidden="true">
+            <span><?= page_text($pageContext['user']['branch']) ?></span>
+          </div>
+          <?php endif; ?>
+          <div class="branch-wrap wm-pos-branch-wrap" id="posBranchPicker" <?= $fixedStaffBranch ? 'data-pw-staff-picker hidden inert' : '' ?>>
           <span class="wm-pos-branch-label" id="posBranchLabel">Branch</span>
           <!-- Adaptive Branch Activity-style selector; native select preserves POS data logic. -->
           <button type="button" class="wm-pos-branch-trigger" id="posBranchTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="posBranchMenu" aria-labelledby="posBranchLabel posBranchSelected" data-pw-control="select">
@@ -571,7 +579,7 @@ $pageContext = require_page('pos');
     
     <div id="posToast" class="wm-pos-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <script src="../shared/gcash-qr.js?v=2"></script>
-    <script src="../shared/powerwash.js?v=6.7" data-page-script="pos_script.js?v=8.1"></script>
+    <script src="../shared/powerwash.js?v=9.1" data-page-script="pos_script.js?v=8.1"></script>
     <div class="pw-nav-toast" id="navToast" role="status" aria-live="polite"></div>
   </body>
 </html>
